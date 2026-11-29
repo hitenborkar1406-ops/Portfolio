@@ -11,6 +11,30 @@ export interface PortfolioIntroProps {
   children?: React.ReactNode;
 }
 
+/* ── Cinematic scroll-stage narrative ── */
+interface NarrativeLine {
+  text: string;
+  sub?: string;
+  from: number;
+  to: number;
+  style?: 'hero' | 'accent' | 'quiet';
+}
+
+const NARRATIVE: NarrativeLine[] = [
+  { text: 'Every great project',         sub: 'begins with a single idea.',       from: 0.00, to: 0.14, style: 'quiet'  },
+  { text: 'Hiten Borkar',                sub: 'Developer · Engineer · Builder',   from: 0.16, to: 0.38, style: 'hero'   },
+  { text: 'Crafting code that matters.',                                           from: 0.40, to: 0.56, style: 'accent' },
+  { text: 'Welcome to my portfolio.',                                              from: 0.72, to: 0.88, style: 'quiet'  },
+];
+
+function narrativeOpacity(prog: number, from: number, to: number): number {
+  const fadeIn = 0.06, fadeOut = 0.06;
+  if (prog < from || prog > to) return 0;
+  const inP = Math.min(1, (prog - from) / fadeIn);
+  const outP = Math.min(1, (to - prog) / fadeOut);
+  return Math.min(inP, outP);
+}
+
 export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
   children,
 }) => {
@@ -44,7 +68,6 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
           barFillRef.current.style.transform = `scaleX(${prog})`;
         }
 
-        // Seamless dissolve & scale transition into the hero as scroll approaches bottom of track
         if (prog > 0.7) {
           const norm = (prog - 0.7) / 0.3;
           stage.style.opacity = String(Math.max(0, 1 - norm));
@@ -65,6 +88,9 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
 
   const percentage = Math.min(100, Math.round(scrollProgress * 100));
 
+  /* Scene starts at golden hour (modeProgress ≈ 0.3) and sweeps through sunset → dusk → starry night */
+  const sceneProgress = 0.26 + scrollProgress * 0.74;
+
   return (
     <div className="portfolio-intro__track-wrapper" ref={trackRef}>
       {children}
@@ -81,22 +107,25 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
         <div className="portfolio-intro__canvas-wrap">
           <MeadowSundown
             season="summer"
-            meadow={{ birds: 22, swallows: true, wildflowers: 120, dandelions: 110, motes: true }}
-            grass={{ height: 92, density: 100 }}
-            sky={{ sunGlow: 125, rays: 125, haze: 85, stars: 120, nightSky: 115 }}
+            meadow={{ birds: 18, swallows: true, wildflowers: 130, dandelions: 115, motes: true, squirrel: true }}
+            grass={{ height: 68, density: 105 }}
+            sky={{ sunGlow: 140, rays: 145, haze: 72, stars: 130, nightSky: 120, moonSize: 115, meteors: 120 }}
+            tree={{ sway: 7 }}
+            wind={{ strength: 6 }}
             vehicle={{
               type: 'car',
-              carPaint: '#a81c22',
-              carRoof: '#0d111a',
-              x: 0.42,
-              z: -6.6,
-              size: 108,
-              turn: 16,
-              headColor: '#fff2dc',
+              carPaint: '#b82025',
+              carRoof: '#0c0f18',
+              x: 0.5,
+              z: -6.2,
+              size: 112,
+              turn: 18,
+              headColor: '#fff4e0',
               power: 7,
+              lights: 'auto',
             }}
             day={{ scroll: 'off' }}
-            modeProgress={0.28 + scrollProgress * 0.72}
+            modeProgress={sceneProgress}
             style={{
               position: 'absolute',
               inset: 0,
@@ -106,6 +135,27 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
             }}
           />
           <div className="portfolio-intro__vignette" aria-hidden="true" />
+        </div>
+
+        {/* ── Cinematic narrative text overlays ── */}
+        <div className="portfolio-intro__narrative" aria-hidden="true">
+          {NARRATIVE.map((line, i) => {
+            const alpha = narrativeOpacity(scrollProgress, line.from, line.to);
+            if (alpha < 0.01) return null;
+            return (
+              <div
+                key={i}
+                className={`portfolio-intro__narrative-line portfolio-intro__narrative--${line.style || 'quiet'}`}
+                style={{
+                  opacity: alpha,
+                  transform: `translateY(${(1 - alpha) * 18}px)`,
+                }}
+              >
+                <span className="portfolio-intro__narrative-main">{line.text}</span>
+                {line.sub && <span className="portfolio-intro__narrative-sub">{line.sub}</span>}
+              </div>
+            );
+          })}
         </div>
 
         <div

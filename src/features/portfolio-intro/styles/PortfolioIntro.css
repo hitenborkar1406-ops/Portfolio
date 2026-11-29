@@ -1,7 +1,7 @@
 .portfolio-intro__track-wrapper {
   position: relative;
   width: 100%;
-  height: 220vh;
+  height: 280vh;
   margin: 0;
   padding: 0;
 }
@@ -154,5 +154,100 @@
 
   .portfolio-intro__hud-text {
     font-size: 0.68rem;
+  }
+}
+
+
+/* ── Cinematic Narrative Text Overlays ── */
+.portfolio-intro__narrative {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 12;
+  pointer-events: none;
+  text-align: center;
+}
+
+.portfolio-intro__narrative-line {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  will-change: transform, opacity;
+  transition: opacity 0.08s linear, transform 0.08s linear;
+}
+
+.portfolio-intro__narrative-main {
+  display: block;
+}
+
+.portfolio-intro__narrative-sub {
+  display: block;
+}
+
+/* ── Quiet style: understated serif ── */
+.portfolio-intro__narrative--quiet .portfolio-intro__narrative-main {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  font-size: clamp(1rem, 2.4vw, 1.5rem);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: rgba(255, 242, 194, 0.85);
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.6);
+}
+
+.portfolio-intro__narrative--quiet .portfolio-intro__narrative-sub {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  font-size: clamp(0.82rem, 1.8vw, 1.1rem);
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  color: rgba(255, 242, 194, 0.6);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
+}
+
+/* ── Hero style: big bold name ── */
+.portfolio-intro__narrative--hero .portfolio-intro__narrative-main {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  font-size: clamp(2.2rem, 6vw, 5rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  text-shadow: 0 4px 32px rgba(0, 0, 0, 0.7), 0 0 60px rgba(234, 170, 0, 0.18);
+}
+
+.portfolio-intro__narrative--hero .portfolio-intro__narrative-sub {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: clamp(0.72rem, 1.4vw, 0.92rem);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(234, 170, 0, 0.9);
+  text-shadow: 0 2px 16px rgba(234, 170, 0, 0.4);
+}
+
+/* ── Accent style: punchy tagline ── */
+.portfolio-intro__narrative--accent .portfolio-intro__narrative-main {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  font-size: clamp(1.2rem, 3vw, 2rem);
+  font-weight: 500;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 3px 24px rgba(0, 0, 0, 0.65), 0 0 40px rgba(207, 90, 31, 0.15);
+}
+
+@media (max-width: 768px) {
+  .portfolio-intro__track-wrapper {
+    height: 240vh;
+  }
+
+  .portfolio-intro__narrative--hero .portfolio-intro__narrative-main {
+    font-size: clamp(1.6rem, 10vw, 3rem);
+  }
+
+  .portfolio-intro__narrative--accent .portfolio-intro__narrative-main {
+    font-size: clamp(1rem, 5vw, 1.5rem);
   }
 }
