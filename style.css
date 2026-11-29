@@ -2514,26 +2514,33 @@ html.theme-fade *::after {
   position: relative;
   isolation: isolate;
   max-width: 1080px;
-  margin: 20px auto 0;
+  margin: 18px auto 0;
   height: 560px;
-  min-height: 540px;
+  min-height: 520px;
   width: 100%;
   border-radius: var(--radius-lg);
-  overflow: hidden;
-  background: radial-gradient(120% 120% at 50% 20% in oklab, #181C26 0%, #0C0E13 100%);
-  border: 1px solid rgba(234, 170, 0, 0.22);
-  box-shadow: 
-    0 24px 60px -12px rgba(0, 0, 0, 0.6),
-    0 1px 2px rgba(234, 170, 0, 0.15) inset;
+  overflow: visible;
+  background: transparent;
+  border: none;
+  box-shadow: none;
   outline: none;
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
-  transition: border-color var(--dur-normal) var(--ease-out), box-shadow var(--dur-normal) var(--ease-out);
+}
+
+.book-showcase::before {
+  content: "";
+  position: absolute;
+  inset: -40px -20px;
+  background:
+    radial-gradient(ellipse 62% 48% at 50% 56%, rgba(245, 195, 108, 0.09) 0%, rgba(56, 189, 248, 0.03) 48%, transparent 74%);
+  pointer-events: none;
+  z-index: 0;
 }
 
 .book-showcase:focus-visible {
-  box-shadow: 0 0 0 3px rgba(234, 170, 0, 0.6);
+  box-shadow: 0 0 0 2px rgba(234, 170, 0, 0.5);
 }
 
 .book-showcase__canvas {
@@ -2554,9 +2561,12 @@ html.theme-fade *::after {
   z-index: 10;
   pointer-events: none;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  padding: clamp(16px, 3vw, 24px) clamp(20px, 4vw, 36px);
+  gap: 12px;
+  padding: 12px clamp(8px, 2vw, 18px) 16px;
+  border-bottom: 1px solid rgba(245, 195, 108, 0.14);
   transition: opacity 0.3s ease;
 }
 
@@ -2566,19 +2576,38 @@ html.theme-fade *::after {
 }
 
 .book-showcase__nav-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   font-family: var(--font-display);
-  font-size: clamp(1.1rem, 2vw, 1.4rem);
+  font-size: clamp(1.1rem, 2vw, 1.38rem);
   font-weight: 700;
   color: var(--color-accent);
   letter-spacing: -0.01em;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+}
+
+.book-showcase__nav-title::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 10px rgba(234, 170, 0, 0.75);
 }
 
 .book-showcase__nav-hint {
-  font-family: var(--font-body);
-  font-size: var(--text-xs);
-  color: rgba(221, 227, 232, 0.6);
-  letter-spacing: 0.04em;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.68rem;
+  color: rgba(248, 245, 239, 0.78);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  background: rgba(245, 195, 108, 0.08);
+  border: 1px solid rgba(245, 195, 108, 0.22);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .book-showcase__open-btn {
@@ -2654,13 +2683,13 @@ html.theme-fade *::after {
   max-width: 480px;
   max-height: 90%;
   overflow: visible;
-  background: rgba(24, 5, 21, 0.96);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(234, 170, 0, 0.32);
+  background: rgba(11, 14, 22, 0.68);
+  backdrop-filter: blur(22px) saturate(1.25);
+  -webkit-backdrop-filter: blur(22px) saturate(1.25);
+  border: 1px solid rgba(234, 170, 0, 0.28);
   border-radius: var(--radius-md);
   padding: 18px 22px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 24px rgba(234, 170, 0, 0.08);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 28px rgba(234, 170, 0, 0.09);
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
@@ -3155,6 +3184,14 @@ html.theme-fade *::after {
     max-width: 100%;
     height: 540px;
     min-height: 500px;
+  }
+  .book-showcase__nav {
+    padding: 8px 6px 12px;
+    gap: 8px;
+  }
+  .book-showcase__nav-hint {
+    font-size: 0.6rem;
+    padding: 4px 10px;
   }
   .book-showcase__close-btn {
     left: auto;
