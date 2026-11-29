@@ -3,7 +3,6 @@ import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
 import TubelightNavbar from '../components/TubelightNavbar';
 import CommandMenu from '../components/CommandMenu';
-import FloatingDock from '../components/FloatingDock';
 
 const Icon = ({ d }) => (
   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -90,26 +89,12 @@ function NavigationShell() {
     },
   ];
 
-  const dockItems = [
-    { title: 'GitHub', href: 'https://github.com/hitenborkar1406-ops', external: true, icon: <Icon d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77" /> },
-    { title: 'LinkedIn', href: 'https://www.linkedin.com/in/hiten-borkar-153a29326', external: true, icon: <Icon d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z" /> },
-    { title: 'LeetCode', href: 'https://leetcode.com/u/Hiten-1406/', external: true, icon: <Icon d="M16 18l6-6-6-6M8 6l-6 6 6 6" /> },
-    { title: 'Resume', href: 'assets/downloads/HITEN_RESUME.pdf?v=20261124', external: true, icon: <Icon d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /> },
-    { title: 'Command (⌘K)', onClick: () => setCmdOpen(true), icon: <Icon d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z" /> },
-    { title: 'Top ↑', onClick: () => scrollToId('hero'), icon: <Icon d="M12 19V5M5 12l7-7 7 7" /> },
-  ];
-
   return (
     <>
       <TubelightNavbar items={NAV_ITEMS} onOpenCommandMenu={() => setCmdOpen(true)} />
       {typeof document !== 'undefined' &&
         createPortal(
-          <>
-            <CommandMenu open={cmdOpen} onClose={() => setCmdOpen(false)} actions={commands} />
-            <div className="ok-floating-dock-anchor">
-              <FloatingDock items={dockItems} />
-            </div>
-          </>,
+          <CommandMenu open={cmdOpen} onClose={() => setCmdOpen(false)} actions={commands} />,
           document.body
         )}
     </>
