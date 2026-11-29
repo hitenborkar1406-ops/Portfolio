@@ -2,6 +2,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import KineticGrid from '../components/KineticGrid';
 import SwipeStack from '../components/SwipeStack';
+import { TracingBeam } from '../components/TracingBeam';
 
 const CREDENTIAL_CARDS = [
   {
@@ -89,6 +90,41 @@ function mountAboutInteractive() {
     stackMount.dataset.mounted = 'true';
     createRoot(stackMount).render(
       <SwipeStack items={CREDENTIAL_CARDS} swipeThreshold={50} />
+    );
+  }
+
+  const timelineMount = document.getElementById('aboutTimelineMount');
+  if (timelineMount && !timelineMount.dataset.mounted) {
+    timelineMount.dataset.mounted = 'true';
+    createRoot(timelineMount).render(
+      <TracingBeam>
+        <div className="about__timeline about__timeline--traced">
+          <div className="about__item about__item--timeline is-current">
+            <span className="about__tl-dot" aria-hidden="true" />
+            <div className="about__item-period">2024 – 2028 &bull; ACTIVE</div>
+            <div className="about__item-title">Ramdeobaba University, Nagpur</div>
+            <p className="about__item-detail">
+              Bachelor of Technology in Computer Science and Engineering
+              <br />
+              <strong>CGPA: 8.53 / 10</strong>
+            </p>
+          </div>
+
+          <div className="about__item about__item--timeline">
+            <span className="about__tl-dot" aria-hidden="true" />
+            <div className="about__item-period">2024</div>
+            <div className="about__item-title">CBSE Class XII (AISSCE)</div>
+            <p className="about__item-detail">81.2%</p>
+          </div>
+
+          <div className="about__item about__item--timeline">
+            <span className="about__tl-dot" aria-hidden="true" />
+            <div className="about__item-period">2022</div>
+            <div className="about__item-title">CBSE Class X (AISSE)</div>
+            <p className="about__item-detail">88.4%</p>
+          </div>
+        </div>
+      </TracingBeam>
     );
   }
 }

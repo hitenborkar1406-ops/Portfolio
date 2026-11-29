@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import BookshelfCoverFlip, { ADVANCED_DEFAULTS } from '../components/BookshelfCoverFlip';
 import LinkPreview from '../../hero-showcase/components/LinkPreview';
+import ProjectArchitectureBeam from '../components/ProjectArchitectureBeam';
 
 const PROJECTS = [
   {
@@ -147,6 +148,8 @@ function ProjectsBookshelfSection() {
           <ProjectSpreadContent project={activeProject} />
         </div>
       </div>
+
+      <ProjectArchitectureBeam activeIdx={activeIdx} />
     </div>
   );
 }
