@@ -364,10 +364,12 @@
 
     <!-- ── Achievements (Interactive 3D Books Showcase) ── -->
     <section class="achievements" id="achievements">
+      <div id="achievementsGlitterMount" class="achievements__glitter-bg" aria-hidden="true"></div>
       <div class="container">
         <div class="section__head" data-rv="fade">
-          <h2>
-            <span class="mask-line"><span>Achievements</span></span>
+          <h2 aria-label="Achievements">
+            <span class="sr-only">Achievements</span>
+            <div id="achievementsWeightHoverMount"></div>
           </h2>
           <p class="section__lead">Hacksagon and the RCOEM TBI Ideathon. Click a volume to open the record.</p>
         </div>
@@ -506,10 +508,12 @@
 
     <!-- ── Contact ─────────────────────────────────── -->
     <section class="contact" id="contact">
+      <div id="contactBlackHoleMount" class="contact__blackhole-bg" aria-hidden="true"></div>
       <div class="container">
         <div class="contact__text" data-rv="fade">
-          <h2>
-            <span class="mask-line"><span>Let's talk</span></span>
+          <h2 aria-label="Let's talk">
+            <span class="sr-only">Let's talk</span>
+            <div id="contactTextMorphMount" class="contact__textmorph-mount"></div>
           </h2>
           <p class="lead" data-rv="up">Seeking an SDE internship, and open to collaborations.</p>
 
@@ -617,19 +621,7 @@
           </div>
 
           <div class="contact__direct-bar">
-            <button
-              type="button"
-              class="contact__copy-btn"
-              id="copyEmailBtn"
-              data-email="hitenborkar1406@gmail.com"
-              onclick="navigator.clipboard&&navigator.clipboard.writeText(this.dataset.email).then(()=>{var l=this.querySelector('span');if(l){var o=l.textContent;l.textContent='Copied! ✓';setTimeout(()=>l.textContent=o,1800)}})"
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-              </svg>
-              <span>hitenborkar1406@gmail.com</span>
-            </button>
+            <div id="contactEmojiBurstMount" class="contact__emojiburst-mount"></div>
             <a href="assets/downloads/HITEN_RESUME.pdf?v=20261124" target="_blank" rel="noopener noreferrer" class="contact__resume-btn">
               <span>Resume (PDF)</span>
               <span aria-hidden="true">↗</span>
@@ -832,6 +824,8 @@
   <script src="assets/hero-showcase.bundle.js?v=1.0.0" defer></script>
   <script src="assets/formula-stream.bundle.js?v=1.0.0" defer></script>
   <script src="assets/about-interactive.bundle.js?v=1.0.0" defer></script>
+  <script src="assets/contact-fx.bundle.js?v=1.0.0" defer></script>
+  <script src="assets/achievements-fx.bundle.js?v=1.0.0" defer></script>
   <script src="assets/ribbon-cursor.js?v=2.1.0" defer></script>
 </body>
 </html>

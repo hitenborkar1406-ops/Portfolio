@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import BookshelfCoverFlip, { ADVANCED_DEFAULTS } from '../components/BookshelfCoverFlip';
+import LinkPreview from '../../hero-showcase/components/LinkPreview';
 
 const PROJECTS = [
   {
@@ -73,36 +74,21 @@ function ProjectSpreadContent({ project }) {
         </div>
         <div className="detailed-card__links">
           {project.liveUrl && (
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noopener"
-              className="card-link-btn"
-              style={{ background: 'var(--color-accent)', color: 'var(--color-accent-ink)' }}
-              aria-label={`View Live Demo for ${project.title}`}
-            >
-              <span>View Live</span>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                <polyline points="15 3 21 3 21 9" />
-                <line x1="10" y1="14" x2="21" y2="3" />
-              </svg>
-            </a>
+            <LinkPreview
+              title="View Live ↗"
+              link={project.liveUrl}
+              previewTitle={project.title}
+              previewSub="Live Deployed Platform"
+              accent="#F5C36C"
+            />
           )}
-          <a
-            href={project.githubUrl}
-            target="_blank"
-            rel="noopener"
-            className="card-link-btn"
-            aria-label={`View Code on GitHub for ${project.title}`}
-          >
-            <span>GitHub</span>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-              <polyline points="15 3 21 3 21 9" />
-              <line x1="10" y1="14" x2="21" y2="3" />
-            </svg>
-          </a>
+          <LinkPreview
+            title="GitHub ↗"
+            link={project.githubUrl}
+            previewTitle={`${project.title} · Source`}
+            previewSub={project.tags.slice(0, 3).join(' · ')}
+            accent="#38BDF8"
+          />
         </div>
       </div>
     </div>

@@ -6574,3 +6574,52 @@ html {
   height: 100%;
   border-radius: 999px;
 }
+
+/* ==========================================================================
+   ACHIEVEMENTS (GLITTER WRAP) & CONTACT (BLACK HOLE, TEXT MORPH, EMOJI BURST)
+   ========================================================================== */
+.achievements {
+  position: relative;
+  overflow: hidden;
+}
+
+.achievements > .container,
+.contact > .container {
+  position: relative;
+  z-index: 2;
+}
+
+.achievements__glitter-bg,
+.contact__blackhole-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+}
+
+.contact__textmorph-mount {
+  width: 100%;
+  min-height: 76px;
+}
+
+.contact__text h2:has(.contact__textmorph-mount) {
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  -webkit-text-fill-color: initial;
+  width: 100%;
+}
+
+.achievements .section__head h2:has(#achievementsWeightHoverMount) {
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  -webkit-text-fill-color: initial;
+}
+
+.contact__emojiburst-mount {
+  display: inline-flex;
+  align-items: center;
+}
