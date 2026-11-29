@@ -6517,3 +6517,60 @@ html {
     height: 300px;
   }
 }
+
+/* ==========================================================================
+   PROFILES CARDS — STAR BURST BACKDROP & MINI TELEMETRY BARS
+   ========================================================================== */
+.profile-spotlight-card__starburst {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.profile-card-meter {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.profile-card-meter__lbl {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.68rem;
+  color: rgba(215, 214, 210, 0.65);
+  letter-spacing: 0.04em;
+}
+
+.profile-card-spark {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 20px;
+}
+
+.profile-card-spark span {
+  flex: 1;
+  border-radius: 3px;
+  transition: transform 0.25s ease;
+}
+
+.profile-spotlight-card:hover .profile-card-spark span {
+  transform: scaleY(1.12);
+}
+
+.profile-card-split {
+  display: flex;
+  gap: 3px;
+  height: 6px;
+  width: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.profile-card-split span {
+  height: 100%;
+  border-radius: 999px;
+}
