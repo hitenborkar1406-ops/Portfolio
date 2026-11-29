@@ -191,48 +191,122 @@ function CoverArt({ variant, ink, star, bg, uid }: { variant: number; ink: strin
         )
     }
     if (variant === 2) {
-        const grad = `${uid}-globe`
-        const clip = `${uid}-gclip`
+        // Smart City Traffic Management — GIS street grid, OSRM detour spline & live intersection nodes
+        const radar = `${uid}-gis-radar`
+        const route = `${uid}-gis-route`
         return svg(
             <g>
                 <defs>
-                    <radialGradient id={grad} cx="38%" cy="34%" r="70%">
-                        <stop offset="0%" stopColor={c1} />
-                        <stop offset="70%" stopColor={c2} />
-                        <stop offset="100%" stopColor={c3} />
+                    <radialGradient id={radar} cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stopColor={star} stopOpacity="0.24" />
+                        <stop offset="65%" stopColor={c1} stopOpacity="0.08" />
+                        <stop offset="100%" stopColor={bg} stopOpacity="0" />
                     </radialGradient>
-                    <clipPath id={clip}>
-                        <circle cx={50} cy={54} r={34} />
-                    </clipPath>
+                    <linearGradient id={route} x1="12%" y1="84%" x2="86%" y2="18%">
+                        <stop offset="0%" stopColor={star} stopOpacity="0.45" />
+                        <stop offset="55%" stopColor={star} stopOpacity="1" />
+                        <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.95" />
+                    </linearGradient>
                 </defs>
-                <circle cx={50} cy={54} r={34} fill={`url(#${grad})`} />
-                <g clipPath={`url(#${clip})`} fill="none" stroke={c3} strokeWidth={0.6} opacity={0.75}>
-                    {[10, 22, 32].map((rx) => (
-                        <ellipse key={rx} cx={50} cy={54} rx={rx} ry={34} />
-                    ))}
-                    {[34, 44, 54, 64, 74].map((y) => (
-                        <path key={y} d={`M14 ${y} Q32 ${y + 3} 50 ${y} T86 ${y}`} />
-                    ))}
-                    <path d="M54 19 L68 23 L66 35 L52 33 Z" fill={bg} stroke="none" />
+                {/* Ambient radar wash */}
+                <circle cx={50} cy={50} r={44} fill={`url(#${radar})`} />
+                {/* Subtle geospatial coordinate rings & cardinal crosshairs */}
+                <circle cx={50} cy={50} r={40} fill="none" stroke={c2} strokeWidth={0.7} strokeDasharray="2 2.5" opacity={0.55} />
+                <circle cx={50} cy={50} r={26} fill="none" stroke={c2} strokeWidth={0.65} opacity={0.4} />
+                <line x1={10} y1={50} x2={90} y2={50} stroke={c3} strokeWidth={0.45} opacity={0.35} />
+                <line x1={50} y1={10} x2={50} y2={90} stroke={c3} strokeWidth={0.45} opacity={0.35} />
+                {/* Architectural road network graph */}
+                <g fill="none" stroke={c2} strokeWidth={0.95} strokeLinecap="round" opacity={0.62}>
+                    <path d="M18 32 L46 28 L74 36" />
+                    <path d="M22 68 L52 72 L82 62" />
+                    <path d="M30 20 L34 52 L28 80" />
+                    <path d="M68 18 L64 48 L70 82" />
+                    <path d="M34 52 L64 48" />
                 </g>
-                <circle cx={50} cy={54} r={34} fill="none" stroke={c3} strokeWidth={0.8} />
-                <path d="M74 10 L82 12 L81 19 L73 17 Z" fill={c2} stroke={c3} strokeWidth={0.5} transform="rotate(14 78 15)" />
-                <path d="M82 24 L88 25 L87 31 L81 30 Z" fill={c1} stroke={c3} strokeWidth={0.5} transform="rotate(-10 85 28)" />
+                {/* Dynamic XGBoost/OSRM optimal detour route highlight */}
+                <path
+                    d="M20 76 C28 60, 34 52, 46 46 C58 40, 62 28, 78 22"
+                    fill="none"
+                    stroke={`url(#${route})`}
+                    strokeWidth={2.4}
+                    strokeLinecap="round"
+                />
+                <path
+                    d="M20 76 C28 60, 34 52, 46 46 C58 40, 62 28, 78 22"
+                    fill="none"
+                    stroke="#FFFFFF"
+                    strokeWidth={0.7}
+                    strokeDasharray="3 4"
+                    opacity={0.75}
+                />
+                {/* Minor road nodes */}
+                {[[30, 30], [66, 34], [33, 68], [67, 65], [52, 72]].map(([x, y], idx) => (
+                    <circle key={idx} cx={x} cy={y} r={1.8} fill={c1} stroke={bg} strokeWidth={0.6} />
+                ))}
+                {/* Origin & Destination beacons */}
+                <circle cx={20} cy={76} r={3.2} fill={star} stroke={bg} strokeWidth={0.9} />
+                <circle cx={78} cy={22} r={3.5} fill="#38BDF8" stroke={bg} strokeWidth={0.9} />
+                {/* Precision GPS pin + signal halo at predicted hub */}
+                <circle cx={50} cy={45} r={8.5} fill="none" stroke={star} strokeWidth={0.75} opacity={0.5} />
+                <path d="M50 32 C44.5 32, 41 36, 41 40.8 C41 46.8, 50 54.5, 50 54.5 C50 54.5, 59 46.8, 59 40.8 C59 36, 55.5 32, 50 32 Z" fill={star} stroke={bg} strokeWidth={0.9} />
+                <circle cx={50} cy={40.5} r={3} fill={bg} />
             </g>
         )
     }
+    // Smart IV Drip Monitoring — Biomedical infusion droplet, ESP32 telemetry arc & live pulse trace
+    const iotGlow = `${uid}-iot-glow`
     return svg(
         <g>
-            <circle cx={50} cy={50} r={44} fill="none" stroke={c2} strokeWidth={0.6} />
-            {Array.from({ length: 32 }).map((_, k) => {
-                const a = (k / 32) * Math.PI * 2
-                const r2 = k % 2 ? 32 : 40
-                return (
-                    <line key={k} x1={50 + Math.cos(a) * 19} y1={50 + Math.sin(a) * 19} x2={50 + Math.cos(a) * r2} y2={50 + Math.sin(a) * r2} stroke={c1} strokeWidth={0.8} opacity={0.85} />
-                )
-            })}
-            <circle cx={50} cy={50} r={14} fill={star} />
-            <circle cx={50} cy={50} r={14} fill="none" stroke={c3} strokeWidth={0.6} opacity={0.6} />
+            <defs>
+                <radialGradient id={iotGlow} cx="50%" cy="54%" r="50%">
+                    <stop offset="0%" stopColor={star} stopOpacity="0.26" />
+                    <stop offset="70%" stopColor={c1} stopOpacity="0.06" />
+                    <stop offset="100%" stopColor={bg} stopOpacity="0" />
+                </radialGradient>
+            </defs>
+            <circle cx={50} cy={52} r={42} fill={`url(#${iotGlow})`} />
+            {/* Outer segmented ESP32 telemetry ring & PCB pin nodes */}
+            <circle cx={50} cy={52} r={39} fill="none" stroke={c2} strokeWidth={0.7} strokeDasharray="6 3.5" opacity={0.6} />
+            <circle cx={50} cy={52} r={32} fill="none" stroke={c3} strokeWidth={0.55} opacity={0.4} />
+            {[-28, -14, 0, 14, 28].map((dy, idx) => (
+                <g key={idx} stroke={c2} strokeWidth={0.8} opacity={0.58}>
+                    <line x1={8} y1={52 + dy * 0.45} x2={15} y2={52 + dy * 0.45} />
+                    <circle cx={7.5} cy={52 + dy * 0.45} r={1.2} fill={c1} stroke="none" />
+                    <line x1={85} y1={52 + dy * 0.45} x2={92} y2={52 + dy * 0.45} />
+                    <circle cx={92.5} cy={52 + dy * 0.45} r={1.2} fill={c1} stroke="none" />
+                </g>
+            ))}
+            {/* Wireless MQTT broadcast arcs above droplet */}
+            <path d="M39 20 A16 16 0 0 1 61 20" fill="none" stroke={star} strokeWidth={1.1} strokeLinecap="round" opacity={0.85} />
+            <path d="M34 15 A23 23 0 0 1 66 15" fill="none" stroke={c1} strokeWidth={0.85} strokeLinecap="round" opacity={0.55} />
+            {/* Clean medical IV droplet silhouette */}
+            <path
+                d="M50 24 C50 24, 67 44, 67 57.5 C67 67.2, 59.4 74.5, 50 74.5 C40.6 74.5, 33 67.2, 33 57.5 C33 44, 50 24, 50 24 Z"
+                fill={bg}
+                stroke={c1}
+                strokeWidth={1.45}
+            />
+            <path
+                d="M50 27.5 C50 27.5, 64 44.5, 64 57.2 C64 65.2, 57.7 71.5, 50 71.5 C42.3 71.5, 36 65.2, 36 57.2 C36 44.5, 50 27.5, 50 27.5 Z"
+                fill={c2}
+                opacity={0.22}
+            />
+            {/* Optical droplet highlight */}
+            <path d="M42.5 52 C41 56, 42 62, 45.5 65" fill="none" stroke={c1} strokeWidth={1.1} strokeLinecap="round" opacity={0.65} />
+            {/* Real-time optical flow & vital-sign ECG pulse line */}
+            <path
+                d="M22 57 L36 57 L41.5 47 L47.5 66.5 L53 43.5 L58.5 61 L63.5 57 L78 57"
+                fill="none"
+                stroke={star}
+                strokeWidth={2.0}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            />
+            {/* Flow sensor reticle dots */}
+            <circle cx={53} cy={43.5} r={2} fill="#FFFFFF" />
+            <circle cx={50} cy={83} r={1.8} fill={star} opacity={0.9} />
+            <circle cx={43} cy={83} r={1.1} fill={c1} opacity={0.6} />
+            <circle cx={57} cy={83} r={1.1} fill={c1} opacity={0.6} />
         </g>
     )
 }
