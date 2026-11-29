@@ -1248,16 +1248,17 @@ if (vLN.z < -0.55) win = RS(0.0, -0.012, rbox(vec2(L.x, L.y), vec2(-0.62, 1.38),
 else if (vP < 2.5) { alb = vec3(0.62, 0.62, 0.6); rough = 0.25; }
 else if (vP < 3.5) { alb = vec3(0.75); rough = 0.12; emi = 1.0; }
 else if (vP < 4.5) { alb = vec3(0.03); rough = 0.6; }
-else if (vP < 5.5) { alb = vec3(0.4, 0.03, 0.015); rough = 0.3; emi = 2.0; }
-else if (vP < 6.5) { alb = uBody; rough = 0.3; }
-else if (vP < 7.5) { alb = uRoof; rough = 0.32; }
-else if (vP < 8.5) { alb = vec3(0.02); rough = 0.1; win = 1.0; }
+else if (vP < 5.5) { alb = vec3(0.55, 0.03, 0.02); rough = 0.22; emi = 2.2; }
+else if (vP < 6.5) { alb = uBody; rough = 0.16; }
+else if (vP < 7.5) { alb = uRoof; rough = 0.2; }
+else if (vP < 8.5) { alb = vec3(0.015, 0.018, 0.025); rough = 0.06; win = 1.0; }
 else { alb = vec3(0.02, 0.018, 0.016); rough = 0.75; }
 float sh = cloudAt(vWP);
 float ao = mix(0.4, 1.0, smoothstep(0.3, 1.1, L.y));
 vec3 c = sunLight(alb, N, V, sh, rough, 0.0, vec3(0.0)) + alb*(1.0/PI)*shIrr(N)*ao;
 float fr = 0.04 + 0.96*pow(1.0 - max(dot(N, V), 0.0), 5.0);
-c += fogColor(reflect(-V, N))*fr*(vP < 0.5 ? 0.25 : 0.1);
+float reflAmt = vP < 0.5 ? 0.25 : (vP > 5.5 && vP < 7.5 ? 0.42 : 0.12);
+c += fogColor(reflect(-V, N))*fr*reflAmt;
 if (win > 0.0) {
 vec3 glass = vec3(0.01, 0.012, 0.015)*shIrr(vec3(0.0, 1.0, 0.0)) + fogColor(reflect(-V, N))*(0.05 + fr*0.6);
 float glow = uLights*(0.8 + 0.2*smoothstep(1.35, 1.7, L.y));
@@ -1725,23 +1726,107 @@ function buildVan() {
 	for (const sx of [-1, 1]) for (const z of [-1.5, 1.1]) add(new THREE.BoxGeometry(0.04, 0.1, 0.04), 4, sx * 0.66, 2.0, z)
 	return mergeParts(parts, false)
 }
-// A small two-tone hatchback: sloped bonnet, glass cabin under a painted roof.
+// A sleek modern GT fastback sports coupe: sculpted fender flares, sloped aero nose,
+// fastback glasshouse, dark splitter/diffuser, LED light bars, and 5-spoke alloy wheels.
 function buildCar() {
 	const parts: Part[] = [], add = partAdder(parts)
-	add(roundBox(1.74, 0.6, 4.1, 0.17, (v) => {
-		v.y += 0.64
-		if (v.z > 1.2) v.y -= 0.13 * sstep(1.2, 2.05, v.z) * sstep(0.6, 0.94, v.y)
+
+	// Sculpted lower body with flared wheel arches, pinched waist, sloped hood & ducktail lip
+	add(roundBox(1.86, 0.5, 4.32, 0.18, (v) => {
+		v.y += 0.56
+		// Sloped aerodynamic nose
+		if (v.z > 0.75) {
+			const h = sstep(0.75, 2.16, v.z)
+			v.y -= 0.16 * h * sstep(0.48, 0.85, v.y)
+			v.x *= 1 - 0.06 * h * h
+		}
+		// Subtle rear ducktail kick & tapered tail
+		if (v.z < -1.35) {
+			const t = sstep(-1.35, -2.16, v.z)
+			v.y += 0.07 * t * sstep(0.62, 0.84, v.y)
+			v.x *= 1 - 0.05 * t * t
+		}
+		// Muscular front & rear fender flares + slight pinched waist
+		const archF = Math.exp(-Math.pow((v.z - 1.36) / 0.44, 2))
+		const archR = Math.exp(-Math.pow((v.z + 1.34) / 0.46, 2))
+		const waist = Math.exp(-Math.pow(v.z / 0.55, 2))
+		v.x *= 1 + 0.045 * (archF + archR) - 0.025 * waist
+		// Slight inward tumblehome at top beltline
+		v.x *= 1 - 0.04 * sstep(0.55, 0.82, v.y)
 	}), 6)
-	add(roundBox(1.58, 0.56, 2.3, 0.14, (v) => {
-		const t = sstep(-0.28, 0.28, v.y); v.x *= 1 - 0.1 * t; v.z += v.z > 0 ? -0.6 * t : 0.4 * t; v.y += 1.2; v.z -= 0.2
+
+	// Fastback glasshouse (steeply raked windshield + sweeping coupe rear)
+	add(roundBox(1.52, 0.48, 2.42, 0.15, (v) => {
+		const t = sstep(-0.24, 0.24, v.y)
+		v.x *= 1 - 0.16 * t
+		v.z += v.z > 0 ? -0.68 * t : 0.48 * t
+		v.y += 1.01
+		v.z -= 0.24
 	}), 8)
-	add(roundBox(1.4, 0.07, 1.25, 0.03), 7, 0, 1.48, -0.3); add(new THREE.BoxGeometry(1.6, 0.5, 0.09), 7, 0, 1.2, -0.12)
-	wheels(add, 0.32, 0.22, [-0.8, 0.8], [-1.32, 1.32])
-	for (const sz of [-1, 1]) add(new THREE.BoxGeometry(1.8, 0.12, 0.12), 2, 0, 0.42, sz * 2.06)
+
+	// Sleek contrast roof cap, B-pillars, and subtle hood power-dome
+	add(roundBox(1.24, 0.055, 1.18, 0.024), 7, 0, 1.255, -0.34)
+	add(new THREE.BoxGeometry(1.48, 0.42, 0.06), 7, 0, 1.02, -0.16)
+	add(roundBox(0.92, 0.05, 1.15, 0.02), 6, 0, 0.8, 1.12)
+
+	// Dark satin aero trim: front splitter, recessed grille, side skirts, rear diffuser & wheel liners
+	add(roundBox(1.88, 0.06, 0.42, 0.02), 4, 0, 0.27, 1.98)
+	add(roundBox(1.16, 0.14, 0.08, 0.03), 4, 0, 0.41, 2.13)
 	for (const sx of [-1, 1]) {
-		add(new THREE.BoxGeometry(0.32, 0.11, 0.04), 3, sx * 0.58, 0.76, 2.03)
-		add(new THREE.BoxGeometry(0.3, 0.1, 0.04), 5, sx * 0.62, 0.8, -2.06)
+		add(roundBox(0.08, 0.07, 2.1, 0.02), 4, sx * 0.9, 0.28, 0)
+		// Sculpted side mirrors
+		add(new THREE.BoxGeometry(0.11, 0.035, 0.05), 4, sx * 0.82, 0.85, 0.48)
+		add(roundBox(0.17, 0.085, 0.13, 0.035), 6, sx * 0.92, 0.89, 0.46)
+		// Dark wheel well inner liners
+		for (const wz of [-1.34, 1.36]) {
+			const liner = new THREE.CylinderGeometry(0.39, 0.39, 0.26, 20)
+			liner.rotateZ(Math.PI / 2)
+			add(liner, 4, sx * 0.76, 0.34, wz)
+		}
 	}
+	add(roundBox(1.66, 0.12, 0.22, 0.03), 4, 0, 0.29, -2.08)
+
+	// Multi-spoke alloy wheels + brake rotors & red calipers
+	for (const sx of [-1, 1]) {
+		for (const wz of [-1.34, 1.36]) {
+			const x = sx * 0.83, y = 0.34
+			// Low-profile wide tire
+			const tire = new THREE.CylinderGeometry(0.34, 0.34, 0.25, 28)
+			tire.rotateZ(Math.PI / 2)
+			add(tire, 1, x, y, wz)
+			// Dark inner barrel & brake disc
+			const barrel = new THREE.CylinderGeometry(0.235, 0.235, 0.22, 22)
+			barrel.rotateZ(Math.PI / 2)
+			add(barrel, 4, x, y, wz)
+			const disc = new THREE.CylinderGeometry(0.19, 0.19, 0.04, 18)
+			disc.rotateZ(Math.PI / 2)
+			add(disc, 2, x + sx * 0.02, y, wz)
+			// Center hub & 5-spoke silver alloy star
+			const hub = new THREE.CylinderGeometry(0.065, 0.065, 0.265, 14)
+			hub.rotateZ(Math.PI / 2)
+			add(hub, 2, x, y, wz)
+			for (let k = 0; k < 5; k++) {
+				const a = (k / 5) * Math.PI * 2
+				const spoke = new THREE.BoxGeometry(0.035, 0.22, 0.032)
+				spoke.rotateX(a)
+				add(spoke, 2, x + sx * 0.115, y + Math.cos(a) * 0.11, wz + Math.sin(a) * 0.11)
+			}
+			// Brake caliper accent
+			add(new THREE.BoxGeometry(0.06, 0.09, 0.06), 5, x + sx * 0.04, y + 0.06, wz - 0.1)
+		}
+	}
+
+	// Sleek LED headlights + DRL strip, full-width rear LED tail bar, and dual chrome exhausts
+	for (const sx of [-1, 1]) {
+		add(roundBox(0.34, 0.075, 0.08, 0.025), 3, sx * 0.65, 0.59, 2.09)
+		add(new THREE.BoxGeometry(0.24, 0.022, 0.03), 3, sx * 0.65, 0.54, 2.13)
+		add(roundBox(0.36, 0.065, 0.05, 0.02), 5, sx * 0.62, 0.69, -2.14)
+		const ex = new THREE.CylinderGeometry(0.055, 0.055, 0.12, 14)
+		ex.rotateX(Math.PI / 2)
+		add(ex, 2, sx * 0.52, 0.27, -2.18)
+	}
+	add(new THREE.BoxGeometry(1.18, 0.028, 0.04), 5, 0, 0.69, -2.145)
+
 	return mergeParts(parts, false)
 }
 // A classic motorbike on its side stand: painted tank and fenders, dark
@@ -2510,7 +2595,7 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 	// Per vehicle: headlamp spots, the lit cabin (van only), beam strength, shadow size.
 	const RIDE: Record<VehicleKind, { lamps: number[][]; inside: number[]; glow: number; beam: number; shade: number }> = {
 		van: { lamps: [[-0.58, 0.88, 2.2], [0.58, 0.88, 2.2]], inside: [0, 1.5, 0], glow: 1, beam: 1, shade: 1.15 },
-		car: { lamps: [[-0.58, 0.76, 2.1], [0.58, 0.76, 2.1]], inside: [0, 1.1, 0], glow: 0, beam: 0.85, shade: 1.05 },
+		car: { lamps: [[-0.65, 0.59, 2.12], [0.65, 0.59, 2.12]], inside: [0, 1.0, 0], glow: 0, beam: 0.95, shade: 1.08 },
 		bike: { lamps: [[-0.13, 0.91, 0.7], [-0.09, 0.91, 0.7]], inside: [0, 0.9, 0], glow: 0, beam: 0.55, shade: 0.45 },
 	}
 	let vanMesh = rideMesh.van, ride = RIDE.van

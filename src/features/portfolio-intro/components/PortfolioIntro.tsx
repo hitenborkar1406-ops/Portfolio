@@ -80,11 +80,23 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
 
         <div className="portfolio-intro__canvas-wrap">
           <MeadowSundown
-            season="autumn"
-            meadow={{ birds: 28, swallows: true }}
-            vehicle={{ type: 'car' }}
+            season="summer"
+            meadow={{ birds: 22, swallows: true, wildflowers: 120, dandelions: 110, motes: true }}
+            grass={{ height: 92, density: 100 }}
+            sky={{ sunGlow: 125, rays: 125, haze: 85, stars: 120, nightSky: 115 }}
+            vehicle={{
+              type: 'car',
+              carPaint: '#8c2222',
+              carRoof: '#111622',
+              x: 0.4,
+              z: -6.8,
+              size: 105,
+              turn: 12,
+              headColor: '#fff2dc',
+              power: 6,
+            }}
             day={{ scroll: 'off' }}
-            modeProgress={scrollProgress}
+            modeProgress={0.28 + scrollProgress * 0.72}
             style={{
               position: 'absolute',
               inset: 0,
