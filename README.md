@@ -1,87 +1,67 @@
 # Hiten Borkar — Portfolio
 
-Personal portfolio website built with the [Hallmark](https://github.com/Nutlope/hallmark) design system.
+Personal developer portfolio showcasing distributed backend systems, GIS & ML routing, 6G network security research, and interactive WebGL/UI engineering.
 
-**Live:** [View Portfolio](https://hitenborkar1406-ops.github.io/Portfolio/)
+**Live:** [portfolio-hiten16.vercel.app](https://portfolio-hiten16.vercel.app/)
 
 ---
 
-## Theme & Palette
+## Theme & Design System
 
 | Token | Value | Usage |
 |-------|-------|-------|
-| Ice Silver | `#DDE3E8` | Main paper, light grounds, card contrast, subtle borders |
-| Deep Aubergine | `#3A0F34` | Primary ink, deep headings, terminal/graphite panels, dark brand accents |
-| Marigold | `#EAAA00` | Radiant minor accent for buttons, signals, hover highlights, active states |
+| Obsidian | `#060910` | Primary canvas ground, cards, and glass overlays |
+| Warm Ivory | `#F8F5EF` | Primary headings, display typography, and high-contrast body text |
+| Marigold Gold | `#F5C36C` | Primary accent, highlights, active states, and interactive glints |
+| Electric Cyan | `#38BDF8` | Telemetry, research accents, and kinetic grid highlights |
 
 ---
 
 ## Project Structure
 
-```
-├── index.html                    # Main portfolio (single-page experience)
+```text
+├── index.html                    # Single-page portfolio entry
 ├── 404.html                      # Custom 404 page
-├── style.css                     # Main design system & custom component styling
-├── base.css                      # Base resets, typography, and utility foundations
-├── tokens.css                    # Design tokens & color variable system
-├── main.js                       # Core interaction engine (dock, theme, 3D books, scroll)
-├── package.json                  # Dependencies & esbuild build scripts
-├── vercel.json                   # Deployment routing & redirect configurations
-├── sitemap.xml                   # SEO sitemap
-├── robots.txt                    # SEO crawlers directive
+├── style.css                     # Design system & component styles
+├── base.css                      # Resets, typography, and layout foundations
+├── tokens.css                    # Color, spacing, and typography tokens
+├── main.js                       # Core DOM interactions, dock, theme, and activity matrix
+├── package.json                  # Dependencies & esbuild build pipeline
+├── vercel.json                   # Vercel edge deployment config
 ├── assets/
-│   ├── avatar.jpg                # Cyber portrait profile image
+│   ├── avatar.jpg                # Builder portrait
 │   ├── fonts.css                 # Self-hosted webfont declarations
-│   ├── fonts/                    # WOFF2 subsets (Playfair Display, IBM Plex, JetBrains Mono)
-│   ├── images/                   # Project screenshots & achievement certificates
-│   ├── icons/                    # Technology & toolchain icons
+│   ├── fonts/                    # WOFF2 subsets
+│   ├── images/                   # Project & achievement visuals
 │   ├── downloads/
-│   │   └── HITEN_RESUME.pdf      # Latest downloadable CV
-│   ├── three.min.js              # Three.js core 3D runtime
-│   ├── qrcode.min.js             # Offline QR code generator
-│   ├── ribbon-cursor.js          # Interactive ribbon trail cursor
-│   ├── ink-theme.js              # Theme controller & storage
-│   └── *.bundle.js               # Compiled client feature bundles
-└── src/
-    ├── features/
-    │   ├── portfolio-intro/      # 3D procedural sedan intro animation (Three.js + GSAP)
-    │   │   ├── components/       # PortfolioIntro, MeadowSundown
-    │   │   ├── styles/           # PortfolioIntro.css
-    │   │   └── entry/            # portfolio-intro-entry.jsx
-    │   ├── traffic-wave/         # Neon highway WebGL background scene
-    │   │   └── entry/            # traffic-wave-entry.jsx
-    │   └── spring-text/          # Spring physics typography engine
-    │       └── entry/            # spring-text.jsx
-    └── shared/
-        └── utils/
-            └── main.js           # Shared interactive utilities
+│   │   └── HITEN_RESUME.pdf      # Downloadable resume
+│   └── *.bundle.js               # Minified esbuild IIFE bundles
+└── src/features/
+    ├── portfolio-intro/          # 3D procedural sedan start-up intro (Three.js + GSAP)
+    ├── traffic-wave/             # Interactive neon highway WebGL backdrop
+    ├── hero-showcase/            # SmokyText name, ScrambleText roles, LinkPreview proof & PixelReveal card
+    ├── projects-bookshelf/       # 3D bookshelf project switcher with spread details
+    ├── stack-spiral/             # Canvas2D Archimedean SpiralImages tech stack showcase
+    ├── profiles-grid/            # 3-column GSAP spotlight profile cards (GitHub, LinkedIn, LeetCode)
+    ├── activity-reveal/          # TapReveal switcher for GitHub & LeetCode activity heatmaps
+    ├── formula-stream/           # Interactive casual tech-stream canvas backdrop for Profiles
+    ├── about-interactive/        # KineticGrid backdrop + SwipeStack card deck for Research & Certs
+    └── spring-text/              # Spring-physics section heading reveal
 ```
 
 ---
 
-## Sections (index.html)
+## Sections (`index.html`)
 
-| Section | ID | Description |
-|---------|-----|-------------|
-| Hero | `#hero` | Headline, one-liner, quick CTAs (Get in Touch, Resume, Share) |
-| Tech Stack | `#stack` | Continuously streaming dual-row tech stack marquee |
-| Activity | `#activity` | Interactive GitHub & LeetCode contribution grids with stats |
-| Projects | `#projects` | Featured engineering projects with responsive filtering tabs |
-| Achievements | `#achievements` | Interactive 3D book showcase (Hacksagon 2026 2nd Place, Ideathon) |
-| About | `#about` | Education, 6G security research, certifications, and cyber card |
-| Contact | `#contact` | Social flip buttons, direct communication channels, and interactive QR sheet |
-
----
-
-## Built With
-
-- **Core:** HTML5, CSS3, JavaScript (ES modules)
-- **Design System:** Hallmark v2.0.0 (Cobalt & Obsidian theme)
-- **3D & Shaders:** Three.js, WebGL2 (ray-marched SDF), React Three Fiber, GSAP
-- **Text Animation:** spring-text-engine + @react-spring/web
-- **Bundler:** esbuild (high-speed IIFE minification)
-- **Typography:** Self-hosted Playfair Display, IBM Plex Sans, JetBrains Mono
-- **Hosting:** Vercel (static edge deployment)
+| Section | ID | Features |
+|---------|-----|----------|
+| **Hero** | `#hero` | `SmokyText` (`HITEN BORKAR`), `ScrambleText` roles, `LinkPreview` proof strip, and `PixelReveal` + `hiten@arch ~` interactive builder card |
+| **Projects** | `#projects` | 3D `BookshelfCoverFlip` showcasing **Smart City Traffic Management** and **Smart IV Drip Monitoring** |
+| **My Stack** | `#my-stack` | Interactive `SpiralImages` vortex + categorized stack pills |
+| **Profiles & Activity** | `#profiles` | 3-column spotlight cards + `TapReveal` GitHub/LeetCode heatmaps over `FormulaStream` tech backdrop |
+| **Achievements** | `#achievements` | Interactive 3D book showcase (Hacksagon 2026 2nd Place, Ideathon 2nd Place) |
+| **About** | `#about` | `KineticGrid` reactive backdrop, Education timeline (`8.53 CGPA`), and draggable `SwipeStack` for 6G Research & Certifications |
+| **Contact** | `#contact` | `C-O-N-T-A-C-T` 3D social flip bar, 1-click Copy Email, Resume PDF, and Share QR dialog |
 
 ---
 
@@ -91,42 +71,18 @@ Personal portfolio website built with the [Hallmark](https://github.com/Nutlope/
 # Install dependencies
 npm install
 
-# Build all production bundles
+# Build all 10 production bundles into assets/
 npm run build
-
-# Watch mode for spring text
-npm run dev
 ```
 
-**Compiled Bundles** generated into `assets/`:
-- `spring-text.bundle.js` — Dynamic spring typography
-- `portfolio-intro.bundle.js` — 3D sedan intro sequence
-- `traffic-wave.bundle.js` — Ambient neon highway backdrop
-
----
-
-## Key Features
-
-| Feature | Implementation |
-|---------|----------------|
-| 3D Sedan Intro | React + Three.js + GSAP procedural coupe with smooth curtain exit |
-| Ambient Traffic Wave | Continuous night highway light trails running seamlessly in the background |
-| Live Activity Grids | Dynamic GitHub commit graph and LeetCode problem solving tracker |
-| Streaming Tech Stack | Seamless infinite CSS marquee showcasing full-stack capabilities |
-| 3D Book Shelf | Interactive Three.js books with page-turning modals and hackathon proof |
-| Social Flip Grid | 3D CSS card flip interactions spelling out contact channels |
-
----
-
-## Deployment
-
-```bash
-# Push to main to trigger automatic edge deployment
-git push origin main
-```
-
----
-
-## License
-
-ISC — see `package.json` for details.
+**Compiled Bundles (`assets/`):**
+- `portfolio-intro.bundle.js` — 3D sedan start-up sequence
+- `traffic-wave.bundle.js` — Interactive neon highway backdrop
+- `hero-showcase.bundle.js` — `SmokyText`, `ScrambleText`, `LinkPreview`, and `PixelReveal` builder card
+- `projects-bookshelf.bundle.js` — 3D bookshelf project showcase
+- `stack-spiral.bundle.js` — `SpiralImages` tech stack vortex
+- `profiles-grid.bundle.js` — 3-column spotlight profile cards
+- `activity-reveal.bundle.js` — `TapReveal` GitHub/LeetCode switcher
+- `formula-stream.bundle.js` — Casual tech-stream canvas backdrop
+- `about-interactive.bundle.js` — `KineticGrid` + `SwipeStack` credential deck
+- `spring-text.bundle.js` — Spring-physics heading animations
