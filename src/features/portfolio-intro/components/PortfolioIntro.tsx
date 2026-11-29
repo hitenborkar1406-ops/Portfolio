@@ -108,18 +108,18 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
           <MeadowSundown
             season="summer"
             meadow={{ birds: 18, swallows: true, wildflowers: 130, dandelions: 115, motes: true, squirrel: true }}
-            grass={{ height: 56, density: 110 }}
+            grass={{ height: 48, density: 108 }}
             sky={{ sunGlow: 140, rays: 145, haze: 72, stars: 130, nightSky: 120, moonSize: 115, meteors: 120 }}
             tree={{ sway: 7 }}
             wind={{ strength: 6 }}
             vehicle={{
               type: 'car',
-              carPaint: '#1a3a6e',
-              carRoof: '#0a0e16',
-              x: 0.5,
-              z: -6.0,
-              size: 115,
-              turn: 20,
+              carPaint: '#c8d820',
+              carRoof: '#0e1118',
+              x: 0.55,
+              z: -5.8,
+              size: 118,
+              turn: 22,
               headColor: '#fff4e0',
               power: 7,
               lights: 'auto',
