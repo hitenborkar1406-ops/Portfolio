@@ -4,6 +4,7 @@ import SmokyText from '../components/SmokyText';
 import ScrambleText from '../components/ScrambleText';
 import LinkPreview from '../components/LinkPreview';
 import PixelReveal from '../components/PixelReveal';
+import BorderBeam from '../components/BorderBeam';
 
 function HeroNameShowcase() {
   return (
@@ -102,7 +103,8 @@ function HeroRightCard() {
   const [mode, setMode] = useState<'portrait' | 'terminal'>('portrait');
 
   return (
-    <div className="hero-auth-card">
+    <BorderBeam color="#F5C36C" length={16} thickness={1.5} speed={6}>
+      <div className="hero-auth-card">
       <div className="hero-auth-card__bar">
         <div className="hero-auth-card__tabs" role="tablist" aria-label="Hero card mode">
           <button
@@ -169,7 +171,8 @@ function HeroRightCard() {
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </BorderBeam>
   );
 }
 
