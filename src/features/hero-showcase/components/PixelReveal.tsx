@@ -220,7 +220,7 @@ export default function PixelReveal({
                     }
                 }
             },
-            { threshold: 0 }
+            { threshold: 0, rootMargin: "120px" }
         )
         io.observe(container)
         return () => io.disconnect()

@@ -100,7 +100,7 @@ function HeroProofStrip() {
 }
 
 function HeroRightCard() {
-  const [mode, setMode] = useState<'portrait' | 'terminal'>('portrait');
+  const [mode, setMode] = useState('portrait');
 
   return (
     <BorderBeam color="#F5C36C" length={16} thickness={1.5} speed={6}>
