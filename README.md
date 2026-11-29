@@ -2,7 +2,7 @@
 
 Personal developer portfolio showcasing distributed backend systems, GIS & ML routing, 6G network security research, and interactive WebGL/UI engineering.
 
-**Live:** [portfolio-hiten16.vercel.app](https://portfolio-hiten16.vercel.app/)
+**Live:** [hitenborkar1406-ops.github.io/Portfolio](https://hitenborkar1406-ops.github.io/Portfolio/)
 
 ---
 
