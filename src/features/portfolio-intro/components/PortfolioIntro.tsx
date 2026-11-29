@@ -86,14 +86,14 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
             sky={{ sunGlow: 125, rays: 125, haze: 85, stars: 120, nightSky: 115 }}
             vehicle={{
               type: 'car',
-              carPaint: '#8c2222',
-              carRoof: '#111622',
-              x: 0.4,
-              z: -6.8,
-              size: 105,
-              turn: 12,
+              carPaint: '#a81c22',
+              carRoof: '#0d111a',
+              x: 0.42,
+              z: -6.6,
+              size: 108,
+              turn: 16,
               headColor: '#fff2dc',
-              power: 6,
+              power: 7,
             }}
             day={{ scroll: 'off' }}
             modeProgress={0.28 + scrollProgress * 0.72}

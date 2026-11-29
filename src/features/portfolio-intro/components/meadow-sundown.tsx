@@ -1245,19 +1245,19 @@ alb *= 1.0 - 0.5*RS(0.02, 0.0, abs(rbox(vec2(L.x, L.y), vec2(-0.32, 0.72), vec2(
 }
 if (vLN.z < -0.55) win = RS(0.0, -0.012, rbox(vec2(L.x, L.y), vec2(-0.62, 1.38), vec2(0.62, 1.76), 0.1));
 } else if (vP < 1.5) { alb = vec3(0.016); rough = 0.85; }
-else if (vP < 2.5) { alb = vec3(0.62, 0.62, 0.6); rough = 0.25; }
-else if (vP < 3.5) { alb = vec3(0.75); rough = 0.12; emi = 1.0; }
-else if (vP < 4.5) { alb = vec3(0.03); rough = 0.6; }
-else if (vP < 5.5) { alb = vec3(0.55, 0.03, 0.02); rough = 0.22; emi = 2.2; }
-else if (vP < 6.5) { alb = uBody; rough = 0.16; }
-else if (vP < 7.5) { alb = uRoof; rough = 0.2; }
-else if (vP < 8.5) { alb = vec3(0.015, 0.018, 0.025); rough = 0.06; win = 1.0; }
+else if (vP < 2.5) { alb = vec3(0.72, 0.74, 0.78); rough = 0.18; }
+else if (vP < 3.5) { alb = vec3(0.92, 0.95, 1.0); rough = 0.08; emi = 1.0; }
+else if (vP < 4.5) { alb = vec3(0.025, 0.027, 0.032); rough = 0.48; }
+else if (vP < 5.5) { alb = vec3(0.62, 0.03, 0.02); rough = 0.18; emi = 2.4; }
+else if (vP < 6.5) { alb = uBody; rough = 0.11; }
+else if (vP < 7.5) { alb = uRoof; rough = 0.14; }
+else if (vP < 8.5) { alb = vec3(0.012, 0.015, 0.022); rough = 0.05; win = 1.0; }
 else { alb = vec3(0.02, 0.018, 0.016); rough = 0.75; }
 float sh = cloudAt(vWP);
-float ao = mix(0.4, 1.0, smoothstep(0.3, 1.1, L.y));
+float ao = mix(0.35, 1.0, smoothstep(0.24, 0.95, L.y));
 vec3 c = sunLight(alb, N, V, sh, rough, 0.0, vec3(0.0)) + alb*(1.0/PI)*shIrr(N)*ao;
 float fr = 0.04 + 0.96*pow(1.0 - max(dot(N, V), 0.0), 5.0);
-float reflAmt = vP < 0.5 ? 0.25 : (vP > 5.5 && vP < 7.5 ? 0.42 : 0.12);
+float reflAmt = vP < 0.5 ? 0.25 : (vP > 5.5 && vP < 7.5 ? 0.58 : (vP > 1.5 && vP < 3.5 ? 0.45 : 0.12));
 c += fogColor(reflect(-V, N))*fr*reflAmt;
 if (win > 0.0) {
 vec3 glass = vec3(0.01, 0.012, 0.015)*shIrr(vec3(0.0, 1.0, 0.0)) + fogColor(reflect(-V, N))*(0.05 + fr*0.6);
@@ -1726,106 +1726,192 @@ function buildVan() {
 	for (const sx of [-1, 1]) for (const z of [-1.5, 1.1]) add(new THREE.BoxGeometry(0.04, 0.1, 0.04), 4, sx * 0.66, 2.0, z)
 	return mergeParts(parts, false)
 }
-// A sleek modern GT fastback sports coupe: sculpted fender flares, sloped aero nose,
-// fastback glasshouse, dark splitter/diffuser, LED light bars, and 5-spoke alloy wheels.
+// A continuous-profile extruded GT supercar: real wheel-arch cutouts, sculpted haunches,
+// teardrop fastback glasshouse, swan-neck GT wing, and twin-spoke alloy wheels.
 function buildCar() {
 	const parts: Part[] = [], add = partAdder(parts)
 
-	// Sculpted lower body with flared wheel arches, pinched waist, sloped hood & ducktail lip
-	add(roundBox(1.86, 0.5, 4.32, 0.18, (v) => {
-		v.y += 0.56
-		// Sloped aerodynamic nose
-		if (v.z > 0.75) {
-			const h = sstep(0.75, 2.16, v.z)
-			v.y -= 0.16 * h * sstep(0.48, 0.85, v.y)
-			v.x *= 1 - 0.06 * h * h
+	const extrudeProfile = (
+		shape: THREE.Shape,
+		depth: number,
+		bevelT: number,
+		bevelS: number,
+		sculpt?: (v: THREE.Vector3) => void
+	) => {
+		const g = new THREE.ExtrudeGeometry(shape, {
+			depth,
+			bevelEnabled: true,
+			bevelThickness: bevelT,
+			bevelSize: bevelS,
+			bevelSegments: 8,
+			curveSegments: 26,
+		})
+		g.translate(0, 0, -depth / 2)
+		g.rotateY(-Math.PI / 2)
+		if (sculpt) {
+			const pos = g.attributes.position
+			const v = V3()
+			for (let i = 0; i < pos.count; i++) {
+				v.fromBufferAttribute(pos, i)
+				sculpt(v)
+				pos.setXYZ(i, v.x, v.y, v.z)
+			}
+			g.computeVertexNormals()
 		}
-		// Subtle rear ducktail kick & tapered tail
-		if (v.z < -1.35) {
-			const t = sstep(-1.35, -2.16, v.z)
-			v.y += 0.07 * t * sstep(0.62, 0.84, v.y)
-			v.x *= 1 - 0.05 * t * t
-		}
-		// Muscular front & rear fender flares + slight pinched waist
-		const archF = Math.exp(-Math.pow((v.z - 1.36) / 0.44, 2))
-		const archR = Math.exp(-Math.pow((v.z + 1.34) / 0.46, 2))
-		const waist = Math.exp(-Math.pow(v.z / 0.55, 2))
-		v.x *= 1 + 0.045 * (archF + archR) - 0.025 * waist
-		// Slight inward tumblehome at top beltline
-		v.x *= 1 - 0.04 * sstep(0.55, 0.82, v.y)
-	}), 6)
+		return g
+	}
 
-	// Fastback glasshouse (steeply raked windshield + sweeping coupe rear)
-	add(roundBox(1.52, 0.48, 2.42, 0.15, (v) => {
-		const t = sstep(-0.24, 0.24, v.y)
-		v.x *= 1 - 0.16 * t
-		v.z += v.z > 0 ? -0.68 * t : 0.48 * t
-		v.y += 1.01
-		v.z -= 0.24
-	}), 8)
+	// 1. Continuous supercar body silhouette with real front & rear wheel-arch cutouts
+	const bodyShape = new THREE.Shape()
+	bodyShape.moveTo(2.02, 0.26)
+	bodyShape.lineTo(2.14, 0.34)
+	bodyShape.quadraticCurveTo(2.18, 0.50, 1.98, 0.58)
+	bodyShape.bezierCurveTo(1.66, 0.69, 1.18, 0.74, 0.68, 0.77)
+	bodyShape.bezierCurveTo(0.15, 0.77, -0.52, 0.80, -1.16, 0.88)
+	bodyShape.bezierCurveTo(-1.62, 0.92, -1.96, 0.88, -2.08, 0.82)
+	bodyShape.quadraticCurveTo(-2.14, 0.56, -2.05, 0.31)
+	bodyShape.lineTo(-1.90, 0.26)
+	bodyShape.lineTo(-1.76, 0.26)
+	bodyShape.lineTo(-1.76, 0.35)
+	bodyShape.absarc(-1.36, 0.35, 0.40, Math.PI, 0, true)
+	bodyShape.lineTo(-0.96, 0.26)
+	bodyShape.lineTo(0.96, 0.26)
+	bodyShape.lineTo(0.96, 0.35)
+	bodyShape.absarc(1.36, 0.35, 0.40, Math.PI, 0, true)
+	bodyShape.lineTo(1.76, 0.26)
+	bodyShape.closePath()
 
-	// Sleek contrast roof cap, B-pillars, and subtle hood power-dome
-	add(roundBox(1.24, 0.055, 1.18, 0.024), 7, 0, 1.255, -0.34)
-	add(new THREE.BoxGeometry(1.48, 0.42, 0.06), 7, 0, 1.02, -0.16)
-	add(roundBox(0.92, 0.05, 1.15, 0.02), 6, 0, 0.8, 1.12)
+	add(
+		extrudeProfile(bodyShape, 1.54, 0.14, 0.08, (v) => {
+			// Taper nose & tail planform
+			if (v.z > 1.2) {
+				const n = sstep(1.2, 2.22, v.z)
+				v.x *= 1 - 0.14 * n * n
+			}
+			if (v.z < -1.4) {
+				const t = sstep(-1.4, -2.2, v.z)
+				v.x *= 1 - 0.08 * t * t
+			}
+			// Muscular rear haunches, front fenders & coke-bottle waist
+			const fArch = Math.exp(-Math.pow((v.z - 1.35) / 0.46, 2))
+			const rArch = Math.exp(-Math.pow((v.z + 1.28) / 0.54, 2))
+			const waist = Math.exp(-Math.pow(v.z / 0.56, 2))
+			v.x *= 1 + 0.045 * fArch + 0.065 * rArch - 0.04 * waist
+			// Subtle hood valley between front fenders (Porsche/GT silhouette)
+			if (v.z > 0.65 && v.y > 0.55) {
+				const center = Math.exp(-Math.pow(v.x / 0.48, 2))
+				const hoodSpan = sstep(0.65, 1.15, v.z) * (1 - sstep(1.65, 2.1, v.z))
+				v.y -= 0.045 * center * hoodSpan
+			}
+		}),
+		6
+	)
 
-	// Dark satin aero trim: front splitter, recessed grille, side skirts, rear diffuser & wheel liners
-	add(roundBox(1.88, 0.06, 0.42, 0.02), 4, 0, 0.27, 1.98)
-	add(roundBox(1.16, 0.14, 0.08, 0.03), 4, 0, 0.41, 2.13)
+	// 2. Teardrop fastback glasshouse canopy (flush, no flat overhang)
+	const canopyShape = new THREE.Shape()
+	canopyShape.moveTo(0.76, 0.72)
+	canopyShape.bezierCurveTo(0.42, 0.96, 0.14, 1.19, -0.20, 1.22)
+	canopyShape.bezierCurveTo(-0.68, 1.23, -1.24, 1.06, -1.72, 0.83)
+	canopyShape.lineTo(-1.72, 0.73)
+	canopyShape.closePath()
+
+	add(
+		extrudeProfile(canopyShape, 1.22, 0.10, 0.06, (v) => {
+			const t = sstep(0.72, 1.26, v.y)
+			v.x *= 1 - 0.24 * t
+		}),
+		8
+	)
+
+	// 3. Sleek painted/carbon roof skin & slim B-pillars following the canopy curve
+	const roofShape = new THREE.Shape()
+	roofShape.moveTo(0.10, 1.17)
+	roofShape.bezierCurveTo(-0.18, 1.23, -0.58, 1.23, -0.96, 1.14)
+	roofShape.lineTo(-0.96, 1.11)
+	roofShape.bezierCurveTo(-0.58, 1.19, -0.18, 1.19, 0.10, 1.14)
+	roofShape.closePath()
+	add(extrudeProfile(roofShape, 0.98, 0.04, 0.02), 7)
+
+	// 4. Tight carbon aero: front splitter, grille intake, side skirts, rear diffuser & wheel liners
+	add(roundBox(1.66, 0.045, 0.26, 0.018), 4, 0, 0.23, 2.02)
+	add(roundBox(1.12, 0.13, 0.08, 0.03), 4, 0, 0.39, 2.13)
+	add(roundBox(1.64, 0.12, 0.18, 0.025), 4, 0, 0.27, -2.08)
 	for (const sx of [-1, 1]) {
-		add(roundBox(0.08, 0.07, 2.1, 0.02), 4, sx * 0.9, 0.28, 0)
-		// Sculpted side mirrors
-		add(new THREE.BoxGeometry(0.11, 0.035, 0.05), 4, sx * 0.82, 0.85, 0.48)
-		add(roundBox(0.17, 0.085, 0.13, 0.035), 6, sx * 0.92, 0.89, 0.46)
-		// Dark wheel well inner liners
-		for (const wz of [-1.34, 1.36]) {
-			const liner = new THREE.CylinderGeometry(0.39, 0.39, 0.26, 20)
+		add(roundBox(0.06, 0.05, 1.92, 0.018), 4, sx * 0.85, 0.23, 0)
+		// Side air-intake scoops ahead of rear haunches
+		add(roundBox(0.07, 0.22, 0.34, 0.02), 4, sx * 0.87, 0.54, -0.76)
+		// Aerodynamic side mirrors
+		add(new THREE.BoxGeometry(0.10, 0.03, 0.045), 4, sx * 0.77, 0.83, 0.44)
+		add(roundBox(0.16, 0.075, 0.12, 0.03), 6, sx * 0.87, 0.86, 0.42)
+		// Recessed wheel-well dark liners (smaller radius so they stay hidden inside arches)
+		for (const wz of [-1.36, 1.36]) {
+			const liner = new THREE.CylinderGeometry(0.36, 0.36, 0.24, 20)
 			liner.rotateZ(Math.PI / 2)
-			add(liner, 4, sx * 0.76, 0.34, wz)
+			add(liner, 4, sx * 0.72, 0.35, wz)
 		}
 	}
-	add(roundBox(1.66, 0.12, 0.22, 0.03), 4, 0, 0.29, -2.08)
 
-	// Multi-spoke alloy wheels + brake rotors & red calipers
+	// 5. Swan-neck rear GT wing
 	for (const sx of [-1, 1]) {
-		for (const wz of [-1.34, 1.36]) {
-			const x = sx * 0.83, y = 0.34
-			// Low-profile wide tire
-			const tire = new THREE.CylinderGeometry(0.34, 0.34, 0.25, 28)
+		add(new THREE.BoxGeometry(0.035, 0.18, 0.12), 4, sx * 0.46, 0.94, -1.90)
+	}
+	add(
+		roundBox(1.58, 0.04, 0.24, 0.016, (v) => {
+			v.y += 0.025 * Math.pow(v.x / 0.79, 2)
+			v.z -= 0.05 * Math.pow(v.x / 0.79, 2)
+		}),
+		7,
+		0,
+		1.03,
+		-1.94
+	)
+
+	// 6. Deep-dish twin-5-spoke alloy wheels + brake rotors & red calipers
+	for (const sx of [-1, 1]) {
+		for (const wz of [-1.36, 1.36]) {
+			const x = sx * 0.80, y = 0.35
+			const tire = new THREE.CylinderGeometry(0.345, 0.345, 0.25, 30)
 			tire.rotateZ(Math.PI / 2)
 			add(tire, 1, x, y, wz)
-			// Dark inner barrel & brake disc
-			const barrel = new THREE.CylinderGeometry(0.235, 0.235, 0.22, 22)
+			const barrel = new THREE.CylinderGeometry(0.245, 0.245, 0.22, 24)
 			barrel.rotateZ(Math.PI / 2)
 			add(barrel, 4, x, y, wz)
-			const disc = new THREE.CylinderGeometry(0.19, 0.19, 0.04, 18)
+			const rimLip = new THREE.CylinderGeometry(0.248, 0.248, 0.025, 24)
+			rimLip.rotateZ(Math.PI / 2)
+			add(rimLip, 2, x + sx * 0.115, y, wz)
+			const disc = new THREE.CylinderGeometry(0.195, 0.195, 0.035, 20)
 			disc.rotateZ(Math.PI / 2)
 			add(disc, 2, x + sx * 0.02, y, wz)
-			// Center hub & 5-spoke silver alloy star
-			const hub = new THREE.CylinderGeometry(0.065, 0.065, 0.265, 14)
+			const hub = new THREE.CylinderGeometry(0.06, 0.06, 0.26, 16)
 			hub.rotateZ(Math.PI / 2)
 			add(hub, 2, x, y, wz)
 			for (let k = 0; k < 5; k++) {
-				const a = (k / 5) * Math.PI * 2
-				const spoke = new THREE.BoxGeometry(0.035, 0.22, 0.032)
-				spoke.rotateX(a)
-				add(spoke, 2, x + sx * 0.115, y + Math.cos(a) * 0.11, wz + Math.sin(a) * 0.11)
+				const baseA = (k / 5) * Math.PI * 2
+				for (const off of [-0.14, 0.14]) {
+					const a = baseA + off
+					const spoke = new THREE.BoxGeometry(0.028, 0.22, 0.022)
+					spoke.rotateX(a)
+					add(spoke, 2, x + sx * 0.112, y + Math.cos(a) * 0.115, wz + Math.sin(a) * 0.115)
+				}
 			}
-			// Brake caliper accent
-			add(new THREE.BoxGeometry(0.06, 0.09, 0.06), 5, x + sx * 0.04, y + 0.06, wz - 0.1)
+			add(new THREE.BoxGeometry(0.055, 0.09, 0.055), 5, x + sx * 0.04, y + 0.06, wz - 0.11)
 		}
 	}
 
-	// Sleek LED headlights + DRL strip, full-width rear LED tail bar, and dual chrome exhausts
+	// 7. Swept LED headlamps on front fenders, full-width rear LED light bar & quad chrome exhausts
 	for (const sx of [-1, 1]) {
-		add(roundBox(0.34, 0.075, 0.08, 0.025), 3, sx * 0.65, 0.59, 2.09)
-		add(new THREE.BoxGeometry(0.24, 0.022, 0.03), 3, sx * 0.65, 0.54, 2.13)
-		add(roundBox(0.36, 0.065, 0.05, 0.02), 5, sx * 0.62, 0.69, -2.14)
-		const ex = new THREE.CylinderGeometry(0.055, 0.055, 0.12, 14)
-		ex.rotateX(Math.PI / 2)
-		add(ex, 2, sx * 0.52, 0.27, -2.18)
+		const lamp = roundBox(0.24, 0.075, 0.22, 0.025)
+		lamp.rotateX(0.32)
+		lamp.rotateY(sx * -0.22)
+		add(lamp, 3, sx * 0.64, 0.59, 1.92)
+		add(roundBox(0.34, 0.045, 0.05, 0.015), 5, sx * 0.60, 0.72, -2.11)
+		for (const dx of [-0.07, 0.07]) {
+			const ex = new THREE.CylinderGeometry(0.042, 0.042, 0.10, 14)
+			ex.rotateX(Math.PI / 2)
+			add(ex, 2, sx * 0.52 + dx, 0.26, -2.16)
+		}
 	}
-	add(new THREE.BoxGeometry(1.18, 0.028, 0.04), 5, 0, 0.69, -2.145)
+	add(new THREE.BoxGeometry(1.16, 0.026, 0.04), 5, 0, 0.72, -2.12)
 
 	return mergeParts(parts, false)
 }
