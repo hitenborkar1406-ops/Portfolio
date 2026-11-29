@@ -174,3 +174,4 @@ export function CommandMenu({ open, onClose, actions }: CommandMenuProps) {
 }
 
 export default CommandMenu;
+

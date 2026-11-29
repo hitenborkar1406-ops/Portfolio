@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { createPortal } from 'react-dom';
 import TubelightNavbar from '../components/TubelightNavbar';
 import CommandMenu from '../components/CommandMenu';
 import FloatingDock from '../components/FloatingDock';
@@ -101,10 +102,16 @@ function NavigationShell() {
   return (
     <>
       <TubelightNavbar items={NAV_ITEMS} onOpenCommandMenu={() => setCmdOpen(true)} />
-      <CommandMenu open={cmdOpen} onClose={() => setCmdOpen(false)} actions={commands} />
-      <div className="ok-floating-dock-anchor">
-        <FloatingDock items={dockItems} />
-      </div>
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <>
+            <CommandMenu open={cmdOpen} onClose={() => setCmdOpen(false)} actions={commands} />
+            <div className="ok-floating-dock-anchor">
+              <FloatingDock items={dockItems} />
+            </div>
+          </>,
+          document.body
+        )}
     </>
   );
 }

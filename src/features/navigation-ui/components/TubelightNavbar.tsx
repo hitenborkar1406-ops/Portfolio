@@ -141,3 +141,4 @@ export function TubelightNavbar({ items, onOpenCommandMenu }: TubelightNavbarPro
 }
 
 export default TubelightNavbar;
+
