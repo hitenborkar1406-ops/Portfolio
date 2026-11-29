@@ -1727,168 +1727,302 @@ function buildVan() {
 	return mergeParts(parts, false)
 }
 // BMW M4 Competition coupe — São Paulo Yellow reference.
-// Philosophy: ONE body shell + ONE cabin + wheels + minimal accents = clean silhouette.
+// Built using Bezier-lofted smooth surfaces instead of roundBox sculpting.
+// The body is a revolution surface from a smooth profile curve, giving
+// genuinely automotive flowing panels instead of deformed-box faceting.
 function buildCar() {
 	const parts: Part[] = [], add = partAdder(parts)
 
-	// ── 1. SINGLE monolithic body shell ──
-	// The whole car is ONE roundBox, heavily sculpted into the M4 silhouette.
-	// Long hood, short rear, wide stance, muscular haunches.
-	add(roundBox(1.86, 0.72, 4.72, 0.24, (v) => {
-		v.y += 0.72
+	// ── Bezier helpers ──
+	const bezier3 = (p0: number, p1: number, p2: number, p3: number, t: number) => {
+		const mt = 1 - t
+		return mt * mt * mt * p0 + 3 * mt * mt * t * p1 + 3 * mt * t * t * p2 + t * t * t * p3
+	}
+	const bezier3d = (t: number, c: number[][]) => {
+		const mt = 1 - t
+		return [
+			mt * mt * mt * c[0][0] + 3 * mt * mt * t * c[1][0] + 3 * mt * t * t * c[2][0] + t * t * t * c[3][0],
+			mt * mt * mt * c[0][1] + 3 * mt * mt * t * c[1][1] + 3 * mt * t * t * c[2][1] + t * t * t * c[3][1],
+		]
+	}
 
-		// Long sloping hood: drops 0.26 from cowl forward (40% of length is hood)
-		if (v.z > 0.2) {
-			const hood = sstep(0.2, 2.36, v.z)
-			v.y -= 0.26 * hood * sstep(0.52, 1.0, v.y)
-		}
+	// ── Multi-segment Bezier profile (side view: z=longitudinal, y=height) ──
+	// 5 segments that chain together for the full BMW M4 silhouette
+	type Seg = number[][] // 4 control points [z, y]
+	const bodyProfile: Seg[] = [
+		// 1. Rear bumper → tail → trunk  (z from -2.36 to -1.5)
+		[[-2.36, 0.38], [-2.36, 0.72], [-2.30, 0.88], [-1.90, 0.92]],
+		// 2. Trunk → C-pillar → roof peak  (z from -1.90 to -0.3)
+		[[-1.90, 0.92], [-1.60, 0.96], [-1.10, 1.38], [-0.30, 1.40]],
+		// 3. Roof → A-pillar → windshield top  (z from -0.3 to 0.6)
+		[[-0.30, 1.40], [0.10, 1.40], [0.35, 1.38], [0.60, 1.18]],
+		// 4. Windshield → hood  (z from 0.6 to 1.6)
+		[[0.60, 1.18], [0.72, 1.10], [0.88, 0.94], [1.60, 0.88]],
+		// 5. Hood → nose → front splitter  (z from 1.6 to 2.36)
+		[[1.60, 0.88], [1.90, 0.86], [2.26, 0.78], [2.36, 0.42]],
+	]
+	const underProfile: Seg[] = [
+		// Flat underbody with slight nose dip and rear rise
+		[[-2.36, 0.38], [-2.20, 0.34], [-1.6, 0.30], [-0.5, 0.28]],
+		[[-0.5, 0.28], [0.4, 0.28], [1.8, 0.30], [2.36, 0.42]],
+	]
 
-		// Nose taper: narrows aggressively at the front
-		if (v.z > 1.0) {
-			const nose = sstep(1.0, 2.36, v.z)
-			v.x *= 1 - 0.12 * nose * nose
-			// Lower nose lip curves under
-			if (v.y < 0.62) v.y -= 0.06 * nose
-		}
+	// Sample a multi-segment bezier at parameter u ∈ [0,1]
+	const sampleProfile = (segs: Seg[], u: number): [number, number] => {
+		const n = segs.length
+		const idx = Math.min(Math.floor(u * n), n - 1)
+		const lt = u * n - idx
+		return bezier3d(lt, segs[idx]) as [number, number]
+	}
 
-		// Rear deck: short, tapers in, slight ducktail kick at lip
-		if (v.z < -1.0) {
-			const tail = sstep(-1.0, -2.36, v.z)
-			v.x *= 1 - 0.09 * tail * tail
-			v.y -= 0.06 * tail * sstep(0.72, 1.08, v.y)
-			// Ducktail kick at the very rear edge
-			if (v.z < -1.9) {
-				v.y += 0.04 * sstep(-1.9, -2.36, v.z) * sstep(0.82, 1.06, v.y)
+	// ── Width profile: how wide the car is at each longitudinal station ──
+	// z → half-width (the car is symmetric in x)
+	const halfWidth = (z: number, y: number): number => {
+		const nz = (z + 2.36) / 4.72 // 0 at rear, 1 at front
+		// Base width: 0.93m at center
+		let w = 0.93
+		// Nose taper
+		if (nz > 0.75) w *= 1 - 0.22 * Math.pow((nz - 0.75) / 0.25, 1.5)
+		// Rear taper
+		if (nz < 0.15) w *= 1 - 0.18 * Math.pow((0.15 - nz) / 0.15, 1.3)
+		// Muscular rear fenders (wider over rear axle)
+		const rFender = Math.exp(-Math.pow((nz - 0.19) / 0.10, 2))
+		w *= 1 + 0.065 * rFender
+		// Front fender bulge
+		const fFender = Math.exp(-Math.pow((nz - 0.80) / 0.10, 2))
+		w *= 1 + 0.04 * fFender
+		// Coke-bottle waist between axles
+		const waist = Math.exp(-Math.pow((nz - 0.52) / 0.14, 2))
+		w *= 1 - 0.03 * waist
+		// Tumblehome: narrow at top
+		if (y > 0.90) w *= 1 - 0.12 * sstep(0.90, 1.40, y)
+		// Greenhouse narrows more
+		if (y > 1.10) w *= 1 - 0.15 * sstep(1.10, 1.40, y)
+		return w
+	}
+
+	// ── Generate the lofted body mesh ──
+	const nLong = 60  // longitudinal slices
+	const nCirc = 32  // circumferential samples per slice
+	const verts: number[] = []
+	const norms: number[] = []
+	const indices: number[] = []
+
+	// For each longitudinal station, create a cross-section
+	for (let i = 0; i <= nLong; i++) {
+		const u = i / nLong
+		const [z_top, y_top] = sampleProfile(bodyProfile, u)
+		// Sample underbody at same z
+		const nzNorm = u
+		const uUnder = nzNorm < 0.5 ? nzNorm * 2 * 0.99 : 0.5 + (nzNorm - 0.5) * 2 * 0.99
+		const uIdx = Math.min(Math.floor(uUnder * underProfile.length), underProfile.length - 1)
+		const uLocal = uUnder * underProfile.length - uIdx
+		const [, y_bot] = bezier3d(Math.min(uLocal, 1), underProfile[uIdx]) as [number, number]
+
+		for (let j = 0; j <= nCirc; j++) {
+			const v = j / nCirc
+			// Parameterize around cross-section: 0=top, 0.25=right, 0.5=bottom, 0.75=left, 1=top
+			const angle = v * Math.PI * 2
+			const ca = Math.cos(angle)
+			const sa = Math.sin(angle)
+
+			// Cross-section shape: elliptical with flat bottom
+			const yCenter = (y_top + y_bot) * 0.5
+			const yRadius = (y_top - y_bot) * 0.5
+			let y = yCenter + ca * yRadius
+			const hw = halfWidth(z_top, y)
+			let x = sa * hw
+
+			// Flatten the bottom more (car underbody is flat)
+			if (ca < -0.3) {
+				const flatFactor = sstep(-0.3, -1.0, -ca)
+				y = y_bot + (y - y_bot) * (1 - flatFactor * 0.7)
 			}
-		}
 
-		// Muscular fender flares (wider over both axles, especially rear)
-		const fFender = Math.exp(-Math.pow((v.z - 1.42) / 0.56, 2))
-		const rFender = Math.exp(-Math.pow((v.z + 1.46) / 0.62, 2))
-		v.x *= 1 + 0.04 * fFender + 0.065 * rFender
-
-		// Coke-bottle waist: pinch between axles (doors area)
-		const waist = Math.exp(-Math.pow((v.z + 0.1) / 0.82, 2))
-		v.x *= 1 - 0.025 * waist
-
-		// Tumblehome: sides lean inward at beltline
-		v.x *= 1 - 0.055 * sstep(0.6, 1.14, v.y)
-
-		// Subtle character line crease along flanks
-		if (Math.abs(v.x) > 0.6) {
-			const crease = Math.exp(-Math.pow((v.y - 0.86) / 0.045, 2))
-			v.x += Math.sign(v.x) * 0.01 * crease
-		}
-
-		// Wheel arch cutouts: push body inward above wheel wells
-		for (const wz of [1.42, -1.46]) {
-			const nearWheel = Math.exp(-Math.pow((v.z - wz) / 0.44, 2))
-			if (Math.abs(v.x) > 0.72 && v.y < 0.78) {
-				v.y = Math.max(v.y, 0.42 + 0.36 * nearWheel * (1 - Math.abs(v.x) / 0.94))
+			// Add character line crease on flanks
+			if (Math.abs(sa) > 0.4 && ca > -0.2 && ca < 0.3) {
+				const crease = Math.exp(-Math.pow((ca - 0.05) / 0.08, 2)) * Math.abs(sa)
+				x += Math.sign(x) * 0.012 * crease
 			}
+
+			verts.push(x, y, z_top)
+			// Approximate normal from cross-section
+			norms.push(sa, ca, 0) // will recompute below
 		}
-	}), 6)
+	}
 
-	// ── 2. Cabin greenhouse: very low, high beltline, steeply raked ──
-	add(roundBox(1.48, 0.34, 2.06, 0.12, (v) => {
-		const rise = sstep(-0.17, 0.17, v.y)
+	// Build indices
+	for (let i = 0; i < nLong; i++) {
+		for (let j = 0; j < nCirc; j++) {
+			const a = i * (nCirc + 1) + j
+			const b = a + 1
+			const c = a + (nCirc + 1)
+			const d = c + 1
+			indices.push(a, c, b, b, c, d)
+		}
+	}
 
-		// Very steep A-pillar: windshield rakes far forward
-		if (v.z > 0) v.z -= 0.82 * rise
+	// Create BufferGeometry
+	const bodyGeo = new THREE.BufferGeometry()
+	const posArr = new Float32Array(verts)
+	const norArr = new Float32Array(norms)
+	bodyGeo.setAttribute('position', new THREE.BufferAttribute(posArr, 3))
+	bodyGeo.setAttribute('normal', new THREE.BufferAttribute(norArr, 3))
+	bodyGeo.setIndex(indices)
+	bodyGeo.computeVertexNormals() // smooth normals from actual geometry
+	add(bodyGeo, 6)
 
-		// Fastback C-pillar: sweeps rearward
-		if (v.z < 0) v.z += 0.52 * rise
-
-		// Narrow heavily at roof (high tumblehome on glass)
-		v.x *= 1 - 0.22 * rise
-
-		// Position: sits far back on the car, low
-		v.y += 1.08
-		v.z -= 0.32
-	}), 8)
+	// ── 2. Cabin greenhouse (smooth lofted) ──
+	const cabinVerts: number[] = []
+	const cabinNorms: number[] = []
+	const cabinIndices: number[] = []
+	const cabinProfile: Seg[] = [
+		// A-pillar rake → roof → C-pillar fastback
+		[[-0.80, 1.00], [-0.60, 1.30], [-0.30, 1.42], [0.10, 1.44]],
+		[[0.10, 1.44], [0.30, 1.44], [0.50, 1.38], [0.70, 1.20]],
+	]
+	const nCabLong = 24
+	const nCabCirc = 16
+	for (let i = 0; i <= nCabLong; i++) {
+		const u = i / nCabLong
+		const [z, y_top] = sampleProfile(cabinProfile, u)
+		const y_bot = 1.02 // beltline height
+		for (let j = 0; j <= nCabCirc; j++) {
+			const v = j / nCabCirc
+			// Only the upper half dome (from beltline up)
+			const angle = v * Math.PI // 0 to PI (half dome)
+			const ca = Math.cos(angle)
+			const sa = Math.sin(angle)
+			const yRadius = (y_top - y_bot) * 0.5
+			const yCenter = (y_top + y_bot) * 0.5
+			let cabWidth = 0.68 * (1 - 0.15 * sstep(0.0, 1.0, ca))
+			const nz = (z + 0.80) / 1.50
+			if (nz < 0.15) cabWidth *= (1 - 0.3 * Math.pow((0.15 - nz) / 0.15, 2))
+			if (nz > 0.85) cabWidth *= (1 - 0.4 * Math.pow((nz - 0.85) / 0.15, 2))
+			cabinVerts.push(sa * cabWidth, yCenter + ca * yRadius, z)
+			cabinNorms.push(sa, ca, 0)
+		}
+	}
+	for (let i = 0; i < nCabLong; i++) {
+		for (let j = 0; j < nCabCirc; j++) {
+			const a = i * (nCabCirc + 1) + j
+			const b = a + 1
+			const c = a + (nCabCirc + 1)
+			const d = c + 1
+			cabinIndices.push(a, c, b, b, c, d)
+		}
+	}
+	const cabGeo = new THREE.BufferGeometry()
+	cabGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(cabinVerts), 3))
+	cabGeo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(cabinNorms), 3))
+	cabGeo.setIndex(cabinIndices)
+	cabGeo.computeVertexNormals()
+	add(cabGeo, 8) // glass
 
 	// ── 3. Carbon fiber roof cap ──
-	add(roundBox(1.08, 0.035, 0.96, 0.015), 7, 0, 1.28, -0.36)
+	add(roundBox(0.96, 0.03, 0.72, 0.012), 7, 0, 1.43, -0.08)
 
-	// ── 4. Front: kidney grille shape (single dark bar with center divider) ──
-	add(roundBox(0.72, 0.24, 0.04, 0.03), 4, 0, 0.60, 2.34)
-	// Center divider bar
-	add(new THREE.BoxGeometry(0.04, 0.26, 0.05), 2, 0, 0.60, 2.35)
-	// Chrome surround
-	add(roundBox(0.78, 0.28, 0.02, 0.01), 2, 0, 0.60, 2.36)
-
-	// ── 5. Headlights: slim angular strips (not round pods) ──
+	// ── 4. Front kidney grille (signature M4 large vertical kidneys) ──
 	for (const sx of [-1, 1]) {
-		add(roundBox(0.28, 0.06, 0.08, 0.015), 3, sx * 0.63, 0.74, 2.30)
+		// Tall vertical kidney grille
+		add(roundBox(0.26, 0.30, 0.04, 0.06), 4, sx * 0.22, 0.62, 2.35)
+		// Chrome surround on each kidney
+		const surround = roundBox(0.30, 0.34, 0.02, 0.07)
+		add(surround, 2, sx * 0.22, 0.62, 2.37)
 	}
 
-	// ── 6. Front bumper + splitter (single clean piece) ──
-	add(roundBox(1.72, 0.08, 0.08, 0.025), 4, 0, 0.42, 2.32)
-	add(roundBox(1.78, 0.03, 0.14, 0.01), 4, 0, 0.36, 2.28)
-
-	// ── 7. Rear: tail light strip + diffuser ──
-	add(new THREE.BoxGeometry(1.44, 0.025, 0.03), 5, 0, 0.88, -2.34)
+	// ── 5. Headlights: slim angular laser-cut strips ──
 	for (const sx of [-1, 1]) {
-		add(roundBox(0.26, 0.05, 0.04, 0.012), 5, sx * 0.56, 0.88, -2.35)
+		add(roundBox(0.26, 0.05, 0.10, 0.012), 3, sx * 0.62, 0.78, 2.32)
+		// DRL accent line
+		add(roundBox(0.22, 0.015, 0.06, 0.005), 3, sx * 0.63, 0.73, 2.34)
 	}
-	add(roundBox(1.52, 0.07, 0.08, 0.02), 4, 0, 0.42, -2.32)
 
-	// ── 8. Side skirts (subtle) ──
+	// ── 6. Front bumper + splitter ──
+	add(roundBox(1.68, 0.06, 0.10, 0.02), 4, 0, 0.38, 2.34)
+	// Lower splitter lip
+	add(roundBox(1.74, 0.025, 0.16, 0.008), 4, 0, 0.32, 2.30)
+	// Air intakes (3-part lower bumper)
 	for (const sx of [-1, 1]) {
-		add(roundBox(0.04, 0.04, 3.6, 0.01), 4, sx * 0.95, 0.38, 0)
+		add(roundBox(0.36, 0.10, 0.04, 0.015), 4, sx * 0.52, 0.42, 2.34)
+	}
+
+	// ── 7. Rear: slim LED tail light strip + diffuser ──
+	// Full-width light bar
+	add(roundBox(1.40, 0.025, 0.04, 0.008), 5, 0, 0.90, -2.35)
+	// Individual tail light pods
+	for (const sx of [-1, 1]) {
+		add(roundBox(0.30, 0.055, 0.05, 0.015), 5, sx * 0.52, 0.90, -2.36)
+	}
+	// Rear diffuser
+	add(roundBox(1.48, 0.06, 0.10, 0.015), 4, 0, 0.36, -2.34)
+
+	// ── 8. Side skirts ──
+	for (const sx of [-1, 1]) {
+		add(roundBox(0.035, 0.035, 3.4, 0.008), 4, sx * 0.95, 0.34, 0)
 	}
 
 	// ── 9. Side mirrors ──
 	for (const sx of [-1, 1]) {
-		add(roundBox(0.12, 0.06, 0.08, 0.02), 4, sx * 0.88, 1.06, 0.58)
+		add(roundBox(0.10, 0.055, 0.08, 0.018), 4, sx * 0.86, 1.08, 0.52)
+		// Mirror arm
+		add(new THREE.BoxGeometry(0.03, 0.02, 0.06), 4, sx * 0.80, 1.06, 0.56)
 	}
 
-	// ── 10. Wheels: large, dark alloy, staggered ──
+	// ── 10. Wheels: large staggered dark alloys ──
 	for (const sx of [-1, 1]) {
 		for (const [wz, isRear] of [[1.42, false], [-1.46, true]] as [number, boolean][]) {
-			const x = sx * 0.88, y = 0.38
-			const tr = isRear ? 0.38 : 0.36
-			const tw = isRear ? 0.28 : 0.25
-			// Tire
-			const tire = new THREE.CylinderGeometry(tr, tr, tw, 30)
-			tire.rotateZ(Math.PI / 2)
+			const x = sx * 0.86, y = 0.36
+			const tr = isRear ? 0.37 : 0.35
+			const tw = isRear ? 0.26 : 0.23
+			// Tire (toroidal for more realistic shape)
+			const tire = new THREE.TorusGeometry(tr * 0.78, tr * 0.22, 12, 28)
+			tire.rotateY(Math.PI / 2)
 			add(tire, 1, x, y, wz)
-			// Dark alloy face
-			const face = new THREE.CylinderGeometry(tr * 0.75, tr * 0.75, tw - 0.02, 24)
+			// Outer rim barrel
+			const rim = new THREE.CylinderGeometry(tr * 0.80, tr * 0.80, tw - 0.04, 28)
+			rim.rotateZ(Math.PI / 2)
+			add(rim, 2, x, y, wz)
+			// Inner alloy face (dark)
+			const face = new THREE.CylinderGeometry(tr * 0.72, tr * 0.72, tw - 0.06, 24)
 			face.rotateZ(Math.PI / 2)
 			add(face, 4, x, y, wz)
-			// Rim lip
-			const lip = new THREE.CylinderGeometry(tr * 0.76, tr * 0.76, 0.02, 24)
-			lip.rotateZ(Math.PI / 2)
-			add(lip, 2, x + sx * 0.12, y, wz)
-			// Center hub
-			const hub = new THREE.CylinderGeometry(0.045, 0.045, tw + 0.01, 12)
+			// Center hub cap
+			const hub = new THREE.CylinderGeometry(0.05, 0.05, tw + 0.01, 14)
 			hub.rotateZ(Math.PI / 2)
 			add(hub, 2, x, y, wz)
-			// 7 thin Y-spokes (M4 style mesh wheel)
-			for (let k = 0; k < 7; k++) {
-				const a = (k / 7) * Math.PI * 2
-				const sr = tr * 0.65
-				const spoke = new THREE.BoxGeometry(0.016, sr * 1.8, 0.014)
+			// 10 thin mesh-style spokes (Y-spoke pattern)
+			for (let k = 0; k < 10; k++) {
+				const a = (k / 10) * Math.PI * 2
+				const sr = tr * 0.60
+				const spoke = new THREE.BoxGeometry(0.012, sr * 1.7, 0.012)
 				spoke.rotateX(a)
-				add(spoke, 4, x + sx * 0.1, y + Math.cos(a) * sr * 0.5, wz + Math.sin(a) * sr * 0.5)
+				add(spoke, 4, x + sx * 0.08, y + Math.cos(a) * sr * 0.5, wz + Math.sin(a) * sr * 0.5)
 			}
 		}
 	}
 
 	// ── 11. Quad exhaust tips ──
 	for (const sx of [-1, 1]) {
-		for (const dx of [-0.06, 0.06]) {
-			const ex = new THREE.CylinderGeometry(0.038, 0.038, 0.08, 14)
+		for (const dx of [-0.055, 0.055]) {
+			const ex = new THREE.TorusGeometry(0.032, 0.008, 8, 16)
 			ex.rotateX(Math.PI / 2)
-			add(ex, 2, sx * 0.42 + dx, 0.40, -2.38)
+			add(ex, 2, sx * 0.40 + dx, 0.38, -2.38)
 		}
 	}
 
-	// ── 12. Side vent behind front wheel (M4 signature) ──
+	// ── 12. Side air vent behind front wheel (M4 signature fender gill) ──
 	for (const sx of [-1, 1]) {
-		add(roundBox(0.03, 0.14, 0.22, 0.008), 4, sx * 0.92, 0.72, 0.84)
+		add(roundBox(0.025, 0.12, 0.20, 0.006), 4, sx * 0.94, 0.72, 0.82)
+		// Three horizontal slats
+		for (let k = 0; k < 3; k++) {
+			add(new THREE.BoxGeometry(0.018, 0.008, 0.16), 4, sx * 0.95, 0.68 + k * 0.04, 0.82)
+		}
 	}
+
+	// ── 13. Shark fin antenna ──
+	const fin = roundBox(0.04, 0.06, 0.10, 0.012)
+	add(fin, 4, 0, 1.44, -0.30)
 
 	return mergeParts(parts, false)
 }
@@ -2658,7 +2792,7 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 	// Per vehicle: headlamp spots, the lit cabin (van only), beam strength, shadow size.
 	const RIDE: Record<VehicleKind, { lamps: number[][]; inside: number[]; glow: number; beam: number; shade: number }> = {
 		van: { lamps: [[-0.58, 0.88, 2.2], [0.58, 0.88, 2.2]], inside: [0, 1.5, 0], glow: 1, beam: 1, shade: 1.15 },
-		car: { lamps: [[-0.63, 0.74, 2.34], [0.63, 0.74, 2.34]], inside: [0, 1.08, -0.3], glow: 0, beam: 1.0, shade: 1.14 },
+		car: { lamps: [[-0.62, 0.78, 2.32], [0.62, 0.78, 2.32]], inside: [0, 1.10, -0.08], glow: 0, beam: 1.0, shade: 1.14 },
 		bike: { lamps: [[-0.13, 0.91, 0.7], [-0.09, 0.91, 0.7]], inside: [0, 0.9, 0], glow: 0, beam: 0.55, shade: 0.45 },
 	}
 	let vanMesh = rideMesh.van, ride = RIDE.van

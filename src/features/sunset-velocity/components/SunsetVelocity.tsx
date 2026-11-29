@@ -41,178 +41,284 @@ export default function SunsetVelocity() {
       const nx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
       targetTilt = nx;
     };
-    const onMouseEnter = () => {
-      boost = 1;
-    };
-    const onMouseLeave = () => {
-      boost = 0;
-      targetTilt = 0;
-    };
+    const onMouseEnter = () => { boost = 1; };
+    const onMouseLeave = () => { boost = 0; targetTilt = 0; };
 
     canvas.addEventListener('mousemove', onMouseMove);
     canvas.addEventListener('mouseenter', onMouseEnter);
     canvas.addEventListener('mouseleave', onMouseLeave);
 
-    // Stars in upper sky
-    const stars = Array.from({ length: 55 }, (_, i) => ({
-      x: ((i * 197) % 1000) / 1000,
-      y: ((i * 313) % 420) / 1000,
-      r: (i % 3) * 0.55 + 0.5,
+    // Stars with varying warmth
+    const stars = Array.from({ length: 80 }, (_, i) => ({
+      x: ((i * 197 + 43) % 1000) / 1000,
+      y: ((i * 313 + 71) % 450) / 1000,
+      r: (i % 4) * 0.45 + 0.4,
       phase: i * 0.7,
+      warm: i % 5 < 2, // some warm-tinted stars
     }));
 
-    // Speed streaks
-    const streaks = Array.from({ length: 18 }, (_, i) => ({
-      x: ((i * 173) % 1000) / 1000,
-      y: 0.62 + (((i * 89) % 360) / 1000),
-      len: 40 + (i % 5) * 26,
-      speed: 0.7 + (i % 4) * 0.35,
+    // Speed streaks (more varied)
+    const streaks = Array.from({ length: 24 }, (_, i) => ({
+      x: ((i * 173 + 29) % 1000) / 1000,
+      y: 0.60 + (((i * 89 + 41) % 380) / 1000),
+      len: 35 + (i % 6) * 24,
+      speed: 0.6 + (i % 5) * 0.3,
+      alpha: 0.08 + (i % 3) * 0.06,
+    }));
+
+    // Dust/particle sparkles near road
+    const dust = Array.from({ length: 30 }, (_, i) => ({
+      x: ((i * 251 + 17) % 1000) / 1000,
+      y: ((i * 137 + 53) % 300) / 1000,
+      r: 0.6 + (i % 3) * 0.4,
+      speed: 0.3 + (i % 4) * 0.25,
+      phase: i * 1.3,
     }));
 
     let last = performance.now();
 
+    // ── Draw a detailed BMW M4 GT silhouette (facing right) ──
     const drawCar = (cx: number, cy: number, scale: number, t: number, speedMul: number) => {
       ctx.save();
       ctx.translate(cx, cy);
       ctx.scale(scale, scale);
 
-      const bounce = Math.sin(t * 9.5) * 1.4;
-      const pitch = Math.sin(t * 4.2) * 0.008;
+      const bounce = Math.sin(t * 9.5) * 1.2;
+      const pitch = Math.sin(t * 4.2) * 0.006;
       ctx.translate(0, bounce);
       ctx.rotate(pitch);
 
-      // Ground shadow under car
-      const shadowGrad = ctx.createRadialGradient(0, 34, 12, 0, 34, 155);
-      shadowGrad.addColorStop(0, 'rgba(0, 0, 0, 0.85)');
-      shadowGrad.addColorStop(0.65, 'rgba(0, 0, 0, 0.45)');
+      // Ground shadow
+      const shadowGrad = ctx.createRadialGradient(0, 36, 10, 0, 36, 160);
+      shadowGrad.addColorStop(0, 'rgba(0, 0, 0, 0.9)');
+      shadowGrad.addColorStop(0.5, 'rgba(0, 0, 0, 0.5)');
       shadowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = shadowGrad;
       ctx.beginPath();
-      ctx.ellipse(0, 34, 155, 16, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 36, 160, 18, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Rear taillight glow & light trail
-      const tailGlow = ctx.createRadialGradient(-118, 4, 2, -145, 6, 70 + speedMul * 25);
-      tailGlow.addColorStop(0, 'rgba(255, 45, 55, 0.75)');
-      tailGlow.addColorStop(0.4, 'rgba(255, 40, 60, 0.22)');
-      tailGlow.addColorStop(1, 'rgba(255, 40, 60, 0)');
+      // Rear taillight glow & trailing bloom
+      const tailGlow = ctx.createRadialGradient(-125, 2, 3, -160, 4, 85 + speedMul * 30);
+      tailGlow.addColorStop(0, 'rgba(255, 35, 50, 0.85)');
+      tailGlow.addColorStop(0.3, 'rgba(255, 30, 55, 0.3)');
+      tailGlow.addColorStop(0.7, 'rgba(200, 20, 40, 0.08)');
+      tailGlow.addColorStop(1, 'rgba(200, 20, 40, 0)');
       ctx.fillStyle = tailGlow;
       ctx.beginPath();
-      ctx.ellipse(-145, 6, 75 + speedMul * 30, 22, 0, 0, Math.PI * 2);
+      ctx.ellipse(-155, 4, 90 + speedMul * 35, 24, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Headlight beam forward
-      const beamGrad = ctx.createLinearGradient(125, 8, 340 + speedMul * 60, 22);
-      beamGrad.addColorStop(0, 'rgba(255, 225, 150, 0.48)');
-      beamGrad.addColorStop(0.5, 'rgba(234, 170, 0, 0.14)');
+      // Headlight beam (warm golden cone)
+      ctx.save();
+      const beamLen = 320 + speedMul * 80;
+      const beamGrad = ctx.createLinearGradient(130, 6, 130 + beamLen, 20);
+      beamGrad.addColorStop(0, 'rgba(255, 230, 160, 0.52)');
+      beamGrad.addColorStop(0.3, 'rgba(234, 180, 40, 0.18)');
+      beamGrad.addColorStop(0.7, 'rgba(234, 170, 0, 0.06)');
       beamGrad.addColorStop(1, 'rgba(234, 170, 0, 0)');
       ctx.fillStyle = beamGrad;
       ctx.beginPath();
-      ctx.moveTo(128, 4);
-      ctx.lineTo(350 + speedMul * 60, -14);
-      ctx.lineTo(350 + speedMul * 60, 34);
-      ctx.lineTo(128, 16);
+      ctx.moveTo(132, 2);
+      ctx.lineTo(130 + beamLen, -20);
+      ctx.lineTo(130 + beamLen, 38);
+      ctx.lineTo(132, 18);
       ctx.closePath();
       ctx.fill();
+      ctx.restore();
 
-      // Main GT Coupe Body Silhouette (facing right)
-      const bodyGrad = ctx.createLinearGradient(0, -34, 0, 24);
-      bodyGrad.addColorStop(0, '#f5c36c');
-      bodyGrad.addColorStop(0.22, '#d6881c');
-      bodyGrad.addColorStop(0.55, '#5b1e36');
-      bodyGrad.addColorStop(1, '#180c1c');
+      // ── Main BMW M4 GT body ──
+      // São Paulo Yellow gradient with cinematic sunset reflections
+      const bodyGrad = ctx.createLinearGradient(0, -38, 0, 28);
+      bodyGrad.addColorStop(0, '#ede76a');
+      bodyGrad.addColorStop(0.15, '#d4c726');
+      bodyGrad.addColorStop(0.4, '#c8a81c');
+      bodyGrad.addColorStop(0.65, '#7a4216');
+      bodyGrad.addColorStop(1, '#1c0e10');
 
       ctx.fillStyle = bodyGrad;
       ctx.beginPath();
-      ctx.moveTo(-124, 16);
-      ctx.lineTo(-128, -4);
-      ctx.quadraticCurveTo(-124, -14, -104, -16); // rear deck + ducktail
-      ctx.lineTo(-82, -18);
-      ctx.bezierCurveTo(-52, -38, -22, -40, 12, -37); // fastback roofline
-      ctx.bezierCurveTo(36, -34, 52, -20, 64, -16); // raked windshield
-      ctx.bezierCurveTo(96, -15, 122, -8, 132, 4); // long M4/GT hood
-      ctx.quadraticCurveTo(136, 15, 126, 20); // front splitter nose
-      ctx.lineTo(96, 20);
-      ctx.arc(74, 20, 24, 0, Math.PI, true); // front wheel arch
-      ctx.lineTo(-48, 20);
-      ctx.arc(-72, 20, 24, 0, Math.PI, true); // rear wheel arch
+      // Start at rear bumper bottom
+      ctx.moveTo(-130, 20);
+      // Rear bumper (slightly concave diffuser)
+      ctx.lineTo(-134, 6);
+      ctx.quadraticCurveTo(-134, -4, -126, -8);
+      // Trunk/deck lid
+      ctx.lineTo(-108, -14);
+      // C-pillar fastback sweep (smooth curve up to roof)
+      ctx.bezierCurveTo(-88, -18, -68, -38, -32, -42);
+      // Roof (long flat with very slight arc)
+      ctx.bezierCurveTo(-10, -44, 8, -44, 18, -42);
+      // A-pillar: steeply raked windshield
+      ctx.bezierCurveTo(38, -38, 56, -24, 68, -18);
+      // Long BMW M4 hood (hood is ~40% of the car)
+      ctx.bezierCurveTo(82, -16, 108, -12, 128, -6);
+      // Nose: aggressive low front end
+      ctx.quadraticCurveTo(136, -2, 138, 6);
+      // Front splitter lip
+      ctx.quadraticCurveTo(140, 18, 132, 22);
+      // Front wheel arch
+      ctx.lineTo(102, 22);
+      ctx.arc(80, 22, 24, 0, Math.PI, true);
+      ctx.lineTo(56, 22);
+      // Underbody between axles
+      ctx.lineTo(-42, 22);
+      // Rear wheel arch
+      ctx.arc(-66, 22, 26, 0, Math.PI, true);
+      ctx.lineTo(-92, 22);
       ctx.closePath();
       ctx.fill();
 
-      // Specular rim highlight along shoulder line
-      ctx.strokeStyle = 'rgba(255, 240, 195, 0.65)';
-      ctx.lineWidth = 1.6;
+      // Shoulder/character line highlight (crisp specular edge)
+      ctx.strokeStyle = 'rgba(255, 248, 210, 0.7)';
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.moveTo(-108, -14);
-      ctx.bezierCurveTo(-54, -36, -16, -37, 14, -34);
-      ctx.moveTo(64, -14);
-      ctx.bezierCurveTo(94, -12, 118, -6, 127, 2);
+      ctx.moveTo(-112, -12);
+      ctx.bezierCurveTo(-84, -16, -66, -36, -30, -40);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(68, -16);
+      ctx.bezierCurveTo(88, -14, 112, -10, 130, -4);
       ctx.stroke();
 
-      // Side window glasshouse
-      const glassGrad = ctx.createLinearGradient(-40, -34, 30, -14);
-      glassGrad.addColorStop(0, '#1e1028');
-      glassGrad.addColorStop(0.5, '#3b1c40');
-      glassGrad.addColorStop(1, '#120818');
+      // Lower body line
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-92, 12);
+      ctx.lineTo(56, 12);
+      ctx.stroke();
+
+      // Side window/greenhouse
+      const glassGrad = ctx.createLinearGradient(-30, -38, 20, -16);
+      glassGrad.addColorStop(0, '#1a0c24');
+      glassGrad.addColorStop(0.3, '#3d1840');
+      glassGrad.addColorStop(0.7, '#2a1030');
+      glassGrad.addColorStop(1, '#0e0614');
       ctx.fillStyle = glassGrad;
       ctx.beginPath();
-      ctx.moveTo(-72, -16);
-      ctx.bezierCurveTo(-46, -33, -18, -34, 12, -32);
-      ctx.bezierCurveTo(32, -30, 44, -19, 52, -15);
+      ctx.moveTo(-78, -16);
+      ctx.bezierCurveTo(-62, -34, -34, -38, -10, -38);
+      ctx.bezierCurveTo(8, -38, 28, -34, 48, -22);
+      ctx.lineTo(56, -16);
       ctx.closePath();
       ctx.fill();
+
+      // B-pillar divider
+      ctx.strokeStyle = 'rgba(200, 180, 60, 0.4)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-14, -38);
+      ctx.lineTo(-10, -16);
+      ctx.stroke();
 
       // Sunset reflection streak on window
-      ctx.fillStyle = 'rgba(255, 195, 110, 0.25)';
+      ctx.fillStyle = 'rgba(255, 200, 120, 0.22)';
       ctx.beginPath();
-      ctx.moveTo(-36, -28);
-      ctx.lineTo(14, -29);
-      ctx.lineTo(26, -18);
-      ctx.lineTo(-22, -18);
+      ctx.moveTo(-48, -32);
+      ctx.lineTo(-6, -34);
+      ctx.lineTo(6, -22);
+      ctx.lineTo(-34, -20);
       ctx.closePath();
       ctx.fill();
 
-      // Tail-light & Headlight LEDs
-      ctx.fillStyle = '#ff384c';
-      ctx.fillRect(-126, -6, 12, 4);
-      ctx.fillStyle = '#fff5d6';
+      // Kidney grille area (dark with chrome trim)
+      ctx.fillStyle = '#080608';
       ctx.beginPath();
-      ctx.ellipse(126, 2, 7, 3, -0.2, 0, Math.PI * 2);
+      ctx.moveTo(126, -4);
+      ctx.quadraticCurveTo(136, 0, 136, 10);
+      ctx.lineTo(132, 14);
+      ctx.lineTo(118, 14);
+      ctx.lineTo(118, -2);
+      ctx.closePath();
       ctx.fill();
+      // Chrome grille surround
+      ctx.strokeStyle = 'rgba(220, 210, 180, 0.5)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(126, -3);
+      ctx.quadraticCurveTo(135, 1, 135, 10);
+      ctx.stroke();
 
-      // Wheels (rotating 5-spoke alloys)
-      const wheelRot = t * (16 + speedMul * 10);
-      for (const wx of [-72, 74]) {
+      // Tail-light LED strip
+      ctx.fillStyle = '#ff2838';
+      ctx.shadowColor = '#ff2838';
+      ctx.shadowBlur = 8;
+      ctx.fillRect(-132, -6, 16, 4);
+      ctx.fillRect(-132, 0, 10, 2);
+      ctx.shadowBlur = 0;
+
+      // Headlight (crisp LED with corona)
+      ctx.fillStyle = '#fffae0';
+      ctx.shadowColor = '#fff4c0';
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.ellipse(132, 2, 8, 3.5, -0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // DRL accent strip
+      ctx.strokeStyle = '#fff8d0';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(120, -4);
+      ctx.lineTo(132, 0);
+      ctx.stroke();
+
+      // ── Wheels (rotating multi-spoke alloys) ──
+      const wheelRot = t * (18 + speedMul * 12);
+      for (const [wx, wr] of [[-66, 22], [80, 20]] as [number, number][]) {
         ctx.save();
-        ctx.translate(wx, 20);
+        ctx.translate(wx, 22);
         // Tire
-        ctx.fillStyle = '#09090d';
+        ctx.fillStyle = '#060608';
         ctx.beginPath();
-        ctx.arc(0, 0, 20, 0, Math.PI * 2);
+        ctx.arc(0, 0, wr, 0, Math.PI * 2);
         ctx.fill();
-        // Rim
-        ctx.strokeStyle = '#d4af37';
-        ctx.lineWidth = 2.2;
+        // Tire sidewall detail
+        ctx.strokeStyle = 'rgba(40, 40, 50, 0.6)';
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(0, 0, 13.5, 0, Math.PI * 2);
+        ctx.arc(0, 0, wr - 2, 0, Math.PI * 2);
         ctx.stroke();
-        // Spokes
+        // Rim barrel
+        ctx.strokeStyle = '#b89c30';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, wr * 0.68, 0, Math.PI * 2);
+        ctx.stroke();
+        // Rotating multi-spoke
+        ctx.save();
         ctx.rotate(wheelRot);
-        ctx.strokeStyle = 'rgba(255, 232, 175, 0.85)';
-        ctx.lineWidth = 1.6;
-        for (let k = 0; k < 5; k++) {
-          const a = (k / 5) * Math.PI * 2;
+        ctx.strokeStyle = 'rgba(255, 240, 185, 0.8)';
+        ctx.lineWidth = 1.4;
+        for (let k = 0; k < 7; k++) {
+          const a = (k / 7) * Math.PI * 2;
           ctx.beginPath();
           ctx.moveTo(0, 0);
-          ctx.lineTo(Math.cos(a) * 13, Math.sin(a) * 13);
+          ctx.lineTo(Math.cos(a) * wr * 0.64, Math.sin(a) * wr * 0.64);
           ctx.stroke();
         }
-        ctx.fillStyle = '#eaaa00';
+        // Center cap
+        ctx.fillStyle = '#d4a620';
         ctx.beginPath();
-        ctx.arc(0, 0, 3, 0, Math.PI * 2);
+        ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
+        ctx.restore();
       }
+
+      // Ground reflection (subtle mirror effect under car)
+      ctx.save();
+      ctx.globalAlpha = 0.12;
+      ctx.scale(1, -0.3);
+      ctx.translate(0, -190);
+      const reflGrad = ctx.createLinearGradient(0, 0, 0, 30);
+      reflGrad.addColorStop(0, '#c8a81c');
+      reflGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = reflGrad;
+      ctx.fillRect(-130, 0, 270, 30);
+      ctx.restore();
 
       ctx.restore();
     };
@@ -224,113 +330,200 @@ export default function SunsetVelocity() {
       time += dt * speedMul;
       currentTilt += (targetTilt - currentTilt) * 0.08;
 
-      const horizonY = height * 0.62;
+      const horizonY = height * 0.58;
 
-      // 1. Sunset Sky Gradient
+      // 1. Rich layered sunset sky
       const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
-      sky.addColorStop(0, '#0a0412');
-      sky.addColorStop(0.38, '#230926');
-      sky.addColorStop(0.72, '#7d1e32');
-      sky.addColorStop(0.92, '#d96b27');
-      sky.addColorStop(1, '#f5c36c');
+      sky.addColorStop(0, '#060210');
+      sky.addColorStop(0.18, '#0e0320');
+      sky.addColorStop(0.38, '#250832');
+      sky.addColorStop(0.55, '#5c143a');
+      sky.addColorStop(0.72, '#a82e28');
+      sky.addColorStop(0.88, '#d96b1a');
+      sky.addColorStop(0.96, '#f0a830');
+      sky.addColorStop(1, '#f5cf6c');
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, width, horizonY + 2);
 
-      // 2. Twinkling Stars
+      // 2. Twinkling stars with warmth variation
       for (const s of stars) {
-        const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(time * 2 + s.phase));
-        ctx.fillStyle = `rgba(255, 240, 210, ${alpha.toFixed(2)})`;
+        const alpha = 0.2 + 0.6 * (0.5 + 0.5 * Math.sin(time * 1.8 + s.phase));
+        const col = s.warm
+          ? `rgba(255, 230, 190, ${alpha.toFixed(2)})`
+          : `rgba(230, 240, 255, ${alpha.toFixed(2)})`;
+        ctx.fillStyle = col;
         ctx.beginPath();
         ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // 3. Glowing Horizon Sun (with synthwave/sunset bands)
-      const sunX = width * 0.5 - currentTilt * 30;
-      const sunY = horizonY - height * 0.03;
-      const sunR = Math.min(width, height) * 0.16;
+      // 3. Dramatic sun with layered halos and synthwave lines
+      const sunX = width * 0.5 - currentTilt * 35;
+      const sunY = horizonY - height * 0.02;
+      const sunR = Math.min(width, height) * 0.17;
 
-      const sunHalo = ctx.createRadialGradient(sunX, sunY, sunR * 0.2, sunX, sunY, sunR * 2.4);
-      sunHalo.addColorStop(0, 'rgba(255, 215, 110, 0.55)');
-      sunHalo.addColorStop(0.45, 'rgba(234, 120, 40, 0.22)');
-      sunHalo.addColorStop(1, 'rgba(234, 80, 40, 0)');
-      ctx.fillStyle = sunHalo;
+      // Outer atmospheric halo
+      const outerHalo = ctx.createRadialGradient(sunX, sunY, sunR * 0.1, sunX, sunY, sunR * 3.0);
+      outerHalo.addColorStop(0, 'rgba(255, 220, 120, 0.4)');
+      outerHalo.addColorStop(0.3, 'rgba(255, 140, 50, 0.15)');
+      outerHalo.addColorStop(0.6, 'rgba(200, 60, 80, 0.05)');
+      outerHalo.addColorStop(1, 'rgba(100, 20, 40, 0)');
+      ctx.fillStyle = outerHalo;
       ctx.beginPath();
-      ctx.arc(sunX, sunY, sunR * 2.4, 0, Math.PI * 2);
+      ctx.arc(sunX, sunY, sunR * 3.0, 0, Math.PI * 2);
       ctx.fill();
 
+      // Inner sun disc
       const sunDisc = ctx.createLinearGradient(sunX, sunY - sunR, sunX, sunY + sunR);
-      sunDisc.addColorStop(0, '#fff2b2');
-      sunDisc.addColorStop(0.55, '#f59e0b');
-      sunDisc.addColorStop(1, '#db2777');
+      sunDisc.addColorStop(0, '#fff8c8');
+      sunDisc.addColorStop(0.3, '#ffcc40');
+      sunDisc.addColorStop(0.6, '#f07020');
+      sunDisc.addColorStop(1, '#c02060');
       ctx.fillStyle = sunDisc;
       ctx.beginPath();
       ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
       ctx.fill();
 
-      // 4. Parallax Distant Mountains
-      ctx.fillStyle = '#17081c';
+      // Synthwave horizontal scan lines through the sun
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-out';
+      const lineGap = sunR * 0.14;
+      for (let ly = sunY - sunR * 0.6; ly < sunY + sunR; ly += lineGap) {
+        const prog = (ly - (sunY - sunR)) / (sunR * 2);
+        if (prog < 0.4) continue;
+        const lineAlpha = prog * prog * 0.65;
+        ctx.fillStyle = `rgba(0, 0, 0, ${lineAlpha.toFixed(2)})`;
+        ctx.fillRect(sunX - sunR, ly, sunR * 2, 2);
+      }
+      ctx.restore();
+
+      // 4. Layered parallax mountains (3 layers for depth)
+      // Far mountains (faded)
+      ctx.fillStyle = 'rgba(18, 6, 22, 0.6)';
       ctx.beginPath();
       ctx.moveTo(0, horizonY);
-      const peaks = [0, 0.14, 0.28, 0.42, 0.56, 0.72, 0.86, 1.0];
-      const heights = [0.05, 0.13, 0.07, 0.15, 0.06, 0.14, 0.08, 0.05];
-      for (let i = 0; i < peaks.length; i++) {
-        ctx.lineTo(peaks[i] * width - currentTilt * 18, horizonY - heights[i] * height);
+      const farPeaks = [0, 0.1, 0.22, 0.35, 0.48, 0.6, 0.75, 0.88, 1.0];
+      const farH = [0.04, 0.10, 0.06, 0.13, 0.08, 0.15, 0.07, 0.11, 0.04];
+      for (let i = 0; i < farPeaks.length; i++) {
+        ctx.lineTo(farPeaks[i] * width - currentTilt * 10, horizonY - farH[i] * height);
       }
       ctx.lineTo(width, horizonY);
       ctx.closePath();
       ctx.fill();
 
-      // 5. Highway Asphalt
+      // Near mountains (darker, more defined)
+      ctx.fillStyle = '#11061a';
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY);
+      const nearPeaks = [0, 0.14, 0.3, 0.46, 0.58, 0.72, 0.86, 1.0];
+      const nearH = [0.03, 0.09, 0.05, 0.12, 0.04, 0.10, 0.06, 0.03];
+      for (let i = 0; i < nearPeaks.length; i++) {
+        ctx.lineTo(nearPeaks[i] * width - currentTilt * 20, horizonY - nearH[i] * height);
+      }
+      ctx.lineTo(width, horizonY);
+      ctx.closePath();
+      ctx.fill();
+
+      // 5. Highway with atmospheric perspective
       const roadGrad = ctx.createLinearGradient(0, horizonY, 0, height);
-      roadGrad.addColorStop(0, '#14091b');
-      roadGrad.addColorStop(0.3, '#0e0713');
-      roadGrad.addColorStop(1, '#07040a');
+      roadGrad.addColorStop(0, '#120818');
+      roadGrad.addColorStop(0.15, '#0e0614');
+      roadGrad.addColorStop(0.5, '#09040d');
+      roadGrad.addColorStop(1, '#050308');
       ctx.fillStyle = roadGrad;
       ctx.fillRect(0, horizonY, width, height - horizonY);
 
-      // Horizon glow line
-      ctx.fillStyle = 'rgba(245, 195, 108, 0.65)';
-      ctx.fillRect(0, horizonY - 1, width, 2);
+      // Warm horizon glow line
+      const hGlowGrad = ctx.createLinearGradient(0, horizonY - 3, 0, horizonY + 3);
+      hGlowGrad.addColorStop(0, 'rgba(245, 200, 110, 0)');
+      hGlowGrad.addColorStop(0.5, 'rgba(245, 195, 108, 0.75)');
+      hGlowGrad.addColorStop(1, 'rgba(234, 160, 60, 0)');
+      ctx.fillStyle = hGlowGrad;
+      ctx.fillRect(0, horizonY - 3, width, 6);
 
-      // 6. Scrolling Highway Lane Markings & Roadside Reflectors
+      // Road surface texture lines
       const roadH = height - horizonY;
-      const laneY = horizonY + roadH * 0.52;
-      const dashSpacing = 110;
-      const dashOffset = (time * 360) % dashSpacing;
-      ctx.fillStyle = 'rgba(234, 170, 0, 0.78)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+      ctx.lineWidth = 1;
+      for (let y = horizonY + 20; y < height; y += 18) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+      }
+
+      // 6. Lane markings (animated scrolling)
+      const laneY = horizonY + roadH * 0.50;
+      const dashSpacing = 105;
+      const dashOffset = (time * 380) % dashSpacing;
+      ctx.fillStyle = 'rgba(234, 170, 0, 0.82)';
       for (let x = -dashOffset; x < width + dashSpacing; x += dashSpacing) {
-        ctx.fillRect(x, laneY, 52, 3.5);
+        ctx.fillRect(x, laneY, 50, 3.5);
+      }
+      // Second lane (further away)
+      const lane2Y = horizonY + roadH * 0.28;
+      const dash2Spacing = 80;
+      const dash2Offset = (time * 280) % dash2Spacing;
+      ctx.fillStyle = 'rgba(234, 170, 0, 0.35)';
+      for (let x = -dash2Offset; x < width + dash2Spacing; x += dash2Spacing) {
+        ctx.fillRect(x, lane2Y, 32, 2);
       }
 
-      // Guardrail / shoulder posts
-      const postSpacing = 140;
-      const postOffset = (time * 240) % postSpacing;
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
-      ctx.fillRect(0, horizonY + roadH * 0.14, width, 2);
+      // Guardrail with reflector posts
+      const postSpacing = 130;
+      const postOffset = (time * 260) % postSpacing;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
+      ctx.fillRect(0, horizonY + roadH * 0.12, width, 1.5);
       for (let x = -postOffset; x < width + postSpacing; x += postSpacing) {
-        ctx.fillStyle = 'rgba(255, 190, 80, 0.55)';
-        ctx.fillRect(x, horizonY + roadH * 0.11, 3, 12);
+        // Post
+        ctx.fillStyle = 'rgba(100, 100, 110, 0.4)';
+        ctx.fillRect(x, horizonY + roadH * 0.08, 2.5, 14);
+        // Reflector
+        ctx.fillStyle = 'rgba(255, 200, 80, 0.65)';
+        ctx.fillRect(x - 0.5, horizonY + roadH * 0.09, 3.5, 3.5);
       }
 
-      // 7. Moving Speed Streaks
+      // Road edge marking (white)
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+      ctx.fillRect(0, horizonY + roadH * 0.72, width, 2);
+
+      // 7. Speed streaks
       ctx.lineCap = 'round';
       for (const st of streaks) {
-        const sx = ((st.x * width - time * 520 * st.speed) % (width + 180) + width + 180) % (width + 180) - 90;
+        const sx = ((st.x * width - time * 540 * st.speed) % (width + 200) + width + 200) % (width + 200) - 100;
         const sy = st.y * height;
-        ctx.strokeStyle = 'rgba(245, 195, 108, 0.18)';
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = `rgba(245, 200, 120, ${st.alpha.toFixed(2)})`;
+        ctx.lineWidth = 1.3;
         ctx.beginPath();
         ctx.moveTo(sx, sy);
         ctx.lineTo(sx + st.len * speedMul, sy);
         ctx.stroke();
       }
 
-      // 8. Moving Car cruising down the highway
-      const carScale = Math.max(0.68, Math.min(1.18, width / 920));
-      const carX = width * 0.46 + Math.sin(time * 0.7) * 28 + currentTilt * 36;
-      const carY = horizonY + roadH * 0.46;
+      // 8. Dust sparkles near the road
+      for (const d of dust) {
+        const dx = ((d.x * width - time * 180 * d.speed) % (width + 100) + width + 100) % (width + 100) - 50;
+        const dy = horizonY + roadH * 0.3 + d.y * roadH * 0.5;
+        const sparkle = 0.15 + 0.4 * (0.5 + 0.5 * Math.sin(time * 3.5 + d.phase));
+        ctx.fillStyle = `rgba(255, 220, 150, ${sparkle.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(dx, dy, d.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 9. The car cruising
+      const carScale = Math.max(0.72, Math.min(1.22, width / 880));
+      const carX = width * 0.44 + Math.sin(time * 0.65) * 24 + currentTilt * 40;
+      const carY = horizonY + roadH * 0.48;
       drawCar(carX, carY, carScale, time, boost);
+
+      // 10. Atmospheric fog/haze near horizon
+      const fogGrad = ctx.createLinearGradient(0, horizonY - height * 0.08, 0, horizonY + roadH * 0.15);
+      fogGrad.addColorStop(0, 'rgba(200, 100, 50, 0)');
+      fogGrad.addColorStop(0.5, 'rgba(180, 80, 40, 0.06)');
+      fogGrad.addColorStop(1, 'rgba(100, 40, 30, 0)');
+      ctx.fillStyle = fogGrad;
+      ctx.fillRect(0, horizonY - height * 0.08, width, height * 0.08 + roadH * 0.15);
 
       rafId = requestAnimationFrame(render);
     };
