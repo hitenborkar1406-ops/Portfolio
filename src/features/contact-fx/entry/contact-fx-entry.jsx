@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import TextMorph from '../components/TextMorph';
 import EmojiBurst from '../components/EmojiBurst';
 import BlackHole from '../components/BlackHole';
+import ContactFormCard from '../components/ContactFormCard';
 
 function mountContactFx() {
   const bhMount = document.getElementById('contactBlackHoleMount');
@@ -61,6 +62,12 @@ function mountContactFx() {
         emojiSize={18}
       />
     );
+  }
+
+  const formMount = document.getElementById('contactFormMount');
+  if (formMount && !formMount.dataset.mounted) {
+    formMount.dataset.mounted = 'true';
+    createRoot(formMount).render(<ContactFormCard />);
   }
 }
 
