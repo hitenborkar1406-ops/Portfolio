@@ -258,7 +258,7 @@ uniform float uFog; uniform vec3 uFogTint; uniform float uCloud;
 uniform sampler2D uSim; uniform vec4 uSimRect;
 uniform sampler2D uField; uniform vec4 uFieldRect;
 uniform float uNight; uniform vec3 uNightFog;
-uniform vec4 uHead; uniform vec4 uHead2; uniform vec3 uHeadDir; uniform vec3 uHeadDir2; uniform vec4 uVanGlow; uniform vec4 uVanPos; uniform vec3 uHeadCol; uniform vec3 uWinCol;
+uniform vec4 uHead; uniform vec4 uHead2; uniform vec3 uHeadDir; uniform vec3 uHeadDir2; uniform vec4 uVanGlow; uniform vec4 uVanPos; uniform vec3 uHeadCol; uniform vec3 uWinCol; uniform float uTurnout;
 uniform float uWxMix; uniform float uOver; uniform vec3 uOverGain;
 uniform vec4 uSeason; uniform float uSnow; uniform float uWet; uniform float uRain; uniform float uSnowFall; uniform vec3 uSnowCol;
 uniform sampler2D uHeight; uniform vec4 uHeightRect; uniform vec2 uTreeXZ; uniform vec3 uSkyAvg; uniform vec4 uSunDisc;
@@ -427,8 +427,27 @@ return c;
 }
 float vanShade(vec3 wp){
 if (uVanPos.w <= 0.0) return 1.0;
+if (uTurnout > 0.5) {
+vec2 fwd = normalize(uHeadDir.xz + uHeadDir2.xz + vec2(0.0, 1e-4));
+vec2 rgt = vec2(fwd.y, -fwd.x);
+vec2 rel = wp.xz - uVanPos.xy;
+vec2 q = abs(vec2(dot(rel, rgt), dot(rel, fwd))) - vec2(0.86, 2.24);
+float boxd = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
+return 1.0 - min(0.92, uVanPos.w*1.35)*RS(0.75, -0.08, boxd);
+}
 float d = length((wp.xz - uVanPos.xy)*vec2(0.8, 1.25));
 return 1.0 - uVanPos.w*RS(uVanPos.z, uVanPos.z*0.3, d);
+}
+float turnoutAt(vec2 xz){
+if (uTurnout < 0.5) return 0.0;
+vec2 fwd = normalize(uHeadDir.xz + uHeadDir2.xz + vec2(0.0, 1e-4));
+vec2 rgt = vec2(fwd.y, -fwd.x);
+vec2 rel = xz - uVanPos.xy;
+float dx = dot(rel, rgt);
+float dz = dot(rel, fwd);
+float n = textureLod(uNoise, xz*0.13, 0.0).r - 0.5;
+float ell = length(vec2(dx/2.3, (dz - 0.3)/3.55)) + n*0.2;
+return 1.0 - smoothstep(0.68, 1.08, ell);
 }
 vec3 sunLight(vec3 alb, vec3 N, vec3 V, float sh, float rough, float trans, vec3 tcol){
 vec3 L = uSunDir;
@@ -676,13 +695,25 @@ under *= 1.0 - sn;
 N = normalize(N + vec3(n2 - 0.5, 0.0, n3 - 0.5)*0.22*sn);
 }
 float wet = uWet*(1.0 - sn);
+float tPad = turnoutAt(vWP.xz)*(1.0 - sn);
+if (tPad > 0.002) {
+float gtex = texture2D(uNoise, vWP.xz*1.9).r;
+float gfine = texture2D(uNoise, vWP.xz*7.3 + 0.4).g;
+vec3 stone = mix(vec3(0.032,0.034,0.038), vec3(0.062,0.060,0.056), gtex*0.65 + gfine*0.35);
+float verge = smoothstep(0.0, 0.35, tPad)*(1.0 - smoothstep(0.55, 0.95, tPad));
+stone = mix(stone, vec3(0.088,0.075,0.050)*(0.7 + 0.6*gfine), verge*0.6);
+alb = mix(alb, stone, tPad);
+under = mix(under, 0.0, tPad);
+}
 alb *= 1.0 - 0.42*wet;
 float g = gustAt(vWP.xz);
-vec3 Nc = normalize(N + vec3(uWindDir.x, 0.0, uWindDir.y)*g*0.5*uWind*(1.0 - sn));
+vec3 Nc = normalize(N + vec3(uWindDir.x, 0.0, uWindDir.y)*g*0.5*uWind*(1.0 - sn)*(1.0 - tPad));
 float sh = shadowAt(vWP + N*0.05, 0.0015, 1.5)*cloudAt(vWP)*vanShade(vWP);
-vec3 c = sunLight(alb, Nc, V, sh*mix(1.0, 0.35, under), mix(mix(0.95, 0.45, wet), 0.7, sn), 0.7*(1.0-under)*(1.0 - sn), alb*vec3(1.8,2.0,0.8));
+float groundRough = mix(mix(mix(0.95, 0.45, wet), 0.7, sn), 0.48, tPad);
+float groundTrans = 0.7*(1.0-under)*(1.0 - sn)*(1.0 - tPad);
+vec3 c = sunLight(alb, Nc, V, sh*mix(1.0, 0.35, under), groundRough, groundTrans, alb*vec3(1.8,2.0,0.8));
 c += alb*(1.0/PI)*shIrr(N)*mix(1.0, 0.5, under);
-c *= 1.0 + 0.22*g*uWind*(1.0-under)*(1.0 - sn);
+c *= 1.0 + 0.22*g*uWind*(1.0-under)*(1.0 - sn)*(1.0 - tPad);
 if (wet > 0.01) {
 float fr = 0.04 + 0.96*pow(1.0 - max(dot(N, V), 0.0), 5.0);
 c += skyRad(reflect(-V, N))*fr*wet*0.5*(1.0 - under*0.7);
@@ -708,9 +739,11 @@ varying vec3 vAlb; varying vec3 vFogC; varying float vFogF; varying float vSh; v
 void main(){
 vec3 root = iA.xyz; float rnd = iA.w;
 float kind = iC.z;
+float tPad = turnoutAt(root.xz);
+if (tPad > 0.55 || (uStem > 0.5 && tPad > 0.12)) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
 float dist = length(root - cameraPosition);
 float fade = 1.0 - smoothstep(uFadeNear, uFadeFar, dist);
-float Hh = iB.x*fade*uGrow*uGrassH;
+float Hh = iB.x*fade*uGrow*uGrassH*(1.0 - smoothstep(0.05, 0.55, tPad)*0.94);
 float sd = uSnow*(0.09 + 0.07*textureLod(uNoise, root.xz*0.11, 0.0).r);
 if (uSnow > 0.001 && kind < 2.5) {
 float tuft = smoothstep(0.52, 0.78, textureLod(uNoise, root.xz*0.21 + 0.4, 0.0).g);
@@ -815,6 +848,7 @@ varying vec2 vUv; varying float vA; varying vec3 vWP; varying float vSh; varying
 void main(){
 vYel = step(fract(iA.w*7.77 + 0.13), uYellow);
 vec3 root = iA.xyz;
+if (turnoutAt(root.xz) > 0.12) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
 float g; vec2 w = windVec(root.xz, iA.w, g);
 vec2 D = vec2(cos(iC.x), sin(iC.x))*iB.w + w*0.55 + touchAt(root.xz)*0.8;
 float a = length(D); if (a > 1.35) D *= 1.35/a;
@@ -850,6 +884,7 @@ attribute vec4 iA; attribute vec4 iB; attribute vec4 iC;
 varying vec2 vUv; varying vec3 vWP; varying vec3 vN; varying float vSh; varying vec3 vFogC; varying float vFogF; varying float vType;
 void main(){
 vec3 root = iA.xyz;
+if (turnoutAt(root.xz) > 0.12) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
 float g; vec2 w = windVec(root.xz, iA.w, g);
 vec2 D = vec2(cos(iC.x), sin(iC.x))*iB.w + w*0.5 + touchAt(root.xz)*0.85;
 float a = length(D); if (a > 1.35) D *= 1.35/a;
@@ -1244,28 +1279,46 @@ win = RS(0.0, -0.012, d);
 alb *= 1.0 - 0.5*RS(0.02, 0.0, abs(rbox(vec2(L.x, L.y), vec2(-0.32, 0.72), vec2(0.32, 0.86), 0.06)));
 }
 if (vLN.z < -0.55) win = RS(0.0, -0.012, rbox(vec2(L.x, L.y), vec2(-0.62, 1.38), vec2(0.62, 1.76), 0.1));
-} else if (vP < 1.5) { alb = vec3(0.016); rough = 0.85; }
-else if (vP < 2.5) { alb = vec3(0.72, 0.74, 0.78); rough = 0.18; }
-else if (vP < 3.5) { alb = vec3(0.92, 0.95, 1.0); rough = 0.08; emi = 1.0; }
-else if (vP < 4.5) { alb = vec3(0.025, 0.027, 0.032); rough = 0.48; }
-else if (vP < 5.5) { alb = vec3(0.62, 0.03, 0.02); rough = 0.18; emi = 2.4; }
-else if (vP < 6.5) { alb = uBody; rough = 0.11; }
-else if (vP < 7.5) { alb = uRoof; rough = 0.14; }
-else if (vP < 8.5) { alb = vec3(0.012, 0.015, 0.022); rough = 0.05; win = 1.0; }
-else { alb = vec3(0.02, 0.018, 0.016); rough = 0.75; }
+} else if (vP < 1.5) { alb = vec3(0.015, 0.015, 0.017); rough = 0.84; }
+else if (vP < 2.5) { alb = vec3(0.76, 0.78, 0.82); rough = 0.14; }
+else if (vP < 3.5) { alb = vec3(0.95, 0.97, 1.0); rough = 0.06; emi = 1.0; }
+else if (vP < 4.5) { alb = vec3(0.018, 0.020, 0.025); rough = 0.26; }
+else if (vP < 5.5) { alb = vec3(0.55, 0.02, 0.015); rough = 0.14; emi = 2.4; }
+else if (vP < 6.5) { alb = uBody; rough = 0.18; }
+else if (vP < 7.5) { alb = uRoof; rough = 0.10; }
+else if (vP < 8.5) { alb = vec3(0.010, 0.013, 0.020); rough = 0.04; win = 1.0; }
+else if (vP < 9.5) { alb = vec3(0.16, 0.17, 0.19); rough = 0.72; }
+else if (vP < 10.5) { alb = vec3(0.62, 0.03, 0.02); rough = 0.22; }
+else { alb = vec3(0.14, 0.15, 0.17); rough = 0.36; }
 float sh = cloudAt(vWP);
-float ao = mix(0.35, 1.0, smoothstep(0.24, 0.95, L.y));
+float aoMin = uGlow < 0.5 ? 0.42 : 0.35;
+float aoHi = uGlow < 0.5 ? 0.78 : 0.95;
+float ao = mix(aoMin, 1.0, smoothstep(0.16, aoHi, L.y));
 vec3 c = sunLight(alb, N, V, sh, rough, 0.0, vec3(0.0)) + alb*(1.0/PI)*shIrr(N)*ao;
 float fr = 0.04 + 0.96*pow(1.0 - max(dot(N, V), 0.0), 5.0);
+if (uGlow < 0.5 && vP > 0.5) {
+vec3 envR = reflect(-V, N);
+vec3 skyRefl = envR.y >= -0.02 ? min(skyRad(normalize(vec3(envR.x, max(envR.y, 0.015), envR.z))), vec3(2.8)) : fogColor(envR)*0.22;
+float reflAmt = (vP > 5.5 && vP < 7.5) ? 0.65 : (vP > 3.5 && vP < 4.5) ? 0.22 : (vP > 1.5 && vP < 3.5) ? 0.52 : 0.08;
+c += skyRefl*fr*reflAmt;
+if (vP > 5.5 && vP < 7.5) {
+c += sunLight(vec3(0.0), N, V, sh, 0.055, 0.0, vec3(0.0))*0.45;
+vec3 warmBounce = uFogTint*0.035*ao*max(0.25, 1.0 - max(N.y, 0.0));
+c += alb*warmBounce;
+}
+} else {
 float reflAmt = vP < 0.5 ? 0.25 : (vP > 5.5 && vP < 7.5 ? 0.58 : (vP > 1.5 && vP < 3.5 ? 0.45 : 0.12));
 c += fogColor(reflect(-V, N))*fr*reflAmt;
-if (win > 0.0) {
-vec3 glass = vec3(0.01, 0.012, 0.015)*shIrr(vec3(0.0, 1.0, 0.0)) + fogColor(reflect(-V, N))*(0.05 + fr*0.6);
-float glow = uLights*(0.8 + 0.2*smoothstep(1.35, 1.7, L.y));
-c = mix(c, mix(glass, uWinCol*2.6, glow*uGlow), win*0.96);
 }
-if (emi > 1.5) c += vec3(1.0, 0.12, 0.04)*uLights*1.6;
-else if (emi > 0.5) c += uHeadCol*uLights*36.0;
+if (win > 0.0) {
+vec3 envR = reflect(-V, N);
+vec3 wEnv = uGlow < 0.5 ? min(skyRad(normalize(vec3(envR.x, max(envR.y, 0.02), envR.z))), vec3(2.5)) : fogColor(envR);
+vec3 glass = vec3(0.012, 0.015, 0.020)*shIrr(vec3(0.0, 1.0, 0.0)) + wEnv*(0.08 + fr*0.72);
+float glow = uLights*(0.8 + 0.2*smoothstep(1.35, 1.7, L.y));
+c = mix(c, mix(glass, uWinCol*2.6, glow*uGlow), win*(uGlow < 0.5 ? 0.88 : 0.96));
+}
+if (emi > 1.5) c += vec3(1.0, 0.12, 0.04)*(uGlow < 0.5 ? 0.45 + uLights*2.0 : uLights*1.6);
+else if (emi > 0.5) c += (uGlow < 0.5 ? vec3(0.88, 0.94, 1.0)*1.15 : vec3(0.0)) + uHeadCol*uLights*36.0;
 c = mix(c, fogColor(-V), fogAmount(vWP));
 gl_FragColor = vec4(c, 1.0);
 }`
@@ -1726,303 +1779,658 @@ function buildVan() {
 	for (const sx of [-1, 1]) for (const z of [-1.5, 1.1]) add(new THREE.BoxGeometry(0.04, 0.1, 0.04), 4, sx * 0.66, 2.0, z)
 	return mergeParts(parts, false)
 }
-// BMW M4 Competition coupe — São Paulo Yellow reference.
-// Built using Bezier-lofted smooth surfaces instead of roundBox sculpting.
-// The body is a revolution surface from a smooth profile curve, giving
-// genuinely automotive flowing panels instead of deformed-box faceting.
+// BMW M4 Competition Coupe (G82) — modular panel-by-panel automotive CAD loft.
+// Coordinates in metres: +Z front [-2.36..+2.40], +Y up [wheels on y=0], X symmetric.
+// Separate smooth grids meet at crisp style creases so computeVertexNormals()
+// produces razor-sharp automotive highlight lines, true semicircular wheel arches,
+// recessed black kidney grilles, swept laser DRL headlights, CFRP roof & framed pillars.
 function buildCar() {
 	const parts: Part[] = [], add = partAdder(parts)
 
-	// ── Bezier helpers ──
-	const bezier3 = (p0: number, p1: number, p2: number, p3: number, t: number) => {
-		const mt = 1 - t
-		return mt * mt * mt * p0 + 3 * mt * mt * t * p1 + 3 * mt * t * t * p2 + t * t * t * p3
-	}
-	const bezier3d = (t: number, c: number[][]) => {
-		const mt = 1 - t
-		return [
-			mt * mt * mt * c[0][0] + 3 * mt * mt * t * c[1][0] + 3 * mt * t * t * c[2][0] + t * t * t * c[3][0],
-			mt * mt * mt * c[0][1] + 3 * mt * mt * t * c[1][1] + 3 * mt * t * t * c[2][1] + t * t * t * c[3][1],
-		]
+	// Smooth quad-grid surface builder with auto outward winding verification.
+	const makeGrid = (
+		nu: number,
+		nv: number,
+		evalPt: (u: number, v: number) => [number, number, number],
+		outHint: [number, number, number],
+		part: number
+	) => {
+		const P: number[] = []
+		const I: number[] = []
+		for (let i = 0; i <= nu; i++) {
+			const u = i / nu
+			for (let j = 0; j <= nv; j++) {
+				const p = evalPt(u, j / nv)
+				P.push(p[0], p[1], p[2])
+			}
+		}
+		// Check geometric normal against outHint at panel center
+		const ui = Math.min(Math.floor(nu / 2), nu - 1)
+		const vi = Math.min(Math.floor(nv / 2), nv - 1)
+		const c0 = evalPt(ui / nu, vi / nv)
+		const cu = evalPt((ui + 1) / nu, vi / nv)
+		const cv = evalPt(ui / nu, (vi + 1) / nv)
+		const ux = cu[0] - c0[0], uy = cu[1] - c0[1], uz = cu[2] - c0[2]
+		const vx = cv[0] - c0[0], vy = cv[1] - c0[1], vz = cv[2] - c0[2]
+		const nx = uy * vz - uz * vy
+		const ny = uz * vx - ux * vz
+		const nz = ux * vy - uy * vx
+		const flip = nx * outHint[0] + ny * outHint[1] + nz * outHint[2] < 0
+		for (let i = 0; i < nu; i++) {
+			for (let j = 0; j < nv; j++) {
+				const a = i * (nv + 1) + j
+				const b = a + (nv + 1)
+				const c = a + 1
+				const d = b + 1
+				if (flip) I.push(a, c, b, b, c, d)
+				else I.push(a, b, c, b, d, c)
+			}
+		}
+		const g = new THREE.BufferGeometry()
+		g.setAttribute("position", f32(P, 3))
+		g.setIndex(I)
+		g.computeVertexNormals()
+		add(g, part)
 	}
 
-	// ── Multi-segment Bezier profile (side view: z=longitudinal, y=height) ──
-	// 5 segments that chain together for the full BMW M4 silhouette
-	type Seg = number[][] // 4 control points [z, y]
-	const bodyProfile: Seg[] = [
-		// 1. Rear bumper → tail → trunk  (z from -2.36 to -1.5)
-		[[-2.36, 0.38], [-2.36, 0.72], [-2.30, 0.88], [-1.90, 0.92]],
-		// 2. Trunk → C-pillar → roof peak  (z from -1.90 to -0.3)
-		[[-1.90, 0.92], [-1.60, 0.96], [-1.10, 1.38], [-0.30, 1.40]],
-		// 3. Roof → A-pillar → windshield top  (z from -0.3 to 0.6)
-		[[-0.30, 1.40], [0.10, 1.40], [0.35, 1.38], [0.60, 1.18]],
-		// 4. Windshield → hood  (z from 0.6 to 1.6)
-		[[0.60, 1.18], [0.72, 1.10], [0.88, 0.94], [1.60, 0.88]],
-		// 5. Hood → nose → front splitter  (z from 1.6 to 2.36)
-		[[1.60, 0.88], [1.90, 0.86], [2.26, 0.78], [2.36, 0.42]],
-	]
-	const underProfile: Seg[] = [
-		// Flat underbody with slight nose dip and rear rise
-		[[-2.36, 0.38], [-2.20, 0.34], [-1.6, 0.30], [-0.5, 0.28]],
-		[[-0.5, 0.28], [0.4, 0.28], [1.8, 0.30], [2.36, 0.42]],
-	]
-
-	// Sample a multi-segment bezier at parameter u ∈ [0,1]
-	const sampleProfile = (segs: Seg[], u: number): [number, number] => {
-		const n = segs.length
-		const idx = Math.min(Math.floor(u * n), n - 1)
-		const lt = u * n - idx
-		return bezier3d(lt, segs[idx]) as [number, number]
+	// Longitudinal piece-wise linear helper
+	const pLerp = (pts: [number, number][], x: number) => {
+		if (x <= pts[0][0]) return pts[0][1]
+		for (let i = 0; i < pts.length - 1; i++) {
+			const [x0, y0] = pts[i], [x1, y1] = pts[i + 1]
+			if (x <= x1) {
+				const t = (x - x0) / (x1 - x0)
+				return y0 + (y1 - y0) * t * t * (3 - 2 * t)
+			}
+		}
+		return pts[pts.length - 1][1]
 	}
 
-	// ── Width profile: how wide the car is at each longitudinal station ──
-	// z → half-width (the car is symmetric in x)
-	const halfWidth = (z: number, y: number): number => {
-		const nz = (z + 2.36) / 4.72 // 0 at rear, 1 at front
-		// Base width: 0.93m at center
-		let w = 0.93
-		// Nose taper
-		if (nz > 0.75) w *= 1 - 0.22 * Math.pow((nz - 0.75) / 0.25, 1.5)
-		// Rear taper
-		if (nz < 0.15) w *= 1 - 0.18 * Math.pow((0.15 - nz) / 0.15, 1.3)
-		// Muscular rear fenders (wider over rear axle)
-		const rFender = Math.exp(-Math.pow((nz - 0.19) / 0.10, 2))
-		w *= 1 + 0.065 * rFender
-		// Front fender bulge
-		const fFender = Math.exp(-Math.pow((nz - 0.80) / 0.10, 2))
-		w *= 1 + 0.04 * fFender
-		// Coke-bottle waist between axles
-		const waist = Math.exp(-Math.pow((nz - 0.52) / 0.14, 2))
-		w *= 1 - 0.03 * waist
-		// Tumblehome: narrow at top
-		if (y > 0.90) w *= 1 - 0.12 * sstep(0.90, 1.40, y)
-		// Greenhouse narrows more
-		if (y > 1.10) w *= 1 - 0.15 * sstep(1.10, 1.40, y)
+	// Master dimensional profiles (G82 M4)
+	const yBeltAt = (z: number) => pLerp([
+		[-2.26, 0.955],
+		[-1.72, 0.945],
+		[-1.42, 0.938],
+		[-0.60, 0.900],
+		[0.00, 0.885],
+		[0.68, 0.875],
+		[1.42, 0.845],
+		[1.86, 0.785],
+		[2.10, 0.720],
+		[2.26, 0.655],
+	], z)
+
+	const zNoseTip = (xAbs: number) => 2.41 - 0.16 * Math.pow(clamp(xAbs / 0.76, 0, 1.15), 2)
+	const zRearTip = (xAbs: number) => -2.35 + 0.12 * Math.pow(clamp(xAbs / 0.78, 0, 1.15), 2)
+
+	const widthBaseAt = (z: number) => {
+		let w = 0.895
+		// Rounded corner wrap at nose and tail matching bumper widths cleanly
+		if (z > 1.72) w -= 0.115 * Math.pow(sstep(1.72, 2.26, z), 1.3)
+		if (z < -1.78) w -= 0.100 * Math.pow(sstep(-1.78, -2.26, z), 1.3)
+		// Flared front & rear M-fenders
+		w += 0.052 * Math.exp(-Math.pow((z - 1.42) / 0.44, 2))
+		w += 0.072 * Math.exp(-Math.pow((z + 1.42) / 0.52, 2))
+		// Sculpted coke-bottle door waist
+		w -= 0.016 * Math.exp(-Math.pow((z + 0.05) / 0.65, 2))
 		return w
 	}
 
-	// ── Generate the lofted body mesh ──
-	const nLong = 60  // longitudinal slices
-	const nCirc = 32  // circumferential samples per slice
-	const verts: number[] = []
-	const norms: number[] = []
-	const indices: number[] = []
+	// Beltline X coordinate (top edge of body flank — hood, A/C pillars & trunk meet here!)
+	const xBeltAt = (z: number) => widthBaseAt(z) - 0.082
 
-	// For each longitudinal station, create a cross-section
-	for (let i = 0; i <= nLong; i++) {
-		const u = i / nLong
-		const [z_top, y_top] = sampleProfile(bodyProfile, u)
-		// Sample underbody at same z
-		const nzNorm = u
-		const uUnder = nzNorm < 0.5 ? nzNorm * 2 * 0.99 : 0.5 + (nzNorm - 0.5) * 2 * 0.99
-		const uIdx = Math.min(Math.floor(uUnder * underProfile.length), underProfile.length - 1)
-		const uLocal = uUnder * underProfile.length - uIdx
-		const [, y_bot] = bezier3d(Math.min(uLocal, 1), underProfile[uIdx]) as [number, number]
+	// Flank surface cross-section height fraction t ∈ [0..1]
+	const flankPt = (sx: number, z: number, yBot: number, t: number): [number, number, number] => {
+		const yT = yBeltAt(z)
+		const y = lerp(yBot, yT, t)
+		const wb = widthBaseAt(z)
+		const doorEnv = Math.exp(-Math.pow(z / 0.68, 2)) * sstep(0.95, 0.65, Math.abs(z - 1.42)) * sstep(0.95, 0.65, Math.abs(z + 1.42))
+		const fArchEnv = Math.exp(-Math.pow((z - 1.42) / 0.46, 2))
+		const rArchEnv = Math.exp(-Math.pow((z + 1.42) / 0.50, 2))
+		const archProud = (0.022 * fArchEnv + 0.026 * rArchEnv) * sstep(0.0, 0.25, t) * sstep(0.85, 0.35, t)
 
-		for (let j = 0; j <= nCirc; j++) {
-			const v = j / nCirc
-			// Parameterize around cross-section: 0=top, 0.25=right, 0.5=bottom, 0.75=left, 1=top
-			const angle = v * Math.PI * 2
-			const ca = Math.cos(angle)
-			const sa = Math.sin(angle)
-
-			// Cross-section shape: elliptical with flat bottom
-			const yCenter = (y_top + y_bot) * 0.5
-			const yRadius = (y_top - y_bot) * 0.5
-			let y = yCenter + ca * yRadius
-			const hw = halfWidth(z_top, y)
-			let x = sa * hw
-
-			// Flatten the bottom more (car underbody is flat)
-			if (ca < -0.3) {
-				const flatFactor = sstep(-0.3, -1.0, -ca)
-				y = y_bot + (y - y_bot) * (1 - flatFactor * 0.7)
-			}
-
-			// Add character line crease on flanks
-			if (Math.abs(sa) > 0.4 && ca > -0.2 && ca < 0.3) {
-				const crease = Math.exp(-Math.pow((ca - 0.05) / 0.08, 2)) * Math.abs(sa)
-				x += Math.sign(x) * 0.012 * crease
-			}
-
-			verts.push(x, y, z_top)
-			// Approximate normal from cross-section
-			norms.push(sa, ca, 0) // will recompute below
+		let off = 0
+		if (t < 0.76) {
+			const u = t / 0.76
+			// Bottom rocker tuck-in rising smoothly into side surface + undercut door cove
+			off = -0.052 * Math.pow(1 - u, 1.8) + archProud - 0.026 * doorEnv * Math.sin(Math.PI * clamp((u - 0.08) / 0.65, 0, 1))
+		} else {
+			// Crisp shoulder tumblehome crease from crease line (0.76) up to beltline (1.0)
+			const u = (t - 0.76) / 0.24
+			off = -0.082 * Math.pow(u, 1.15) + 0.008 * Math.sin(Math.PI * u)
 		}
+		return [sx * (wb + off), y, z]
 	}
 
-	// Build indices
-	for (let i = 0; i < nLong; i++) {
-		for (let j = 0; j < nCirc; j++) {
-			const a = i * (nCirc + 1) + j
-			const b = a + 1
-			const c = a + (nCirc + 1)
-			const d = c + 1
-			indices.push(a, c, b, b, c, d)
-		}
+	// Build non-uniform longitudinal stations with true smooth wheel arches
+	const stations: { z: number; yBot: number; arch: boolean }[] = []
+	for (const z of [-2.26, -2.18, -2.06, -1.94, -1.86]) {
+		stations.push({ z, yBot: lerp(0.24, 0.175, sstep(-2.26, -1.83, z)), arch: false })
+	}
+	for (let k = 0; k <= 14; k++) {
+		const a = (k / 14) * Math.PI
+		stations.push({ z: -1.42 - 0.41 * Math.cos(a), yBot: 0.175 + 0.560 * Math.pow(Math.sin(a), 0.80), arch: true })
+	}
+	for (const z of [-0.90, -0.70, -0.45, -0.20, 0.05, 0.30, 0.55, 0.80, 0.94]) {
+		stations.push({ z, yBot: 0.170, arch: false })
+	}
+	for (let k = 0; k <= 14; k++) {
+		const a = (k / 14) * Math.PI
+		stations.push({ z: 1.42 - 0.40 * Math.cos(a), yBot: 0.170 + 0.555 * Math.pow(Math.sin(a), 0.80), arch: true })
+	}
+	for (const z of [1.89, 1.98, 2.08, 2.18, 2.26]) {
+		stations.push({ z, yBot: lerp(0.170, 0.165, sstep(1.82, 2.26, z)), arch: false })
 	}
 
-	// Create BufferGeometry
-	const bodyGeo = new THREE.BufferGeometry()
-	const posArr = new Float32Array(verts)
-	const norArr = new Float32Array(norms)
-	bodyGeo.setAttribute('position', new THREE.BufferAttribute(posArr, 3))
-	bodyGeo.setAttribute('normal', new THREE.BufferAttribute(norArr, 3))
-	bodyGeo.setIndex(indices)
-	bodyGeo.computeVertexNormals() // smooth normals from actual geometry
-	add(bodyGeo, 6)
-
-	// ── 2. Cabin greenhouse (smooth lofted) ──
-	const cabinVerts: number[] = []
-	const cabinNorms: number[] = []
-	const cabinIndices: number[] = []
-	const cabinProfile: Seg[] = [
-		// A-pillar rake → roof → C-pillar fastback
-		[[-0.80, 1.00], [-0.60, 1.30], [-0.30, 1.42], [0.10, 1.44]],
-		[[0.10, 1.44], [0.30, 1.44], [0.50, 1.38], [0.70, 1.20]],
-	]
-	const nCabLong = 24
-	const nCabCirc = 16
-	for (let i = 0; i <= nCabLong; i++) {
-		const u = i / nCabLong
-		const [z, y_top] = sampleProfile(cabinProfile, u)
-		const y_bot = 1.02 // beltline height
-		for (let j = 0; j <= nCabCirc; j++) {
-			const v = j / nCabCirc
-			// Only the upper half dome (from beltline up)
-			const angle = v * Math.PI // 0 to PI (half dome)
-			const ca = Math.cos(angle)
-			const sa = Math.sin(angle)
-			const yRadius = (y_top - y_bot) * 0.5
-			const yCenter = (y_top + y_bot) * 0.5
-			let cabWidth = 0.68 * (1 - 0.15 * sstep(0.0, 1.0, ca))
-			const nz = (z + 0.80) / 1.50
-			if (nz < 0.15) cabWidth *= (1 - 0.3 * Math.pow((0.15 - nz) / 0.15, 2))
-			if (nz > 0.85) cabWidth *= (1 - 0.4 * Math.pow((nz - 0.85) / 0.15, 2))
-			cabinVerts.push(sa * cabWidth, yCenter + ca * yRadius, z)
-			cabinNorms.push(sa, ca, 0)
-		}
-	}
-	for (let i = 0; i < nCabLong; i++) {
-		for (let j = 0; j < nCabCirc; j++) {
-			const a = i * (nCabCirc + 1) + j
-			const b = a + 1
-			const c = a + (nCabCirc + 1)
-			const d = c + 1
-			cabinIndices.push(a, c, b, b, c, d)
-		}
-	}
-	const cabGeo = new THREE.BufferGeometry()
-	cabGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(cabinVerts), 3))
-	cabGeo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(cabinNorms), 3))
-	cabGeo.setIndex(cabinIndices)
-	cabGeo.computeVertexNormals()
-	add(cabGeo, 8) // glass
-
-	// ── 3. Carbon fiber roof cap ──
-	add(roundBox(0.96, 0.03, 0.72, 0.012), 7, 0, 1.43, -0.08)
-
-	// ── 4. Front kidney grille (signature M4 large vertical kidneys) ──
-	for (const sx of [-1, 1]) {
-		// Tall vertical kidney grille
-		add(roundBox(0.26, 0.30, 0.04, 0.06), 4, sx * 0.22, 0.62, 2.35)
-		// Chrome surround on each kidney
-		const surround = roundBox(0.30, 0.34, 0.02, 0.07)
-		add(surround, 2, sx * 0.22, 0.62, 2.37)
-	}
-
-	// ── 5. Headlights: slim angular laser-cut strips ──
-	for (const sx of [-1, 1]) {
-		add(roundBox(0.26, 0.05, 0.10, 0.012), 3, sx * 0.62, 0.78, 2.32)
-		// DRL accent line
-		add(roundBox(0.22, 0.015, 0.06, 0.005), 3, sx * 0.63, 0.73, 2.34)
-	}
-
-	// ── 6. Front bumper + splitter ──
-	add(roundBox(1.68, 0.06, 0.10, 0.02), 4, 0, 0.38, 2.34)
-	// Lower splitter lip
-	add(roundBox(1.74, 0.025, 0.16, 0.008), 4, 0, 0.32, 2.30)
-	// Air intakes (3-part lower bumper)
-	for (const sx of [-1, 1]) {
-		add(roundBox(0.36, 0.10, 0.04, 0.015), 4, sx * 0.52, 0.42, 2.34)
-	}
-
-	// ── 7. Rear: slim LED tail light strip + diffuser ──
-	// Full-width light bar
-	add(roundBox(1.40, 0.025, 0.04, 0.008), 5, 0, 0.90, -2.35)
-	// Individual tail light pods
-	for (const sx of [-1, 1]) {
-		add(roundBox(0.30, 0.055, 0.05, 0.015), 5, sx * 0.52, 0.90, -2.36)
-	}
-	// Rear diffuser
-	add(roundBox(1.48, 0.06, 0.10, 0.015), 4, 0, 0.36, -2.34)
-
-	// ── 8. Side skirts ──
-	for (const sx of [-1, 1]) {
-		add(roundBox(0.035, 0.035, 3.4, 0.008), 4, sx * 0.95, 0.34, 0)
-	}
-
-	// ── 9. Side mirrors ──
-	for (const sx of [-1, 1]) {
-		add(roundBox(0.10, 0.055, 0.08, 0.018), 4, sx * 0.86, 1.08, 0.52)
-		// Mirror arm
-		add(new THREE.BoxGeometry(0.03, 0.02, 0.06), 4, sx * 0.80, 1.06, 0.56)
-	}
-
-	// ── 10. Wheels: large staggered dark alloys ──
-	for (const sx of [-1, 1]) {
-		for (const [wz, isRear] of [[1.42, false], [-1.46, true]] as [number, boolean][]) {
-			const x = sx * 0.86, y = 0.36
-			const tr = isRear ? 0.37 : 0.35
-			const tw = isRear ? 0.26 : 0.23
-			// Tire (toroidal for more realistic shape)
-			const tire = new THREE.TorusGeometry(tr * 0.78, tr * 0.22, 12, 28)
-			tire.rotateY(Math.PI / 2)
-			add(tire, 1, x, y, wz)
-			// Outer rim barrel
-			const rim = new THREE.CylinderGeometry(tr * 0.80, tr * 0.80, tw - 0.04, 28)
-			rim.rotateZ(Math.PI / 2)
-			add(rim, 2, x, y, wz)
-			// Inner alloy face (dark)
-			const face = new THREE.CylinderGeometry(tr * 0.72, tr * 0.72, tw - 0.06, 24)
-			face.rotateZ(Math.PI / 2)
-			add(face, 4, x, y, wz)
-			// Center hub cap
-			const hub = new THREE.CylinderGeometry(0.05, 0.05, tw + 0.01, 14)
-			hub.rotateZ(Math.PI / 2)
-			add(hub, 2, x, y, wz)
-			// 10 thin mesh-style spokes (Y-spoke pattern)
-			for (let k = 0; k < 10; k++) {
-				const a = (k / 10) * Math.PI * 2
-				const sr = tr * 0.60
-				const spoke = new THREE.BoxGeometry(0.012, sr * 1.7, 0.012)
-				spoke.rotateX(a)
-				add(spoke, 4, x + sx * 0.08, y + Math.cos(a) * sr * 0.5, wz + Math.sin(a) * sr * 0.5)
+	// Build each flank in 3 separate crease strips so character lines catch crisp sunlight!
+	const mkFlankGrid = (sx: number, tA: number, tB: number, nv: number) => {
+		const P: number[] = [], I: number[] = []
+		const nu = stations.length - 1
+		for (let i = 0; i <= nu; i++) {
+			const st = stations[i]
+			for (let j = 0; j <= nv; j++) {
+				const pt = flankPt(sx, st.z, st.yBot, lerp(tA, tB, j / nv))
+				P.push(pt[0], pt[1], pt[2])
 			}
 		}
+		// Outward winding test at mid door (i near nu/2)
+		const mid = Math.floor(nu / 2)
+		const p0 = flankPt(sx, stations[mid].z, stations[mid].yBot, tA)
+		const pu = flankPt(sx, stations[mid + 1].z, stations[mid + 1].yBot, tA)
+		const pv = flankPt(sx, stations[mid].z, stations[mid].yBot, tB)
+		const nx = (pu[1] - p0[1]) * (pv[2] - p0[2]) - (pu[2] - p0[2]) * (pv[1] - p0[1])
+		const flip = nx * sx < 0
+		for (let i = 0; i < nu; i++) {
+			for (let j = 0; j < nv; j++) {
+				const a = i * (nv + 1) + j, b = a + (nv + 1), c = a + 1, d = b + 1
+				if (flip) I.push(a, c, b, b, c, d)
+				else I.push(a, b, c, b, d, c)
+			}
+		}
+		const g = new THREE.BufferGeometry()
+		g.setAttribute("position", f32(P, 3))
+		g.setIndex(I)
+		g.computeVertexNormals()
+		add(g, 6)
 	}
 
-	// ── 11. Quad exhaust tips ──
 	for (const sx of [-1, 1]) {
-		for (const dx of [-0.055, 0.055]) {
-			const ex = new THREE.TorusGeometry(0.032, 0.008, 8, 16)
-			ex.rotateX(Math.PI / 2)
-			add(ex, 2, sx * 0.40 + dx, 0.38, -2.38)
+		mkFlankGrid(sx, 0.0, 0.42, 4)   // lower sill + undercut door + arch flare
+		mkFlankGrid(sx, 0.42, 0.76, 4)  // upper door & quarter panel to crisp crease line
+		mkFlankGrid(sx, 0.76, 1.0, 4)   // shoulder bevel rolling inward to beltline
+
+		// Painted 4.5cm inner wheel-arch return lip so fenders look thick & stamped
+		for (const wz of [-1.42, 1.42]) {
+			const R = wz < 0 ? 0.41 : 0.40
+			const hA = wz < 0 ? 0.560 : 0.555
+			const y0 = wz < 0 ? 0.175 : 0.170
+			makeGrid(16, 2, (u, v) => {
+				const a = u * Math.PI
+				const z = wz - R * Math.cos(a)
+				const y = y0 + hA * Math.pow(Math.sin(a), 0.80)
+				const [ox] = flankPt(sx, z, y, 0.0)
+				return [ox - sx * v * 0.055, y - v * 0.008, z]
+			}, [sx * 0.3, -1, 0], 6)
+
+			// Deep black inner wheel-well liner cavity behind arch
+			makeGrid(16, 4, (u, v) => {
+				const a = u * Math.PI
+				const z = wz - (R - 0.025) * Math.cos(a)
+				const y = y0 + (hA - 0.02) * Math.pow(Math.sin(a), 0.80)
+				const [ox] = flankPt(sx, z, y, 0.0)
+				return [ox - sx * (0.04 + v * 0.36), y, z]
+			}, [0, -1, 0], 4)
 		}
 	}
 
-	// ── 12. Side air vent behind front wheel (M4 signature fender gill) ──
+	// ── 2. Hood (cowl z=0.68 -> nose z=2.26..2.41, cleanly closing down over headlights) ──
+	makeGrid(24, 20, (u, v) => {
+		const su = u * 2 - 1 // -1..+1 across width
+		const zS = lerp(0.68, 2.26, v)
+		const wEdge = xBeltAt(zS)
+		const x = su * wEdge
+		const z = lerp(0.68, zNoseTip(Math.abs(x)), v)
+		const yEdge = yBeltAt(zS)
+		const crown = (1 - su * su) * lerp(0.052, 0.014, v)
+		const powerdome = 0.024 * Math.exp(-Math.pow(su / 0.28, 2)) * Math.sin(Math.PI * clamp(v * 0.92, 0, 1))
+		const ventGroove = -0.008 * Math.exp(-Math.pow((Math.abs(su) - 0.36) / 0.08, 2)) * Math.sin(Math.PI * clamp(v, 0, 1))
+		let y = yEdge + crown + powerdome + ventGroove
+		// Smooth rounded leading nose curve dropping cleanly to headlight eyebrow & kidney bridge
+		if (v > 0.85) {
+			const dip = sstep(0.85, 1.0, v)
+			y -= (0.045 * (1 - clamp(Math.abs(su) * 1.15, 0, 1)) + 0.016) * dip
+		}
+		return [x, y, z]
+	}, [0, 1, 0], 6)
+
+	// ── 3. Front Bumper Fascia, Twin Vertical M4 Kidneys & Swept Laser Headlights ──
+	// Curved nose backing wall (sits strictly BEHIND bumper openings — never pokes above hood!)
+	makeGrid(24, 12, (u, v) => {
+		const x = (u * 2 - 1) * 0.71
+		const y = lerp(0.168, 0.618 - 0.015 * Math.pow(Math.abs(u * 2 - 1), 2), v)
+		const z = zNoseTip(Math.abs(x)) - 0.045 - (1 - v) * 0.015
+		return [x, y, z]
+	}, [0, 0, 1], 4)
+
+	// Center vertical yellow spine reaching cleanly up to meet hood nose bridge
+	makeGrid(6, 12, (u, v) => {
+		const x = (u * 2 - 1) * 0.028
+		const y = lerp(0.18, 0.648, v)
+		const z = zNoseTip(Math.abs(x)) + 0.006 * Math.sin(Math.PI * clamp(v * 0.9, 0, 1))
+		return [x, y, z]
+	}, [0, 0, 1], 6)
+
+	// Lower painted chin bar wrapping beneath twin kidneys
+	makeGrid(14, 4, (u, v) => {
+		const x = (u * 2 - 1) * 0.275
+		const y = lerp(0.165, 0.228, v)
+		const z = zNoseTip(Math.abs(x)) + 0.005 - (1 - v) * 0.01
+		return [x, y, z]
+	}, [0, 0, 1], 6)
+
+	// Left & Right painted bumper upper cheeks + seamless curved corner wrap + aero intakes + headlights
 	for (const sx of [-1, 1]) {
-		add(roundBox(0.025, 0.12, 0.20, 0.006), 4, sx * 0.94, 0.72, 0.82)
-		// Three horizontal slats
-		for (let k = 0; k < 3; k++) {
-			add(new THREE.BoxGeometry(0.018, 0.008, 0.16), 4, sx * 0.95, 0.68 + k * 0.04, 0.82)
+		// Painted cheek directly below headlight wrapping seamlessly to corner x=0.735
+		makeGrid(12, 8, (u, v) => {
+			const ax = lerp(0.245, 0.735, u)
+			const yTopCheek = lerp(0.545, 0.562, u)
+			const yBotCheek = lerp(0.39, 0.435, u)
+			const y = lerp(yBotCheek, yTopCheek, v)
+			const z = zNoseTip(ax) + 0.004
+			return [sx * ax, y, z]
+		}, [sx * 0.25, 0.08, 1], 6)
+
+		// Seamless curved outer bumper corner wrapping flush from ax=0.725 back into front flank (z=2.26)
+		makeGrid(10, 10, (u, v) => {
+			const tSide = Math.sin(u * Math.PI * 0.5)
+			const wF = widthBaseAt(2.26) * (1 - 0.08 * Math.pow(v, 1.15))
+			const x = sx * lerp(0.725, wF, tSide)
+			const y = lerp(0.165, lerp(0.640, yBeltAt(2.26), u), v)
+			const z = lerp(zNoseTip(0.725) + 0.004, 2.26, u)
+			return [x, y, z]
+		}, [sx * 0.72, 0.05, 0.7], 6)
+
+		// Lower painted bumper chin wing under corner air intake
+		makeGrid(8, 3, (u, v) => {
+			const ax = lerp(0.25, 0.725, u)
+			const y = lerp(0.165, 0.208, v)
+			const z = zNoseTip(ax) + 0.004
+			return [sx * ax, y, z]
+		}, [0, 0, 1], 6)
+
+		// Dual horizontal M-bumper intake air curtains vanes inside lower outer intake
+		for (const yVane of [0.285, 0.345]) {
+			makeGrid(6, 2, (u, v) => {
+				const ax = lerp(0.28, 0.68, u)
+				return [sx * ax, yVane + (v - 0.5) * 0.015, zNoseTip(ax) - 0.018 + (v - 0.5) * 0.012]
+			}, [0, 0.3, 1], 4)
+		}
+
+		// Kidney recessed dark backing + 6 crisp horizontal Competition slats + slim upper bezel
+		makeGrid(6, 12, (u, v) => {
+			const ax = lerp(0.025, 0.245, u)
+			const y = lerp(0.225, 0.605, v)
+			const z = zNoseTip(ax) - 0.024
+			return [sx * ax, y, z]
+		}, [0, 0, 1], 4)
+		for (let sl = 0; sl < 6; sl++) {
+			const yS = 0.258 + sl * 0.057
+			makeGrid(6, 2, (u, v) => {
+				const ax = lerp(0.032, 0.238, u)
+				return [sx * ax, yS + (v - 0.5) * 0.014, zNoseTip(ax) - 0.008 + (1 - Math.abs(v - 0.5) * 2) * 0.014]
+			}, [0, 0.2, 1], 4)
+		}
+		makeGrid(8, 2, (u, v) => {
+			const ax = lerp(0.025, 0.250, u)
+			const y = 0.595 + v * 0.018
+			return [sx * ax, y, zNoseTip(ax) + 0.005]
+		}, [0, 0.2, 1], 4)
+
+		// Swept-back angular BMW Laser Headlight tucked cleanly below curved hood eyebrow
+		makeGrid(12, 6, (u, v) => {
+			const ax = lerp(0.275, 0.725, u)
+			const yBotEye = lerp(0.542, 0.562, u)
+			const yTopEye = lerp(0.605, 0.642, Math.pow(u, 0.9))
+			const y = lerp(yBotEye, yTopEye, v)
+			const z = zNoseTip(ax) + 0.006 - 0.036 * Math.pow(u, 1.8)
+			return [sx * ax, y, z]
+		}, [sx * 0.35, 0.12, 1], 4)
+
+		// Painted upper headlight eyebrow strip closing gap seamlessly into hood edge
+		makeGrid(10, 3, (u, v) => {
+			const ax = lerp(0.26, 0.73, u)
+			const y = lerp(0.602, 0.640, Math.pow(u, 0.9)) + v * 0.025
+			const z = zNoseTip(ax) + 0.006 - 0.032 * Math.pow(u, 1.8)
+			return [sx * ax, y, z]
+		}, [sx * 0.2, 0.35, 1], 6)
+
+		// Crisp BMW double-L DRL LED signatures + twin projector orbs protruding proud of dark housing
+		for (const [drlOff, wStart, wEnd] of [[-0.016, 0.295, 0.695], [0.010, 0.33, 0.67]] as [number, number, number][]) {
+			makeGrid(10, 2, (u, v) => {
+				const ax = lerp(wStart, wEnd, u)
+				const t = clamp((ax - 0.275) / 0.47, 0, 1)
+				const yC = lerp(0.578, 0.614, t) + drlOff
+				const y = yC + (v - 0.5) * 0.012
+				const z = zNoseTip(ax) + 0.014 - 0.036 * Math.pow(t, 1.8)
+				return [sx * ax, y, z]
+			}, [sx * 0.35, 0.1, 1], 3)
+		}
+		for (const px of [0.39, 0.56]) {
+			const t = (px - 0.275) / 0.47
+			const lens = new THREE.CylinderGeometry(0.022, 0.022, 0.014, 14)
+			lens.rotateX(Math.PI / 2)
+			add(lens, 2, sx * px, lerp(0.582, 0.614, t), zNoseTip(px) + 0.010 - 0.032 * Math.pow(t, 1.8))
 		}
 	}
 
-	// ── 13. Shark fin antenna ──
-	const fin = roundBox(0.04, 0.06, 0.10, 0.012)
-	add(fin, 4, 0, 1.44, -0.30)
+	// Compact crisp BMW emblem above center spine
+	const badgeRing = new THREE.CylinderGeometry(0.022, 0.022, 0.008, 16)
+	badgeRing.rotateX(Math.PI * 0.42)
+	add(badgeRing, 4, 0, 0.625, 2.415)
+	const badgeCore = new THREE.CylinderGeometry(0.015, 0.015, 0.010, 16)
+	badgeCore.rotateX(Math.PI * 0.42)
+	add(badgeCore, 2, 0, 0.625, 2.417)
+
+	// Carbon front splitter wrapping clean under nose
+	makeGrid(24, 4, (u, v) => {
+		const su = u * 2 - 1
+		const x = su * 0.78
+		const y = lerp(0.145, 0.166, v)
+		const z = zNoseTip(Math.abs(x)) + 0.042 * (1 - 0.35 * su * su) - v * 0.12
+		return [x, y, z]
+	}, [0, 1, 0.2], 4)
+
+	// Subtle side splitter vertical aero winglets
+	for (const sx of [-1, 1]) {
+		add(roundBox(0.016, 0.055, 0.14, 0.004), 4, sx * 0.78, 0.175, 2.16)
+	}
+
+	// ── 4. Smooth Parabolic Coupe Greenhouse (seamless C1-like flow A-pillar -> roof -> C-pillar!) ──
+	const Z_COWL = 0.68
+	const Z_WF_TOP = 0.02
+	const Z_RF_BACK = -0.82
+	const Z_TRUNK_IN = -1.68
+	const Z_TAIL = -2.26
+	const W_ROOF_TOP = 0.57
+	const Y_ROOF_PEAK = 1.385
+
+	const roofYAt = (z: number) => {
+		if (z > Z_WF_TOP) {
+			const t = sstep(Z_WF_TOP, Z_COWL, z)
+			return lerp(Y_ROOF_PEAK - 0.025, yBeltAt(Z_COWL) + 0.042, Math.pow(t, 1.15))
+		}
+		if (z >= Z_RF_BACK) {
+			const u = (z - Z_RF_BACK) / (Z_WF_TOP - Z_RF_BACK) // 0 rear -> 1 front
+			return Y_ROOF_PEAK - 0.025 * Math.pow((u - 0.38) / 0.62, 2)
+		}
+		const t = sstep(Z_RF_BACK, Z_TRUNK_IN, z)
+		return lerp(Y_ROOF_PEAK - 0.032, yBeltAt(Z_TRUNK_IN) + 0.028, Math.pow(t, 1.05))
+	}
+
+	const cabHalfWAt = (z: number) => {
+		if (z > Z_WF_TOP) return lerp(W_ROOF_TOP, xBeltAt(Z_COWL) - 0.008, clamp((z - Z_WF_TOP) / (Z_COWL - Z_WF_TOP), 0, 1))
+		if (z >= Z_RF_BACK) return W_ROOF_TOP - 0.015 * Math.sin(Math.PI * (z - Z_RF_BACK) / (Z_WF_TOP - Z_RF_BACK))
+		return lerp(W_ROOF_TOP, xBeltAt(Z_TRUNK_IN) - 0.008, Math.pow(clamp((Z_RF_BACK - z) / (Z_RF_BACK - Z_TRUNK_IN), 0, 1), 0.85))
+	}
+
+	// Windshield glass + painted A-pillars
+	const evalWindshield = (su: number, v: number, inset: number): [number, number, number] => {
+		const z = lerp(Z_COWL, Z_WF_TOP, v)
+		const halfW = cabHalfWAt(z)
+		const x = su * halfW
+		const y = lerp(yBeltAt(Z_COWL), Y_ROOF_PEAK - 0.040, v) + (1 - su * su) * lerp(0.052, 0.038, v) + 0.016 * Math.sin(Math.PI * v)
+		return [x, y - inset, z - inset * 0.8]
+	}
+	makeGrid(16, 12, (u, v) => evalWindshield((u * 2 - 1) * 0.90, v, 0.010), [0, 0.8, 0.6], 8)
+	for (const sx of [-1, 1]) {
+		makeGrid(3, 12, (u, v) => evalWindshield(sx * lerp(0.90, 1.01, u), v, 0), [sx * 0.3, 0.8, 0.6], 6)
+	}
+
+	// Gloss Black CFRP Carbon Roof Panel + continuous arched painted side cantrail frames
+	makeGrid(18, 16, (u, v) => {
+		const su = u * 2 - 1
+		const z = lerp(Z_WF_TOP, Z_RF_BACK, v)
+		const halfW = cabHalfWAt(z) - 0.045
+		const x = su * halfW
+		const baseArch = 0.036 * (1 - su * su)
+		const doubleBubble = 0.007 * Math.exp(-Math.pow((Math.abs(su) - 0.42) / 0.25, 2))
+		const y = roofYAt(z) - 0.032 + baseArch + doubleBubble
+		return [x, y, z]
+	}, [0, 1, 0], 7)
+
+	for (const sx of [-1, 1]) {
+		makeGrid(3, 16, (u, v) => {
+			const z = lerp(Z_WF_TOP, Z_RF_BACK, v)
+			const hw = cabHalfWAt(z)
+			const x = sx * lerp(hw - 0.05, hw + 0.004, u)
+			const y = roofYAt(z) - 0.032 + (1 - u) * 0.006
+			return [x, y, z]
+		}, [sx * 0.3, 1, 0], 6)
+	}
+
+	// Shark fin antenna sitting flush on arched CFRP roof
+	add(roundBox(0.034, 0.050, 0.13, 0.011, (v) => {
+		const t = sstep(-0.025, 0.025, v.y)
+		v.x *= 1 - 0.55 * t
+		v.z -= 0.042 * t
+	}), 7, 0, roofYAt(-0.62) + 0.020, -0.62)
+
+	// Rear Fastback Glass + Left/Right Painted Fastback C-Pillars sharing exact roof curve!
+	const evalFastback = (su: number, v: number, inset: number): [number, number, number] => {
+		const z = lerp(Z_RF_BACK, Z_TRUNK_IN, v)
+		const halfW = cabHalfWAt(z)
+		const x = su * halfW
+		const y = lerp(roofYAt(Z_RF_BACK) - 0.034, yBeltAt(Z_TRUNK_IN), v) + (1 - su * su) * lerp(0.034, 0.028, v) + 0.014 * Math.sin(Math.PI * v)
+		return [x, y - inset, z + inset * 0.6]
+	}
+	makeGrid(16, 12, (u, v) => evalFastback((u * 2 - 1) * 0.72, v, 0.012), [0, 0.85, -0.5], 8)
+	for (const sx of [-1, 1]) {
+		makeGrid(4, 12, (u, v) => evalFastback(sx * lerp(0.72, 1.00, u), v, 0), [sx * 0.35, 0.85, -0.4], 6)
+	}
+
+	// Side DLO Window Glass following the exact continuous roofYAt/cabHalfWAt arch!
+	for (const sx of [-1, 1]) {
+		makeGrid(22, 6, (u, v) => {
+			const zBot = lerp(Z_COWL - 0.04, -1.46, u)
+			let zTop = 0
+			if (u < 0.30) zTop = lerp(Z_COWL - 0.04, Z_WF_TOP, u / 0.30)
+			else if (u < 0.72) zTop = lerp(Z_WF_TOP, Z_RF_BACK, (u - 0.30) / 0.42)
+			else zTop = lerp(Z_RF_BACK, -1.46, (u - 0.72) / 0.28)
+			const yTop = roofYAt(zTop) - 0.042
+			const xTop = sx * (cabHalfWAt(zTop) - 0.026)
+			const xBot = sx * (xBeltAt(zBot) - 0.014)
+			const yBot = yBeltAt(zBot)
+			return [lerp(xBot, xTop, v), lerp(yBot, yTop, v), lerp(zBot, zTop, v)]
+		}, [sx, 0.35, 0], 8)
+
+		// Painted side roof cantrail arch + front A-pillar outer side bevel wrapping cleanly around side glass
+		for (const [zStart, zEnd] of [[Z_COWL - 0.02, Z_WF_TOP], [Z_WF_TOP, Z_RF_BACK], [Z_RF_BACK, -1.56]] as [number, number][]) {
+			makeGrid(10, 2, (u, v) => {
+				const z = lerp(zStart, zEnd, u)
+				const hw = cabHalfWAt(z)
+				const x = sx * (hw + 0.005 * (1 - v))
+				const yTop = roofYAt(z) - 0.028
+				const thick = z > 0 ? 0.038 : (z < Z_RF_BACK ? 0.065 : 0.036)
+				return [x, lerp(yTop - thick, yTop, v), z]
+			}, [sx, 0.25, 0], 6)
+		}
+
+		// Flush gloss-black B-pillar divider + upper shadow trim
+		add(roundBox(0.022, 0.44, 0.072, 0.008, (v) => {
+			const t = sstep(-0.22, 0.22, v.y)
+			v.x -= sx * 0.14 * t
+		}), 4, sx * 0.68, 1.11, -0.44)
+
+		// Lower window beltline trim bar
+		makeGrid(14, 2, (u, v) => {
+			const z = lerp(Z_COWL, Z_TRUNK_IN + 0.14, u)
+			const x = sx * (xBeltAt(z) - 0.005)
+			const y = yBeltAt(z) + v * 0.020
+			return [x, y, z]
+		}, [sx, 0.2, 0], 4)
+	}
+
+	// Cabin interior bucket seat backrests + headrests & dashboard
+	add(roundBox(1.26, 0.14, 0.56, 0.05), 4, 0, 0.90, 0.36)
+	for (const sx of [-1, 1]) {
+		add(roundBox(0.42, 0.48, 0.18, 0.07), 9, sx * 0.31, 0.98, -0.38)
+		add(roundBox(0.24, 0.18, 0.12, 0.05), 9, sx * 0.31, 1.21, -0.42)
+	}
+
+	// ── 5. Rear Decklid, Lip Spoiler, Wrapped Rear Corners, Tail Lamps & Diffuser ──
+	makeGrid(16, 8, (u, v) => {
+		const su = u * 2 - 1
+		const zS = lerp(Z_TRUNK_IN, Z_TAIL, v)
+		const x = su * xBeltAt(zS)
+		const z = lerp(Z_TRUNK_IN, zRearTip(Math.abs(x)) + 0.04, v)
+		const y = yBeltAt(zS) + 0.025 * (1 - su * su) + 0.022 * Math.pow(sstep(0.65, 1.0, v), 1.4)
+		return [x, y, z]
+	}, [0, 1, -0.1], 6)
+
+	makeGrid(14, 4, (u, v) => {
+		const su = u * 2 - 1
+		const x = su * 0.65
+		const y = 0.980 + v * 0.026 * (1 - 0.2 * su * su)
+		const z = zRearTip(Math.abs(x)) + 0.04 - v * 0.055
+		return [x, y, z]
+	}, [0, 0.7, -0.7], 4)
+
+	// Curved Rear Bumper Fascia with lower sporty forward tuck & corner wrap into flanks
+	makeGrid(24, 10, (u, v) => {
+		const su = u * 2 - 1
+		const x = su * 0.75
+		const tuck = 0.06 * Math.pow(1 - v, 1.4) + 0.02 * (1 - v)
+		const z = zRearTip(Math.abs(x)) + tuck
+		const y = lerp(0.28, yBeltAt(Z_TAIL) + 0.02 * (1 - su * su), v)
+		return [x, y, z]
+	}, [0, 0, -1], 6)
+	for (const sx of [-1, 1]) {
+		makeGrid(10, 10, (u, v) => {
+			const x = sx * lerp(0.735, widthBaseAt(Z_TAIL) * (1 - 0.07 * v), Math.sin(u * Math.PI * 0.5))
+			const tuck = 0.055 * Math.pow(1 - v, 1.4) * (1 - u)
+			const z = lerp(zRearTip(0.735), Z_TAIL + 0.02, u) + tuck
+			const y = lerp(0.24, yBeltAt(Z_TAIL), v)
+			return [x, y, z]
+		}, [sx * 0.72, 0, -0.7], 6)
+
+		// Sleek wrap-around L-shaped BMW LED Taillights
+		makeGrid(12, 4, (u, v) => {
+			const ax = lerp(0.36, 0.77, u)
+			const y = lerp(0.835, 0.880, u) + (v - 0.5) * lerp(0.028, 0.052, u)
+			const z = zRearTip(ax) - 0.008 + 0.045 * Math.pow(u, 2.0)
+			return [sx * ax, y, z]
+		}, [sx * 0.25, 0.05, -1], 5)
+	}
+
+	// Lower Rear Diffuser (gloss black) + 4 vertical aero fins + Quad Exhaust Tips
+	makeGrid(14, 4, (u, v) => {
+		const su = u * 2 - 1
+		const x = su * 0.68
+		const y = lerp(0.19, 0.34, v)
+		const z = zRearTip(Math.abs(x)) + 0.03 - v * 0.03
+		return [x, y, z]
+	}, [0, -0.2, -1], 4)
+
+	for (const fx of [-0.52, -0.18, 0.18, 0.52]) {
+		add(new THREE.BoxGeometry(0.018, 0.12, 0.12), 4, fx, 0.25, -2.31)
+	}
+	for (const sx of [-1, 1]) {
+		for (const dx of [-0.065, 0.065]) {
+			const exOuter = new THREE.CylinderGeometry(0.042, 0.042, 0.09, 16)
+			exOuter.rotateX(Math.PI / 2)
+			add(exOuter, 2, sx * 0.36 + dx, 0.25, -2.35)
+			const exInner = new THREE.CylinderGeometry(0.033, 0.033, 0.095, 14)
+			exInner.rotateX(Math.PI / 2)
+			add(exInner, 4, sx * 0.36 + dx, 0.25, -2.355)
+		}
+	}
+
+	// ── 6. M Sport Side Mirrors, Fender Gills, Flush Side Skirts & Door Handles ──
+	for (const sx of [-1, 1]) {
+		// Gloss black M-mirror cap with signature aerodynamic top horn & integrated stalk
+		add(roundBox(0.14, 0.075, 0.10, 0.025, (v) => {
+			if (v.y > 0.015 && sx * v.x < -0.02) v.y += 0.022 * sstep(-0.02, -0.07, sx * v.x)
+		}), 4, sx * 0.87, 0.96, 0.44)
+		add(new THREE.BoxGeometry(0.08, 0.026, 0.055), 4, sx * 0.78, 0.93, 0.46)
+
+		// Flush M-Sport black side fender gill behind front arch
+		add(roundBox(0.016, 0.135, 0.11, 0.004), 4, sx * 0.892, 0.67, 0.88)
+
+		// Flush door handle pill
+		add(roundBox(0.018, 0.026, 0.13, 0.008), 6, sx * 0.890, 0.78, -0.32)
+
+		// Sleek gloss black M Performance side skirt aero blade between wheel arches
+		add(roundBox(0.055, 0.024, 1.98, 0.008), 4, sx * 0.875, 0.168, 0.0)
+	}
+
+	// ── 7. Solid Dark Underbody Floorpan (prevents any light leak from below) ──
+	add(new THREE.BoxGeometry(1.52, 0.18, 4.10), 4, 0, 0.30, 0.0)
+
+	// ── 8. Staggered Lathe Tires + Forged 826M 10-Spoke Wheels + Brake Rotors & M Calipers ──
+	for (const sx of [-1, 1]) {
+		for (const [wz, isRear] of [[1.42, false], [-1.42, true]] as [number, boolean][]) {
+			const wx = sx * (isRear ? 0.855 : 0.835)
+			const rOuter = isRear ? 0.345 : 0.335
+			const rRim = rOuter * 0.72
+			const wTire = isRear ? 0.265 : 0.240
+			const wy = rOuter // Bottom of tire rests cleanly on y = 0!
+
+			// Realistic Lathe tire profile (rounded sidewall bead -> flat road-hugging tread)
+			const hw = wTire * 0.5
+			const prof = [
+				new THREE.Vector2(rRim - 0.005, -hw * 0.88),
+				new THREE.Vector2(rOuter - 0.022, -hw),
+				new THREE.Vector2(rOuter, -hw * 0.80),
+				new THREE.Vector2(rOuter, hw * 0.80),
+				new THREE.Vector2(rOuter - 0.022, hw),
+				new THREE.Vector2(rRim - 0.005, hw * 0.88),
+			]
+			const tire = new THREE.LatheGeometry(prof, 32)
+			tire.rotateZ(-sx * Math.PI / 2)
+			add(tire, 1, wx, wy, wz)
+
+			// Deep dark recessed inner alloy barrel + hub backing
+			const barrel = new THREE.CylinderGeometry(rRim, rRim, wTire * 0.82, 28, 1, true)
+			barrel.rotateZ(Math.PI / 2)
+			add(barrel, 4, wx, wy, wz)
+			const innerBacking = new THREE.CylinderGeometry(rRim * 0.96, rRim * 0.96, 0.02, 24)
+			innerBacking.rotateZ(Math.PI / 2)
+			add(innerBacking, 4, wx - sx * (hw * 0.42), wy, wz)
+
+			// Dark gunmetal cast brake rotor + Red M-Compound brake caliper behind spokes
+			const rotor = new THREE.CylinderGeometry(rRim * 0.66, rRim * 0.66, 0.020, 26)
+			rotor.rotateZ(Math.PI / 2)
+			add(rotor, 11, wx + sx * (hw * 0.02), wy, wz)
+			const cal = roundBox(0.052, 0.115, 0.085, 0.014)
+			cal.rotateX(-0.45)
+			add(cal, 10, wx + sx * (hw * 0.12), wy + rRim * 0.34, wz - rRim * 0.44)
+
+			// Outer diamond-cut rim flange ring (thin crisp circular lip)
+			const rimLip = new THREE.TorusGeometry(rRim - 0.008, 0.011, 8, 32)
+			rimLip.rotateY(Math.PI / 2)
+			add(rimLip, 2, wx + sx * (hw * 0.78), wy, wz)
+
+			// Hub center cap
+			const cap = new THREE.CylinderGeometry(0.044, 0.044, 0.032, 16)
+			cap.rotateZ(Math.PI / 2)
+			add(cap, 2, wx + sx * (hw * 0.68), wy, wz)
+
+			// 5 Split V-Spokes (10 total forged Y-mesh spokes) radiating cleanly hub -> rim
+			const spokeX = wx + sx * (hw * 0.66)
+			for (let k = 0; k < 5; k++) {
+				const baseA = (k / 5) * Math.PI * 2 + 0.18
+				for (const sgn of [-1, 1]) {
+					const a = baseA + sgn * 0.18
+					const spokeLen = rRim - 0.042
+					const spoke = new THREE.BoxGeometry(0.018, spokeLen, 0.015)
+					spoke.translate(0, 0.038 + spokeLen * 0.5, 0)
+					spoke.rotateZ(-sx * 0.09) // subtle sporty concave dish toward hub!
+					spoke.rotateX(a)
+					add(spoke, 2, spokeX, wy, wz)
+				}
+			}
+		}
+	}
 
 	return mergeParts(parts, false)
 }
@@ -2216,6 +2624,7 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 		uHeadDir: { value: V3(-0.75, -0.1, 0.66) },
 		uVanGlow: { value: V4() },
 		uVanPos: { value: V4(0, 0, 2.4, 0) },
+		uTurnout: { value: 0 },
 		uSunGlow: { value: 1 },
 		uRayAmt: { value: 0 },
 		uSunUV: { value: V3(0.5, 0.5, 0) },
@@ -2792,7 +3201,7 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 	// Per vehicle: headlamp spots, the lit cabin (van only), beam strength, shadow size.
 	const RIDE: Record<VehicleKind, { lamps: number[][]; inside: number[]; glow: number; beam: number; shade: number }> = {
 		van: { lamps: [[-0.58, 0.88, 2.2], [0.58, 0.88, 2.2]], inside: [0, 1.5, 0], glow: 1, beam: 1, shade: 1.15 },
-		car: { lamps: [[-0.62, 0.78, 2.32], [0.62, 0.78, 2.32]], inside: [0, 1.10, -0.08], glow: 0, beam: 1.0, shade: 1.14 },
+		car: { lamps: [[-0.56, 0.63, 2.22], [0.56, 0.63, 2.22]], inside: [0, 1.06, -0.38], glow: 0, beam: 1.05, shade: 1.14 },
 		bike: { lamps: [[-0.13, 0.91, 0.7], [-0.09, 0.91, 0.7]], inside: [0, 0.9, 0], glow: 0, beam: 0.55, shade: 0.45 },
 	}
 	let vanMesh = rideMesh.van, ride = RIDE.van
@@ -2806,13 +3215,29 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 	}
 	const beams = [mkBeam(), mkBeam()]; const WH = V3(0, 1, 0)
 	const placeVan = () => {
-		const n = Q.vanScale, s = Q.vanX, r = Q.vanZ, a = heightAt(s, r) - 0.04
+		const n = Q.vanScale, s = Q.vanX, r = Q.vanZ
 		const o = V3(HOME.x - s, 0, HOME.z - r).normalize(); le.toCam.copy(o)
 		const l = Math.atan2(o.x, o.z) - ((34 - Q.vanTurn) * Math.PI) / 180; const kind = Q.vtype in RIDE ? Q.vtype : "van"
 		for (const m of Object.values(rideMesh)) m.visible = false
 		vanMesh = rideMesh[kind]; ride = RIDE[kind]; vanMat.uniforms.uGlow.value = ride.glow
-		le.front.set(Math.sin(l), -0.17, Math.cos(l)).normalize(); vanMesh.position.set(s, a, r)
-		vanMesh.rotation.set(0, l, 0); vanMesh.scale.setScalar(n); vanMesh.visible = !!Q.van
+		q.uTurnout.value = kind === "car" && Q.van ? 1 : 0
+		if (kind === "car") {
+			const fx = Math.sin(l), fz = Math.cos(l), rx = Math.cos(l), rz = -Math.sin(l)
+			const hFL = heightAt(s + 1.42 * fx + 0.84 * rx, r + 1.42 * fz + 0.84 * rz)
+			const hFR = heightAt(s + 1.42 * fx - 0.84 * rx, r + 1.42 * fz - 0.84 * rz)
+			const hRL = heightAt(s - 1.42 * fx + 0.86 * rx, r - 1.42 * fz + 0.86 * rz)
+			const hRR = heightAt(s - 1.42 * fx - 0.86 * rx, r - 1.42 * fz - 0.86 * rz)
+			const hF = (hFL + hFR) * 0.5, hR = (hRL + hRR) * 0.5
+			const hL = (hFL + hRL) * 0.5, hRt = (hFR + hRR) * 0.5
+			const pitch = Math.atan2(hR - hF, 2.84), roll = Math.atan2(hL - hRt, 1.70)
+			vanMesh.position.set(s, (hF + hR) * 0.5 - 0.015, r)
+			vanMesh.rotation.order = "YXZ"; vanMesh.rotation.set(pitch, l, roll)
+		} else {
+			vanMesh.position.set(s, heightAt(s, r) - 0.04, r)
+			vanMesh.rotation.order = "XYZ"; vanMesh.rotation.set(0, l, 0)
+		}
+		le.front.set(Math.sin(l), -0.17, Math.cos(l)).normalize()
+		vanMesh.scale.setScalar(n); vanMesh.visible = !!Q.van
 		const at3 = (p: number[]) => vanMesh.localToWorld(V3(p[0], p[1], p[2]))
 		vanMesh.updateMatrixWorld(); le.lamp.copy(at3(ride.lamps[0])); le.lamp2.copy(at3(ride.lamps[1])); le.inside.copy(at3(ride.inside))
 		const h = (4 * Math.PI) / 180; le.dir1.copy(le.front).applyAxisAngle(WH, h)

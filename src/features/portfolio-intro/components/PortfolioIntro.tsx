@@ -11,8 +11,9 @@ export interface PortfolioIntroProps {
   children?: React.ReactNode;
 }
 
-/* ── Cinematic scroll-stage narrative ── */
+/* ── Cinematic scroll-stage narrative (upper sky band — never obstructs M4 or tree) ── */
 interface NarrativeLine {
+  eyebrow: string;
   text: string;
   sub?: string;
   from: number;
@@ -21,16 +22,45 @@ interface NarrativeLine {
 }
 
 const NARRATIVE: NarrativeLine[] = [
-  { text: 'Every great project',         sub: 'begins with a single idea.',       from: 0.00, to: 0.14, style: 'quiet'  },
-  { text: 'Hiten Borkar',                sub: 'Developer · Engineer · Builder',   from: 0.16, to: 0.38, style: 'hero'   },
-  { text: 'Crafting code that matters.',                                           from: 0.40, to: 0.56, style: 'accent' },
-  { text: 'Welcome to my portfolio.',                                              from: 0.72, to: 0.88, style: 'quiet'  },
+  {
+    eyebrow: '01 · GOLDEN HOUR OVERLOOK',
+    text: 'Crafted for Velocity.',
+    sub: 'Where calm architectural thinking meets performance engineering.',
+    from: 0.00,
+    to: 0.25,
+    style: 'quiet',
+  },
+  {
+    eyebrow: 'HITEN BORKAR · SYSTEMS & WEBGL',
+    text: 'Precision Under the Hood.',
+    sub: 'Distributed backends · 6G security · real-time graphics & IoT.',
+    from: 0.23,
+    to: 0.51,
+    style: 'hero',
+  },
+  {
+    eyebrow: '03 · DUSK IGNITION',
+    text: 'When Dusk Falls, Systems Light Up.',
+    sub: 'Laser beams cut the valley as twilight hands off to overdrive.',
+    from: 0.49,
+    to: 0.76,
+    style: 'accent',
+  },
+  {
+    eyebrow: 'HYPERDRIVE STANDBY',
+    text: 'Entering the Workspace.',
+    sub: 'Explore projects, architecture & production code below.',
+    from: 0.73,
+    to: 0.96,
+    style: 'quiet',
+  },
 ];
 
 function narrativeOpacity(prog: number, from: number, to: number): number {
-  const fadeIn = 0.06, fadeOut = 0.06;
+  const fadeIn = from === 0 ? 0.001 : 0.06;
+  const fadeOut = 0.06;
   if (prog < from || prog > to) return 0;
-  const inP = Math.min(1, (prog - from) / fadeIn);
+  const inP = from === 0 ? 1 : Math.min(1, (prog - from) / fadeIn);
   const outP = Math.min(1, (to - prog) / fadeOut);
   return Math.min(inP, outP);
 }
@@ -68,10 +98,10 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
           barFillRef.current.style.transform = `scaleX(${prog})`;
         }
 
-        if (prog > 0.7) {
-          const norm = (prog - 0.7) / 0.3;
+        if (prog > 0.78) {
+          const norm = (prog - 0.78) / 0.22;
           stage.style.opacity = String(Math.max(0, 1 - norm));
-          stage.style.transform = `scale(${1 - norm * 0.08}) translateY(-${norm * 50}px)`;
+          stage.style.transform = `scale(${1 - norm * 0.06}) translateY(-${norm * 40}px)`;
           stage.style.pointerEvents = norm > 0.85 ? 'none' : 'auto';
         } else {
           stage.style.opacity = '1';
@@ -88,8 +118,8 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
 
   const percentage = Math.min(100, Math.round(scrollProgress * 100));
 
-  /* Scene starts at golden hour (modeProgress ≈ 0.3) and sweeps through sunset → dusk → starry night */
-  const sceneProgress = 0.26 + scrollProgress * 0.74;
+  /* Scene starts at golden hour (modeProgress ≈ 0.25) and sweeps through sunset → dusk → starry night */
+  const sceneProgress = 0.25 + scrollProgress * 0.75;
 
   return (
     <div className="portfolio-intro__track-wrapper" ref={trackRef}>
@@ -107,21 +137,21 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
         <div className="portfolio-intro__canvas-wrap">
           <MeadowSundown
             season="summer"
-            meadow={{ birds: 18, swallows: true, wildflowers: 130, dandelions: 115, motes: true, squirrel: true }}
-            grass={{ height: 48, density: 108 }}
-            sky={{ sunGlow: 140, rays: 145, haze: 72, stars: 130, nightSky: 120, moonSize: 115, meteors: 120 }}
+            meadow={{ birds: 18, swallows: true, wildflowers: 135, dandelions: 120, motes: true, squirrel: true }}
+            grass={{ height: 86, density: 108 }}
+            sky={{ sunGlow: 140, rays: 145, haze: 70, stars: 135, nightSky: 120, moonSize: 115, meteors: 130 }}
             tree={{ sway: 7 }}
             wind={{ strength: 6 }}
             vehicle={{
               type: 'car',
-              carPaint: '#c8d820',
-              carRoof: '#0e1118',
-              x: 0.55,
-              z: -5.8,
-              size: 118,
-              turn: 22,
-              headColor: '#fff4e0',
-              power: 7,
+              carPaint: '#d9eb1c',
+              carRoof: '#0e1116',
+              x: -1.35,
+              z: -5.2,
+              size: 112,
+              turn: -16,
+              headColor: '#f2f7ff',
+              power: 8,
               lights: 'auto',
             }}
             day={{ scroll: 'off' }}
@@ -137,7 +167,7 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
           <div className="portfolio-intro__vignette" aria-hidden="true" />
         </div>
 
-        {/* ── Cinematic narrative text overlays ── */}
+        {/* ── Upper-Sky Editorial Narrative (keeps M4 turnout & oak hill clear) ── */}
         <div className="portfolio-intro__narrative" aria-hidden="true">
           {NARRATIVE.map((line, i) => {
             const alpha = narrativeOpacity(scrollProgress, line.from, line.to);
@@ -148,9 +178,10 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
                 className={`portfolio-intro__narrative-line portfolio-intro__narrative--${line.style || 'quiet'}`}
                 style={{
                   opacity: alpha,
-                  transform: `translateY(${(1 - alpha) * 18}px)`,
+                  transform: `translateY(${(1 - alpha) * 14}px)`,
                 }}
               >
+                <span className="portfolio-intro__narrative-eyebrow">{line.eyebrow}</span>
                 <span className="portfolio-intro__narrative-main">{line.text}</span>
                 {line.sub && <span className="portfolio-intro__narrative-sub">{line.sub}</span>}
               </div>
@@ -161,17 +192,20 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
         <div
           className="portfolio-intro__hud-minimal"
           style={{
-            opacity: scrollProgress > 0.8 ? Math.max(0, 1 - (scrollProgress - 0.8) / 0.15) : 1,
+            opacity: scrollProgress > 0.84 ? Math.max(0, 1 - (scrollProgress - 0.84) / 0.14) : 1,
           }}
         >
           <div className="portfolio-intro__hud-row">
             <span className="portfolio-intro__hud-text">
-              {scrollProgress >= 0.75 ? 'Entering Portfolio...' : 'Scroll to explore'}
+              {scrollProgress >= 0.72 ? 'Ignition Complete · Entering...' : 'Scroll to shift into dusk'}
             </span>
             <span className="portfolio-intro__hud-percent">{percentage}%</span>
           </div>
           <div className="portfolio-intro__track" aria-hidden="true">
             <div ref={barFillRef} className="portfolio-intro__fill" />
+          </div>
+          <div className="portfolio-intro__hud-hint">
+            Click M4 for headlights · Sweep cursor through grass
           </div>
         </div>
       </div>
