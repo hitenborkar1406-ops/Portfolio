@@ -1726,141 +1726,175 @@ function buildVan() {
 	for (const sx of [-1, 1]) for (const z of [-1.5, 1.1]) add(new THREE.BoxGeometry(0.04, 0.1, 0.04), 4, sx * 0.66, 2.0, z)
 	return mergeParts(parts, false)
 }
-// A sculpted Porsche-911-style GT sports car: long hood, swept-back cabin,
-// wide haunches over the rear axle, low stance, 5-spoke alloys, full lighting.
+// BMW M4-style aggressive coupe: single monolithic body shell with vertex sculpting,
+// signature kidney grille, angular headlamps, Hofmeister-kink cabin, muscular haunches.
 function buildCar() {
 	const parts: Part[] = [], add = partAdder(parts)
 
-	// ── 1. Main lower body: wide, low, flowing side panels ──
-	// Front clip + front fenders
-	add(roundBox(1.78, 0.46, 1.68, 0.16, (v) => {
-		v.y += 0.72
-		v.y -= 0.18 * sstep(0.4, 0.84, v.z) * sstep(0.6, 0.98, v.y)   // sloped hood
-		v.x *= 1 - 0.05 * sstep(0.1, 0.84, v.z) * sstep(0.1, 0.84, v.z) // tapered nose
-	}), 6, 0, 0, 1.28)
+	// ── 1. Monolithic body shell ──
+	// One single roundBox for the entire lower body, heavily sculpted.
+	// High subdivision (w*13 ≈ 25, l*10 ≈ 46) gives enough verts for smooth shaping.
+	add(roundBox(1.88, 0.68, 4.56, 0.22, (v) => {
+		v.y += 0.74
 
-	// Central cabin tub + sills
-	add(roundBox(1.82, 0.42, 1.76, 0.14, (v) => {
-		v.y += 0.72
-		v.x *= 1 - 0.03 * sstep(0.6, 0.93, v.y) // slight tumblehome
-	}), 6, 0, 0, -0.05)
+		// — Sloped hood: drops 0.22 from cowl to nose tip —
+		const hoodDrop = sstep(0.6, 2.28, v.z)
+		v.y -= 0.22 * hoodDrop * sstep(0.56, 0.96, v.y)
 
-	// Rear quarter panels + wide haunches
-	add(roundBox(1.92, 0.50, 1.66, 0.18, (v) => {
-		v.y += 0.72
-		// Muscular rear fender flares
-		const arch = Math.exp(-Math.pow((v.z + 0.08) / 0.5, 2))
-		v.x *= 1 + 0.06 * arch
-		v.x *= 1 - 0.04 * sstep(-0.4, -0.83, v.z) * sstep(-0.4, -0.83, v.z)
-		// Subtle ducktail rise
-		v.y += 0.05 * sstep(-0.5, -0.83, v.z) * sstep(0.68, 0.94, v.y)
-	}), 6, 0, 0, -1.44)
+		// — Rear deck: gentle slope from cabin to tail, slight ducktail kick —
+		const rearSlope = sstep(-0.5, -2.28, v.z)
+		v.y -= 0.08 * rearSlope * sstep(0.68, 1.0, v.y)
+		v.y += 0.035 * sstep(-1.6, -2.28, v.z) * sstep(0.76, 0.98, v.y)
 
-	// ── 2. Smooth hood surface ──
-	add(roundBox(1.52, 0.06, 1.72, 0.03, (v) => {
-		v.y -= 0.025 * Math.pow(v.x / 0.76, 2) // subtle center valley
-	}), 6, 0, 0.98, 1.28)
+		// — Nose taper: narrow toward front —
+		v.x *= 1 - 0.08 * sstep(1.2, 2.28, v.z) * sstep(1.2, 2.28, v.z)
 
-	// ── 3. Cabin greenhouse: steeply raked windshield, swept-back fastback ──
-	// A-pillar + windshield (sloped)
-	add(roundBox(1.52, 0.44, 0.76, 0.12, (v) => {
-		const tilt = sstep(-0.26, 0.26, v.y)
-		v.z -= 0.68 * tilt    // rake forward
-		v.x *= 1 - 0.14 * tilt // narrow at top
-		v.y += 1.11
-	}), 8, 0, 0, 0.62)
+		// — Tail taper —
+		v.x *= 1 - 0.06 * sstep(-1.4, -2.28, v.z) * sstep(-1.4, -2.28, v.z)
 
-	// Roof + fastback slope
-	add(roundBox(1.36, 0.38, 1.26, 0.11, (v) => {
-		const tilt = sstep(-0.19, 0.19, v.y)
-		v.z += v.z > 0 ? -0.24 * tilt : 0.52 * tilt // fastback sweep
-		v.x *= 1 - 0.18 * tilt
-		v.y += 1.14
-	}), 8, 0, 0, -0.44)
+		// — Fender bulges: muscular arches over both axles —
+		const fFender = Math.exp(-Math.pow((v.z - 1.38) / 0.52, 2))
+		const rFender = Math.exp(-Math.pow((v.z + 1.42) / 0.56, 2))
+		v.x *= 1 + 0.05 * fFender + 0.07 * rFender
 
-	// ── 4. Roof cap (painted contrast) ──
-	add(roundBox(1.16, 0.045, 1.14, 0.02), 7, 0, 1.38, -0.14)
+		// — Coke-bottle waist: pinch between axles —
+		const waist = Math.exp(-Math.pow((v.z + 0.1) / 0.72, 2))
+		v.x *= 1 - 0.03 * waist
 
-	// ── 5. Front bumper, splitter, grille ──
-	add(roundBox(1.72, 0.14, 0.14, 0.04), 4, 0, 0.52, 2.12)   // bumper
-	add(roundBox(1.78, 0.04, 0.22, 0.015), 4, 0, 0.42, 2.09)  // splitter
-	add(roundBox(1.08, 0.12, 0.06, 0.028), 4, 0, 0.56, 2.16)  // grille
+		// — Tumblehome: sides lean inward at beltline —
+		v.x *= 1 - 0.05 * sstep(0.6, 1.08, v.y)
 
-	// ── 6. Rear bumper, diffuser ──
-	add(roundBox(1.78, 0.14, 0.14, 0.04), 4, 0, 0.56, -2.26)
-	add(roundBox(1.52, 0.10, 0.16, 0.025), 4, 0, 0.44, -2.24)
+		// — Character line (subtle crease along flanks) —
+		if (Math.abs(v.x) > 0.65) {
+			const crease = Math.exp(-Math.pow((v.y - 0.82) / 0.06, 2))
+			v.x += Math.sign(v.x) * 0.012 * crease
+		}
+	}), 6)
 
-	// ── 7. Side skirts ──
+	// ── 2. Cabin greenhouse: single shell, Hofmeister kink, low roofline ──
+	add(roundBox(1.56, 0.42, 2.14, 0.14, (v) => {
+		const rise = sstep(-0.21, 0.21, v.y)
+		// Steeply raked A-pillar (windshield)
+		if (v.z > 0) v.z -= 0.72 * rise
+		// Swept fastback C-pillar
+		if (v.z < 0) v.z += 0.44 * rise
+		// Narrow at roof
+		v.x *= 1 - 0.19 * rise
+		v.y += 1.12
+		v.z -= 0.18
+		// Hofmeister kink: slight outward kick at rear pillar base
+		if (v.z < -0.6 && v.y < 1.2) {
+			const kick = sstep(-0.6, -1.07, v.z) * sstep(1.2, 1.12, v.y)
+			v.x *= 1 + 0.015 * kick
+		}
+	}), 8)
+
+	// ── 3. Roof cap ──
+	add(roundBox(1.18, 0.04, 1.08, 0.018), 7, 0, 1.38, -0.22)
+
+	// ── 4. BMW kidney grille (two tall vertical openings) ──
 	for (const sx of [-1, 1]) {
-		add(roundBox(0.06, 0.06, 3.84, 0.015), 4, sx * 0.92, 0.42, 0.04)
+		add(roundBox(0.3, 0.26, 0.06, 0.04, (v) => {
+			// Slight outward lean at top (M4's aggressive forward tilt)
+			v.z += 0.03 * sstep(-0.13, 0.13, v.y)
+		}), 4, sx * 0.22, 0.62, 2.26)
+	}
+	// Chrome surround frame for the kidneys
+	add(roundBox(0.78, 0.30, 0.03, 0.015), 2, 0, 0.62, 2.28)
+
+	// ── 5. Headlights (angular, integrated into fenders) ──
+	for (const sx of [-1, 1]) {
+		add(roundBox(0.26, 0.09, 0.14, 0.025, (v) => {
+			v.z += sx * 0.04 * v.x // slight angular sweep
+		}), 3, sx * 0.66, 0.72, 2.18)
+		// DRL eyebrow
+		add(new THREE.BoxGeometry(0.22, 0.016, 0.06), 3, sx * 0.66, 0.78, 2.20)
 	}
 
-	// ── 8. Side mirrors ──
+	// ── 6. Front bumper, splitter, air intakes ──
+	add(roundBox(1.84, 0.12, 0.12, 0.035), 4, 0, 0.44, 2.22)  // bumper
+	add(roundBox(1.86, 0.035, 0.18, 0.012), 4, 0, 0.36, 2.18)  // flat splitter
+	// Three-section air dam
+	add(roundBox(0.58, 0.14, 0.05, 0.02), 4, 0, 0.44, 2.28)     // center intake
 	for (const sx of [-1, 1]) {
-		add(new THREE.BoxGeometry(0.12, 0.028, 0.045), 4, sx * 0.82, 1.08, 0.78)
-		add(roundBox(0.16, 0.08, 0.11, 0.03), 6, sx * 0.92, 1.12, 0.74)
+		add(roundBox(0.28, 0.10, 0.05, 0.015), 4, sx * 0.62, 0.44, 2.26) // corner intakes
 	}
 
-	// ── 9. Wheels: proper sized, with detailed alloys ──
+	// ── 7. Rear bumper, diffuser, full-width taillight ──
+	add(roundBox(1.82, 0.12, 0.10, 0.03), 4, 0, 0.50, -2.28)
+	add(roundBox(1.52, 0.09, 0.14, 0.02, (v) => {
+		// Diffuser fins
+		if (Math.abs(v.x) > 0.1) {
+			const fin = Math.sin(v.x * 14) * 0.008
+			v.y += fin
+		}
+	}), 4, 0, 0.38, -2.26)
+	// Full-width LED taillight bar
+	add(new THREE.BoxGeometry(1.52, 0.028, 0.035), 5, 0, 0.78, -2.26)
 	for (const sx of [-1, 1]) {
-		for (const wz of [-1.44, 1.32]) {
-			const x = sx * 0.84, y = 0.36
+		add(roundBox(0.32, 0.065, 0.045, 0.015), 5, sx * 0.60, 0.78, -2.27)
+	}
+
+	// ── 8. Side skirts & side mirrors ──
+	for (const sx of [-1, 1]) {
+		add(roundBox(0.055, 0.055, 3.9, 0.012), 4, sx * 0.95, 0.38, 0)
+		// Mirrors
+		add(new THREE.BoxGeometry(0.10, 0.025, 0.04), 4, sx * 0.84, 1.08, 0.72)
+		add(roundBox(0.14, 0.072, 0.10, 0.025), 7, sx * 0.94, 1.11, 0.68)
+	}
+
+	// ── 9. Wheels: staggered, wider rear ──
+	for (const sx of [-1, 1]) {
+		for (const [wz, wide] of [[-1.42, true], [1.38, false]] as [number, boolean][]) {
+			const x = sx * 0.86, y = 0.36
+			const tr = wide ? 0.37 : 0.35, tw = wide ? 0.28 : 0.25
 			// Tire
-			const tire = new THREE.CylinderGeometry(0.36, 0.36, 0.26, 28)
+			const tire = new THREE.CylinderGeometry(tr, tr, tw, 28)
 			tire.rotateZ(Math.PI / 2)
 			add(tire, 1, x, y, wz)
-			// Alloy rim face
-			const rimFace = new THREE.CylinderGeometry(0.26, 0.26, 0.24, 24)
-			rimFace.rotateZ(Math.PI / 2)
-			add(rimFace, 4, x, y, wz)
+			// Dark inner barrel
+			const barrel = new THREE.CylinderGeometry(tr * 0.72, tr * 0.72, tw - 0.03, 24)
+			barrel.rotateZ(Math.PI / 2)
+			add(barrel, 4, x, y, wz)
 			// Chrome rim lip
-			const lip = new THREE.CylinderGeometry(0.265, 0.265, 0.03, 24)
+			const lip = new THREE.CylinderGeometry(tr * 0.74, tr * 0.74, 0.025, 24)
 			lip.rotateZ(Math.PI / 2)
 			add(lip, 2, x + sx * 0.12, y, wz)
 			// Brake disc
-			const disc = new THREE.CylinderGeometry(0.21, 0.21, 0.03, 20)
+			const disc = new THREE.CylinderGeometry(tr * 0.58, tr * 0.58, 0.03, 20)
 			disc.rotateZ(Math.PI / 2)
-			add(disc, 2, x + sx * 0.02, y, wz)
+			add(disc, 2, x + sx * 0.015, y, wz)
 			// Center hub
-			const hub = new THREE.CylinderGeometry(0.055, 0.055, 0.265, 14)
+			const hub = new THREE.CylinderGeometry(0.05, 0.05, tw + 0.01, 14)
 			hub.rotateZ(Math.PI / 2)
 			add(hub, 2, x, y, wz)
-			// 5 twin-spoke star
+			// 5-spoke split star
 			for (let k = 0; k < 5; k++) {
-				for (const off of [-0.12, 0.12]) {
+				for (const off of [-0.11, 0.11]) {
 					const a = (k / 5) * Math.PI * 2 + off
-					const spoke = new THREE.BoxGeometry(0.025, 0.21, 0.02)
+					const sr = tr * 0.62
+					const spoke = new THREE.BoxGeometry(0.022, sr * 2, 0.018)
 					spoke.rotateX(a)
-					add(spoke, 2, x + sx * 0.11, y + Math.cos(a) * 0.12, wz + Math.sin(a) * 0.12)
+					add(spoke, 2, x + sx * 0.11, y + Math.cos(a) * sr * 0.52, wz + Math.sin(a) * sr * 0.52)
 				}
 			}
-			// Red caliper
-			add(new THREE.BoxGeometry(0.05, 0.08, 0.055), 5, x + sx * 0.03, y + 0.07, wz - 0.12)
+			// Red caliper (M Sport)
+			add(new THREE.BoxGeometry(0.045, 0.08, 0.05), 5, x + sx * 0.03, y + 0.08, wz - 0.12)
 		}
 	}
 
-	// ── 10. Headlights (round projectors, 911-style) ──
+	// ── 10. Quad exhaust tips (M4 signature) ──
 	for (const sx of [-1, 1]) {
-		const lamp = new THREE.CylinderGeometry(0.11, 0.11, 0.06, 20)
-		lamp.rotateX(Math.PI / 2)
-		add(lamp, 3, sx * 0.60, 0.78, 2.11)
-		// DRL accent strip below
-		add(new THREE.BoxGeometry(0.22, 0.02, 0.025), 3, sx * 0.60, 0.68, 2.14)
-	}
-
-	// ── 11. Tail lights (full-width LED bar) ──
-	add(new THREE.BoxGeometry(1.52, 0.03, 0.04), 5, 0, 0.82, -2.24)
-	for (const sx of [-1, 1]) {
-		add(roundBox(0.30, 0.06, 0.05, 0.018), 5, sx * 0.62, 0.82, -2.24)
-	}
-
-	// ── 12. Exhaust pipes (quad) ──
-	for (const sx of [-1, 1]) {
-		for (const dx of [-0.06, 0.06]) {
-			const ex = new THREE.CylinderGeometry(0.038, 0.038, 0.09, 14)
+		for (const dx of [-0.065, 0.065]) {
+			const ex = new THREE.CylinderGeometry(0.042, 0.042, 0.10, 16)
 			ex.rotateX(Math.PI / 2)
-			add(ex, 2, sx * 0.46 + dx, 0.46, -2.30)
+			add(ex, 2, sx * 0.44 + dx, 0.40, -2.32)
 		}
+	}
+
+	// ── 11. Subtle hood vents (M4 power dome) ──
+	for (const sx of [-1, 1]) {
+		add(roundBox(0.14, 0.03, 0.42, 0.01), 4, sx * 0.34, 0.95, 1.4)
 	}
 
 	return mergeParts(parts, false)
@@ -2631,7 +2665,7 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 	// Per vehicle: headlamp spots, the lit cabin (van only), beam strength, shadow size.
 	const RIDE: Record<VehicleKind, { lamps: number[][]; inside: number[]; glow: number; beam: number; shade: number }> = {
 		van: { lamps: [[-0.58, 0.88, 2.2], [0.58, 0.88, 2.2]], inside: [0, 1.5, 0], glow: 1, beam: 1, shade: 1.15 },
-		car: { lamps: [[-0.60, 0.78, 2.14], [0.60, 0.78, 2.14]], inside: [0, 1.14, 0], glow: 0, beam: 1.0, shade: 1.1 },
+		car: { lamps: [[-0.66, 0.72, 2.22], [0.66, 0.72, 2.22]], inside: [0, 1.12, 0], glow: 0, beam: 1.0, shade: 1.12 },
 		bike: { lamps: [[-0.13, 0.91, 0.7], [-0.09, 0.91, 0.7]], inside: [0, 0.9, 0], glow: 0, beam: 0.55, shade: 0.45 },
 	}
 	let vanMesh = rideMesh.van, ride = RIDE.van
