@@ -439,93 +439,67 @@
 
     <!-- ── About ───────────────────────────────────── -->
     <section class="about" id="about">
+      <div id="aboutKineticGridMount" class="about__kinetic-bg" aria-hidden="true"></div>
       <div class="container">
         <div class="section__head" data-rv="fade">
           <h2>
             <span class="mask-line"><span>About</span></span>
           </h2>
+          <p class="lead" data-rv="up">Education, 6G research, and verified technical credentials.</p>
         </div>
 
-        <div class="about__grid">
-          <div class="about__education" data-scrub="left">
-            <div class="about__sub-label">Education</div>
+        <div class="about__grid about__grid--interactive">
+          <div class="about__education about__timeline-card" data-scrub="left">
+            <div class="about__sub-label">Education Timeline</div>
 
-            <div class="about__item">
-              <div class="about__item-period">2024 – 2028</div>
-              <div class="about__item-title">Ramdeobaba University, Nagpur</div>
-              <p class="about__item-detail">Bachelor of Technology in Computer Science and Engineering<br>CGPA: 8.53 / 10</p>
+            <div class="about__timeline">
+              <div class="about__item about__item--timeline is-current">
+                <span class="about__tl-dot" aria-hidden="true"></span>
+                <div class="about__item-period">2024 – 2028 &bull; ACTIVE</div>
+                <div class="about__item-title">Ramdeobaba University, Nagpur</div>
+                <p class="about__item-detail">Bachelor of Technology in Computer Science and Engineering<br><strong>CGPA: 8.53 / 10</strong></p>
+              </div>
+
+              <div class="about__item about__item--timeline">
+                <span class="about__tl-dot" aria-hidden="true"></span>
+                <div class="about__item-period">2024</div>
+                <div class="about__item-title">CBSE Class XII (AISSCE)</div>
+                <p class="about__item-detail">81.2%</p>
+              </div>
+
+              <div class="about__item about__item--timeline">
+                <span class="about__tl-dot" aria-hidden="true"></span>
+                <div class="about__item-period">2022</div>
+                <div class="about__item-title">CBSE Class X (AISSE)</div>
+                <p class="about__item-detail">88.4%</p>
+              </div>
             </div>
 
-            <div class="about__item">
-              <div class="about__item-period">2024</div>
-              <div class="about__item-title">CBSE Class XII (AISSCE)</div>
-              <p class="about__item-detail">81.2%</p>
-            </div>
-
-            <div class="about__item">
-              <div class="about__item-period">2022</div>
-              <div class="about__item-title">CBSE Class X (AISSE)</div>
-              <p class="about__item-detail">88.4%</p>
+            <div class="about__resume-cta">
+              <a href="assets/downloads/HITEN_RESUME.pdf?v=20261124" target="_blank" rel="noopener" class="key key--primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <line x1="16" y1="13" x2="8" y2="13"/>
+                  <line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+                <span>Read Full Resume</span>
+              </a>
+              <a href="assets/downloads/HITEN_RESUME.pdf?v=20261124" download="HITEN_RESUME.pdf" class="key">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                <span>Download PDF</span>
+              </a>
             </div>
           </div>
 
-          <div class="about__experience" data-scrub="right">
-            <div class="about__sub-label">Research and activities</div>
-
-            <div class="about__item">
-              <div class="about__item-period">In progress</div>
-              <div class="about__item-title">6G Security Research</div>
-              <p class="about__item-detail">Co-authoring a paper on security challenges and emerging threats in next-generation 6G networks.</p>
-            </div>
-
-            <div class="about__item">
-              <div class="about__item-period">Member</div>
-              <div class="about__item-title">Blockchain Students Chapter</div>
-              <p class="about__item-detail">Ramdeobaba University</p>
-            </div>
+          <div class="about__stack-col" data-scrub="right">
+            <div class="about__sub-label">Research, Chapters &amp; Certifications</div>
+            <div id="aboutSwipeStackMount"></div>
           </div>
-
-          <div class="about__certs" data-scrub="rise">
-            <div class="about__sub-label">Certifications</div>
-            <div class="about__cert-list">
-              <div class="about__item">
-                <div class="about__item-title">Google Cloud</div>
-                <p class="about__item-detail">Computing Foundations Track</p>
-              </div>
-              <div class="about__item">
-                <div class="about__item-title">Kaggle</div>
-                <p class="about__item-detail">Intermediate Machine Learning</p>
-              </div>
-              <div class="about__item">
-                <div class="about__item-title">NVIDIA</div>
-                <p class="about__item-detail">Fundamentals of Deep Learning</p>
-              </div>
-              <div class="about__item">
-                <div class="about__item-title">University of Michigan</div>
-                <p class="about__item-detail">Programming for Everybody</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="about__resume-cta" data-scrub="rise">
-          <a href="assets/downloads/HITEN_RESUME.pdf?v=20261124" target="_blank" rel="noopener" class="key key--primary">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-              <polyline points="14 2 14 8 20 8"/>
-              <line x1="16" y1="13" x2="8" y2="13"/>
-              <line x1="16" y1="17" x2="8" y2="17"/>
-            </svg>
-            <span>Read Full Resume</span>
-          </a>
-          <a href="assets/downloads/HITEN_RESUME.pdf?v=20261124" download="HITEN_RESUME.pdf" class="key">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="7 10 12 15 17 10"/>
-              <line x1="12" y1="15" x2="12" y2="3"/>
-            </svg>
-            <span>Download PDF</span>
-          </a>
         </div>
       </div>
     </section>
@@ -857,6 +831,7 @@
   <script src="assets/profiles-grid.bundle.js?v=1.0.0" defer></script>
   <script src="assets/hero-showcase.bundle.js?v=1.0.0" defer></script>
   <script src="assets/formula-stream.bundle.js?v=1.0.0" defer></script>
+  <script src="assets/about-interactive.bundle.js?v=1.0.0" defer></script>
   <script src="assets/ribbon-cursor.js?v=2.1.0" defer></script>
 </body>
 </html>

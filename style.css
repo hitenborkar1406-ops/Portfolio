@@ -6263,3 +6263,257 @@ html {
   color: rgba(215, 214, 210, 0.65);
   padding: 6px 12px;
 }
+
+/* ==========================================================================
+   ABOUT — KINETIC GRID + TIMELINE + SWIPE CARD STACK
+   ========================================================================== */
+.about {
+  position: relative;
+  overflow: hidden;
+  padding-top: 112px;
+}
+
+.about > .container {
+  position: relative;
+  z-index: 2;
+}
+
+.about__kinetic-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%);
+}
+
+.about__grid--interactive {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 32px;
+  align-items: start;
+  margin-top: 26px;
+}
+
+.about__timeline-card {
+  grid-column: auto !important;
+  background: rgba(11, 14, 23, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 18px;
+  padding: 26px 28px;
+  backdrop-filter: blur(14px);
+}
+
+.about__timeline {
+  position: relative;
+  padding-left: 24px;
+  margin: 18px 0 22px;
+  border-left: 1px solid rgba(245, 195, 108, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.about__item--timeline {
+  position: relative;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+}
+
+.about__tl-dot {
+  position: absolute;
+  left: -30px;
+  top: 5px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #1b2234;
+  border: 2px solid rgba(245, 195, 108, 0.55);
+}
+
+.about__item--timeline.is-current .about__tl-dot {
+  background: #f5c36c;
+  border-color: #fff2cc;
+  box-shadow: 0 0 12px rgba(245, 195, 108, 0.85);
+}
+
+.about__stack-col {
+  grid-column: auto !important;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.swipe-stack-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 0;
+}
+
+.swipe-stack-stage {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  height: 310px;
+  perspective: 1000px;
+}
+
+.swipe-stack-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  padding: 22px 24px;
+  background: linear-gradient(165deg, rgba(16, 20, 31, 0.96) 0%, rgba(9, 12, 20, 0.95) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 20px 46px rgba(0, 0, 0, 0.52);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  user-select: none;
+  touch-action: none;
+  overflow: hidden;
+}
+
+.swipe-stack-card.is-top {
+  border-color: color-mix(in srgb, var(--card-accent, #f5c36c) 48%, transparent);
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.62),
+    0 0 28px color-mix(in srgb, var(--card-accent, #f5c36c) 14%, transparent);
+}
+
+.swipe-stack-card__bar {
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--card-accent, #f5c36c), transparent);
+}
+
+.swipe-stack-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.swipe-stack-card__eyebrow {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--card-accent, #f5c36c);
+}
+
+.swipe-stack-card__tag {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card-accent, #f5c36c) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--card-accent, #f5c36c) 35%, transparent);
+  color: #f6f3ec;
+}
+
+.swipe-stack-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.swipe-stack-card__title {
+  margin: 0;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  color: #f8f5ef;
+}
+
+.swipe-stack-card__sub {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--card-accent, #f5c36c);
+}
+
+.swipe-stack-card__detail {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  line-height: 1.52;
+  color: rgba(218, 216, 210, 0.82);
+}
+
+.swipe-stack-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+}
+
+.swipe-stack-card__count {
+  color: rgba(235, 232, 224, 0.72);
+}
+
+.swipe-stack-card__hint {
+  color: var(--card-accent, #f5c36c);
+}
+
+.swipe-stack-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.swipe-stack-btn {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(14, 18, 28, 0.85);
+  color: #f6f3ec;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 6px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.swipe-stack-btn:hover {
+  border-color: rgba(245, 195, 108, 0.55);
+  color: #f5c36c;
+}
+
+.swipe-stack-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swipe-stack-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  transition: width 0.25s ease, background 0.25s ease;
+}
+
+.swipe-stack-dot.is-active {
+  width: 18px;
+  border-radius: 999px;
+  background: #f5c36c;
+}
+
+@media (max-width: 900px) {
+  .about__grid--interactive {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .swipe-stack-stage {
+    max-width: 320px;
+    height: 300px;
+  }
+}
