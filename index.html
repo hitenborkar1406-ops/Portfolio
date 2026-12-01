@@ -47,7 +47,7 @@
 
   <link rel="stylesheet" href="tokens.css?v=3.0.0">
   <link rel="stylesheet" href="base.css?v=2.3.3">
-  <link rel="stylesheet" href="style.css?v=3.4.0">
+  <link rel="stylesheet" href="style.css?v=3.5.0">
   <link rel="stylesheet" href="assets/portfolio-intro.bundle.css?v=3.1.0">
 </head>
 <body>
@@ -296,71 +296,10 @@
             <span class="sr-only">Achievements</span>
             <div id="achievementsWeightHoverMount"></div>
           </h2>
-          <p class="section__lead">Hacksagon and the RCOEM TBI Ideathon. Click a volume to open the record.</p>
+          <p class="section__lead">Honors &amp; Hackathon Victories — Hacksagon and RCOEM TBI Ideathon.</p>
         </div>
 
-        <div class="book-showcase" id="bookShowcase" tabindex="0" role="region" aria-label="Achievements 3D Showcase" data-state="hero">
-          <!-- WebGL 3D Canvas -->
-          <canvas id="showcaseCanvas" class="book-showcase__canvas" aria-hidden="true"></canvas>
-
-          <!-- Top Navigation Header -->
-          <div class="book-showcase__nav" id="showcaseNav" aria-hidden="false">
-            <div class="book-showcase__nav-title">Honors &amp; Hackathon Victories</div>
-            <div class="book-showcase__nav-hint">Click volume to open &bull; Drag to inspect in 3D</div>
-          </div>
-
-          <!-- Trailing "Open" badge following cursor -->
-          <div class="book-showcase__open-btn" id="showcaseOpenBtn" aria-hidden="true">
-            Open
-          </div>
-
-          <!-- Close button for detail view -->
-          <button type="button" class="book-showcase__close-btn" id="showcaseCloseBtn" aria-label="Close detail view">
-            &#10005;
-          </button>
-
-          <!-- Side Detail Panel (slides in on detail view) -->
-          <div class="book-showcase__detail-panel" id="showcaseDetailPanel" aria-live="polite">
-            <div class="book-showcase__badge" id="showcaseBadge">2nd Place Winner</div>
-            <h3 class="book-showcase__title" id="showcaseTitle">Hacksagon 2026</h3>
-            <p class="book-showcase__desc" id="showcaseDesc">
-              2nd place at Hacksagon 2026 among 2,100+ participants, for the Smart IV Drip Monitoring System.
-            </p>
-
-            <!-- Photographic Evidence (Image Reveal List) -->
-            <div class="book-showcase__gallery" id="showcaseGallery">
-              <div class="image-reveal__header">
-                <span class="image-reveal__label">Photographic Evidence</span>
-                <span class="image-reveal__hint">Hover to reveal</span>
-              </div>
-              <ul class="image-reveal__list" id="showcaseGalleryItems"></ul>
-            </div>
-            
-            <div class="book-showcase__meta">
-              <div class="book-showcase__stars" id="showcaseStars">
-                <svg viewBox="0 0 24 24" class="star"><path d="M12 2.6l2.8 6 6.6.6-5 4.4 1.5 6.5L12 16.7 6.1 20.1l1.5-6.5-5-4.4 6.6-.6z"/></svg>
-                <svg viewBox="0 0 24 24" class="star"><path d="M12 2.6l2.8 6 6.6.6-5 4.4 1.5 6.5L12 16.7 6.1 20.1l1.5-6.5-5-4.4 6.6-.6z"/></svg>
-                <svg viewBox="0 0 24 24" class="star"><path d="M12 2.6l2.8 6 6.6.6-5 4.4 1.5 6.5L12 16.7 6.1 20.1l1.5-6.5-5-4.4 6.6-.6z"/></svg>
-                <svg viewBox="0 0 24 24" class="star"><path d="M12 2.6l2.8 6 6.6.6-5 4.4 1.5 6.5L12 16.7 6.1 20.1l1.5-6.5-5-4.4 6.6-.6z"/></svg>
-                <svg viewBox="0 0 24 24" class="star"><path d="M12 2.6l2.8 6 6.6.6-5 4.4 1.5 6.5L12 16.7 6.1 20.1l1.5-6.5-5-4.4 6.6-.6z"/></svg>
-              </div>
-              <div class="book-showcase__meta-divider"></div>
-              <div class="book-showcase__meta-source" id="showcaseSource">National Hackathon</div>
-              <div class="book-showcase__meta-year" id="showcaseYear">2026</div>
-            </div>
-
-            <div class="book-showcase__rule"></div>
-
-            <div class="book-showcase__actions">
-              <a href="assets/images/HACKSAGON_TEAM_MAIN_IMAGE.jpeg" target="_blank" rel="noopener" class="book-showcase__btn book-showcase__btn--primary" id="showcaseActionPrimary">
-                <span>View Full Photo</span>
-              </a>
-              <button type="button" class="book-showcase__btn book-showcase__btn--secondary" id="showcaseActionClose">
-                Back to Shelf
-              </button>
-            </div>
-          </div>
-        </div>
+        <div id="achievementsShowcaseMount" class="achievements-showcase-mount"></div>
       </div>
     </section>
 
@@ -722,7 +661,7 @@
   <script src="main.js?v=3.1.0" defer></script>
   <script src="assets/spring-text.bundle.js?v=2.1.0" defer></script>
   <script src="assets/portfolio-intro.bundle.js?v=3.2.0" defer></script>
-  <script src="assets/projects-bookshelf.bundle.js?v=1.0.1" defer></script>
+  <script src="assets/projects-bookshelf.bundle.js?v=1.0.2" defer></script>
   <script src="assets/stack-spiral.bundle.js?v=1.0.0" defer></script>
   <script src="assets/activity-reveal.bundle.js?v=1.0.0" defer></script>
   <script src="assets/traffic-wave.bundle.js?v=1.0.0" defer></script>
@@ -731,7 +670,7 @@
   <script src="assets/formula-stream.bundle.js?v=1.0.0" defer></script>
   <script src="assets/about-interactive.bundle.js?v=1.0.0" defer></script>
   <script src="assets/contact-fx.bundle.js?v=1.0.0" defer></script>
-  <script src="assets/achievements-fx.bundle.js?v=1.0.0" defer></script>
+  <script src="assets/achievements-fx.bundle.js?v=1.0.1" defer></script>
   <script src="assets/navigation-ui.bundle.js?v=1.0.0" defer></script>
   <script src="assets/ribbon-cursor.js?v=2.1.0" defer></script>
 </body>

@@ -10,8 +10,8 @@ const PROJECTS = [
     title: 'Smart City Traffic Management',
     label: 'GIS & ML',
     subtitle: 'React · FastAPI · XGBoost',
-    spineColor: '#131C31',
-    coverColor: '#16223C',
+    spineColor: '#0B3954',
+    coverColor: '#0E4D71',
     textColor: '#F8FAFC',
     artVariant: 2,
     summary:
@@ -30,8 +30,8 @@ const PROJECTS = [
     title: 'Smart IV Drip Monitoring',
     label: 'Healthcare IoT',
     subtitle: 'ESP32 · C++ · MQTT',
-    spineColor: '#7C2D12',
-    coverColor: '#69220D',
+    spineColor: '#6D132B',
+    coverColor: '#8B1A37',
     textColor: '#F8FAFC',
     artVariant: 3,
     summary:

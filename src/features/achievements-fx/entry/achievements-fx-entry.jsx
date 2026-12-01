@@ -2,6 +2,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import GlitterWrap from '../components/GlitterWrap';
 import WeightHover from '../components/WeightHover';
+import AchievementsShowcase from '../components/AchievementsShowcase';
 
 function mountAchievementsFx() {
   const glitterMount = document.getElementById('achievementsGlitterMount');
@@ -40,6 +41,12 @@ function mountAchievementsFx() {
         color="#F8F5EF"
       />
     );
+  }
+
+  const showcaseMount = document.getElementById('achievementsShowcaseMount');
+  if (showcaseMount && !showcaseMount.dataset.mounted) {
+    showcaseMount.dataset.mounted = 'true';
+    createRoot(showcaseMount).render(<AchievementsShowcase />);
   }
 }
 
