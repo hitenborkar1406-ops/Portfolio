@@ -144,7 +144,7 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
             wind={{ strength: 6 }}
             vehicle={{
               type: 'car',
-              carPaint: '#d9eb1c',
+              carPaint: '#d6221c',
               carRoof: '#0e1116',
               x: -1.35,
               z: -5.2,

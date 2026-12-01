@@ -446,8 +446,8 @@ vec2 rel = xz - uVanPos.xy;
 float dx = dot(rel, rgt);
 float dz = dot(rel, fwd);
 float n = textureLod(uNoise, xz*0.13, 0.0).r - 0.5;
-float ell = length(vec2(dx/2.3, (dz - 0.3)/3.55)) + n*0.2;
-return 1.0 - smoothstep(0.68, 1.08, ell);
+float ell = length(vec2(dx/2.55, (dz - 0.15)/3.85)) + n*0.2;
+return 1.0 - smoothstep(0.70, 1.10, ell);
 }
 vec3 sunLight(vec3 alb, vec3 N, vec3 V, float sh, float rough, float trans, vec3 tcol){
 vec3 L = uSunDir;
@@ -1288,7 +1288,7 @@ else if (vP < 6.5) { alb = uBody; rough = 0.18; }
 else if (vP < 7.5) { alb = uRoof; rough = 0.10; }
 else if (vP < 8.5) { alb = vec3(0.010, 0.013, 0.020); rough = 0.04; win = 1.0; }
 else if (vP < 9.5) { alb = vec3(0.16, 0.17, 0.19); rough = 0.72; }
-else if (vP < 10.5) { alb = vec3(0.62, 0.03, 0.02); rough = 0.22; }
+else if (vP < 10.5) { alb = vec3(0.86, 0.55, 0.04); rough = 0.22; }
 else { alb = vec3(0.14, 0.15, 0.17); rough = 0.36; }
 float sh = cloudAt(vWP);
 float aoMin = uGlow < 0.5 ? 0.42 : 0.35;
