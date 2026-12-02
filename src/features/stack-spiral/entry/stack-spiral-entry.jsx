@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 import SpiralImages from '../components/SpiralImages';
+import TechSpecBadge from '../../../shared/TechSpecBadge';
 
 const REAL_STACK = [
   {
@@ -139,6 +140,21 @@ function makeTechCardWithSymbolDataUri(item) {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
+const SPEC_PILL_NAMES = [
+  'FastAPI',
+  'XGBoost',
+  'ESP32',
+  'OSRM',
+  'React',
+  'C++',
+  'Python',
+  'MQTT',
+  'Linux',
+  'SQL & DBMS',
+  'Google Cloud',
+  'Networks 6G',
+];
+
 function StackSpiralSection() {
   const spiralImages = useMemo(
     () => REAL_STACK.map((item) => ({ src: makeTechCardWithSymbolDataUri(item) })),
@@ -160,6 +176,18 @@ function StackSpiralSection() {
           fadeOut={12}
           cornerRadius={7}
         />
+      </div>
+
+      <div className="stack-spec-rail" aria-label="Interactive technology specifications">
+        <div className="stack-spec-rail__head">
+          <span className="stack-spec-rail__kicker">$ stack --inspect</span>
+          <span className="stack-spec-rail__hint">Hover or focus any module for architecture specs</span>
+        </div>
+        <div className="stack-spec-rail__pills">
+          {SPEC_PILL_NAMES.map((name) => (
+            <TechSpecBadge key={name} label={name} />
+          ))}
+        </div>
       </div>
     </div>
   );

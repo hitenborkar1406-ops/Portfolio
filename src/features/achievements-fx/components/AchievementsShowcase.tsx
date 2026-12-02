@@ -1,7 +1,6 @@
 import * as React from "react";
 import { BorderBeam } from "../../hero-showcase/components/BorderBeam";
-
-export type HonorId = "hacksagon" | "ideathon";
+import { HonorId, LanyardPass3D } from "./LanyardPass3D";
 
 export interface ExhibitionPhoto {
   id: string;
@@ -39,7 +38,7 @@ const HONORS: HonorSpec[] = [
     percentileLabel: "TOP 0.1% · OUT OF 2,100+ COMPETITORS",
     percentileValue: 96,
     summary:
-      "Secured 2nd place nationwide out of 2,100+ participants by building an automated ESP32 + MQTT Smart IV Drip Monitoring system with live clinical telemetry and threshold alerts.",
+      "Secured 2nd place nationwide out of 2,100+ participants by engineering an ESP32 + MQTT Smart IV Drip Monitoring system with live clinical telemetry and alerts.",
     telemetry: [
       { key: "rank", value: "2nd Place Winner · National Podium" },
       { key: "scale", value: "2,100+ Competitors Nationwide" },
@@ -58,7 +57,7 @@ const HONORS: HonorSpec[] = [
     percentileLabel: "INCUBATOR FINALS · PODIUM RECOGNITION",
     percentileValue: 91,
     summary:
-      "Awarded 2nd Runner-up at the RCOEM TBI Ideathon for pitching the Smart IV Drip Monitoring architecture focused on automated blood-backflow prevention and nurse station safety.",
+      "Awarded 2nd Runner-up at the RCOEM TBI Ideathon for pitching the Smart IV Drip Monitoring architecture focused on automated backflow prevention and patient safety.",
     telemetry: [
       { key: "rank", value: "2nd Runner-up · Incubator Finals" },
       { key: "jury", value: "RCOEM TBI Innovation Panel" },
@@ -98,77 +97,10 @@ const EVIDENCE_PHOTOS: ExhibitionPhoto[] = [
   },
 ];
 
-function PrecisionRankSeal({
-  rankCode,
-  accent,
-  year,
-}: {
-  rankCode: string;
-  accent: string;
-  year: string;
-}) {
-  return (
-    <div
-      className="ach-seal"
-      aria-hidden="true"
-      style={{ "--ach-accent": accent } as React.CSSProperties}
-    >
-      <svg viewBox="0 0 112 112" className="ach-seal__svg">
-        <defs>
-          <radialGradient id={`sealGlow-${rankCode}`} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor={accent} stopOpacity="0.34" />
-            <stop offset="68%" stopColor={accent} stopOpacity="0.08" />
-            <stop offset="100%" stopColor={accent} stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <circle cx="56" cy="56" r="52" fill={`url(#sealGlow-${rankCode})`} />
-        <g className="ach-seal__ring-outer">
-          <circle
-            cx="56"
-            cy="56"
-            r="49"
-            fill="none"
-            stroke={accent}
-            strokeOpacity="0.4"
-            strokeWidth="1"
-            strokeDasharray="3 5"
-          />
-          <circle
-            cx="56"
-            cy="56"
-            r="44"
-            fill="none"
-            stroke={accent}
-            strokeOpacity="0.82"
-            strokeWidth="1.5"
-            strokeDasharray="48 22 14 22"
-          />
-        </g>
-        <g className="ach-seal__ring-inner">
-          <circle
-            cx="56"
-            cy="56"
-            r="36"
-            fill="none"
-            stroke="#F8FAFC"
-            strokeOpacity="0.22"
-            strokeWidth="1"
-            strokeDasharray="16 8"
-          />
-        </g>
-      </svg>
-      <div className="ach-seal__center">
-        <span className="ach-seal__hash">#</span>
-        <span className="ach-seal__num">{rankCode}</span>
-        <span className="ach-seal__yr">{year}</span>
-      </div>
-    </div>
-  );
-}
-
 export function AchievementsShowcase() {
   const [activePhotoIdx, setActivePhotoIdx] = React.useState(0);
   const [lightboxOpen, setLightboxOpen] = React.useState(false);
+  const [flipTrigger, setFlipTrigger] = React.useState(0);
   const [dragDx, setDragDx] = React.useState(0);
   const [isDragging, setIsDragging] = React.useState(false);
   const [slabTilt, setSlabTilt] = React.useState({
@@ -269,7 +201,7 @@ export function AchievementsShowcase() {
       className="ach-vault"
       style={{ "--ach-accent": activeHonor.accentColor } as React.CSSProperties}
     >
-      {/* Top Floating Pill Dock & Live Navigation Cue */}
+      {/* Top Floating Pill Dock & Live Interaction Cue */}
       <div className="ach-topbar">
         <div
           className="ach-pill-dock"
@@ -304,7 +236,7 @@ export function AchievementsShowcase() {
 
         <div className="ach-gesture-hint" aria-hidden="true">
           <span className="ach-gesture-hint__dot" />
-          <span>DRAG 3D SLAB TO FLIP · CLICK TO INSPECT</span>
+          <span>GRAB &amp; THROW 3D LANYARD PASS · CLICK TO FLIP</span>
         </div>
       </div>
 
@@ -316,46 +248,21 @@ export function AchievementsShowcase() {
         speed={6}
         style={{ borderRadius: "24px" }}
       >
-        <div className="ach-stage ach-stage--kinetic">
-          {/* HUD Engraved Corners */}
+        <div className="ach-stage ach-stage--lanyard">
           <span className="ach-hud-corner ach-hud-corner--tl" aria-hidden="true" />
           <span className="ach-hud-corner ach-hud-corner--tr" aria-hidden="true" />
           <span className="ach-hud-corner ach-hud-corner--bl" aria-hidden="true" />
           <span className="ach-hud-corner ach-hud-corner--br" aria-hidden="true" />
 
-          {/* Left Column: Precision Rank Seal + Percentile Meter + Telemetry Block */}
-          <div className="ach-stage__info" aria-live="polite">
-            <div className="ach-stage__head">
-              <PrecisionRankSeal
-                rankCode={activeHonor.rankCode}
-                accent={activeHonor.accentColor}
-                year={activeHonor.year}
-              />
-              <div className="ach-stage__titles">
-                <span className="ach-stage__org">{activeHonor.organization}</span>
-                <h3 className="ach-stage__title">{activeHonor.title}</h3>
-                <span className="ach-stage__pill">{activeHonor.rankLabel}</span>
-              </div>
-            </div>
+          {/* Left Column: Draggable Swinging 3D Physics Lanyard Pass + Telemetry */}
+          <div className="ach-stage__lanyard-col">
+            <LanyardPass3D
+              honorId={activeHonor.id}
+              activePhotoCode={activePhoto.code}
+              flipTrigger={flipTrigger}
+              onPassClick={() => setFlipTrigger((t) => t + 1)}
+            />
 
-            {/* Percentile / Podium Dominance Gauge */}
-            <div className="ach-meter">
-              <div className="ach-meter__top">
-                <span className="ach-meter__label">{activeHonor.percentileLabel}</span>
-                <span className="ach-meter__pct">{activeHonor.percentileValue}%</span>
-              </div>
-              <div className="ach-meter__track">
-                <div
-                  key={activeHonor.id}
-                  className="ach-meter__fill"
-                  style={{ width: `${activeHonor.percentileValue}%` }}
-                />
-              </div>
-            </div>
-
-            <p className="ach-stage__summary">{activeHonor.summary}</p>
-
-            {/* $ verify --award terminal spec readout */}
             <div className="ach-spec-box">
               <div className="ach-spec-box__cmd">
                 <span className="ach-spec-box__prompt">$</span>
@@ -376,12 +283,36 @@ export function AchievementsShowcase() {
             </div>
           </div>
 
-          {/* Right Column: Interactive 3D Swiping Holographic Evidence Slab Coverflow */}
-          <div className="ach-stage__cinema">
+          {/* Right Column: Editorial Header + Dominance Bar + 3D Evidence Coverflow */}
+          <div className="ach-stage__cinema" aria-live="polite">
+            <div className="ach-cinema__dossier-head">
+              <div>
+                <span className="ach-stage__org">{activeHonor.organization}</span>
+                <div className="ach-cinema__title-line">
+                  <h3 className="ach-stage__title">{activeHonor.title}</h3>
+                  <span className="ach-stage__pill">{activeHonor.rankLabel}</span>
+                </div>
+              </div>
+              <p className="ach-stage__summary">{activeHonor.summary}</p>
+            </div>
+
+            <div className="ach-meter">
+              <div className="ach-meter__top">
+                <span className="ach-meter__label">{activeHonor.percentileLabel}</span>
+                <span className="ach-meter__pct">{activeHonor.percentileValue}%</span>
+              </div>
+              <div className="ach-meter__track">
+                <div
+                  key={activeHonor.id}
+                  className="ach-meter__fill"
+                  style={{ width: `${activeHonor.percentileValue}%` }}
+                />
+              </div>
+            </div>
+
             <div className="ach-coverflow">
               {EVIDENCE_PHOTOS.map((photo, idx) => {
                 const n = EVIDENCE_PHOTOS.length;
-                // Cyclic signed distance in [-1, 0, +1] for 3 items
                 let rel = (idx - activePhotoIdx + n) % n;
                 if (rel > n / 2) rel -= n;
                 const isFront = rel === 0;
@@ -422,7 +353,7 @@ export function AchievementsShowcase() {
                     onPointerUp={isFront ? handleFrontPointerUp : undefined}
                     onPointerLeave={isFront ? handleFrontPointerLeave : undefined}
                     onClick={!isFront ? () => setActivePhotoIdx(idx) : undefined}
-                    role={isFront ? "button" : "button"}
+                    role="button"
                     tabIndex={0}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
@@ -440,7 +371,6 @@ export function AchievementsShowcase() {
                         : `Select ${photo.caption}`
                     }
                   >
-                    {/* Graded Slab Metallic Header */}
                     <div className="ach-slab__header">
                       <span className="ach-slab__serial">{photo.serial}</span>
                       <span className="ach-slab__grade">
@@ -448,7 +378,6 @@ export function AchievementsShowcase() {
                       </span>
                     </div>
 
-                    {/* Photo Glass Frame + Holographic Foil Sheen */}
                     <div className="ach-slab__media">
                       <img
                         src={photo.src}
@@ -466,7 +395,6 @@ export function AchievementsShowcase() {
                       <span className="ach-slab__vignette" aria-hidden="true" />
                     </div>
 
-                    {/* Slab Footer Caption */}
                     <div className="ach-slab__footer">
                       <span className="ach-slab__caption">{photo.caption}</span>
                       {isFront && <span className="ach-slab__zoom">Inspect ↗</span>}
@@ -475,7 +403,6 @@ export function AchievementsShowcase() {
                 );
               })}
 
-              {/* Prev / Next Quick Stepper */}
               <div className="ach-coverflow__controls">
                 <button
                   type="button"
@@ -499,7 +426,6 @@ export function AchievementsShowcase() {
               </div>
             </div>
 
-            {/* All 3 Evidence Thumbnails Filmstrip */}
             <div className="ach-filmstrip" aria-label="Evidence gallery">
               {EVIDENCE_PHOTOS.map((photo, idx) => {
                 const isCurrent = idx === activePhotoIdx;
@@ -524,7 +450,6 @@ export function AchievementsShowcase() {
         </div>
       </BorderBeam>
 
-      {/* Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="ach-lightbox"

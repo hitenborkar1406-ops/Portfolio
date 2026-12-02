@@ -47,10 +47,11 @@
 
   <link rel="stylesheet" href="tokens.css?v=3.0.0">
   <link rel="stylesheet" href="base.css?v=2.3.3">
-  <link rel="stylesheet" href="style.css?v=3.8.0">
+  <link rel="stylesheet" href="style.css?v=3.9.0">
   <link rel="stylesheet" href="assets/portfolio-intro.bundle.css?v=3.1.0">
 </head>
 <body>
+  <div id="scrollProgressBeam" class="scroll-progress-beam" aria-hidden="true"></div>
   <a href="#mainContent" class="skip-link">Skip to main content</a>
 
   <!-- Portfolio Ambient Background System -->
@@ -661,8 +662,8 @@
   <script src="main.js?v=3.1.0" defer></script>
   <script src="assets/spring-text.bundle.js?v=2.1.0" defer></script>
   <script src="assets/portfolio-intro.bundle.js?v=3.2.0" defer></script>
-  <script src="assets/projects-bookshelf.bundle.js?v=1.0.2" defer></script>
-  <script src="assets/stack-spiral.bundle.js?v=1.0.0" defer></script>
+  <script src="assets/projects-bookshelf.bundle.js?v=1.0.3" defer></script>
+  <script src="assets/stack-spiral.bundle.js?v=1.0.1" defer></script>
   <script src="assets/activity-reveal.bundle.js?v=1.0.0" defer></script>
   <script src="assets/traffic-wave.bundle.js?v=1.0.0" defer></script>
   <script src="assets/profiles-grid.bundle.js?v=1.0.0" defer></script>
@@ -670,8 +671,22 @@
   <script src="assets/formula-stream.bundle.js?v=1.0.0" defer></script>
   <script src="assets/about-interactive.bundle.js?v=1.0.0" defer></script>
   <script src="assets/contact-fx.bundle.js?v=1.0.0" defer></script>
-  <script src="assets/achievements-fx.bundle.js?v=1.0.4" defer></script>
+  <script src="assets/achievements-fx.bundle.js?v=1.0.5" defer></script>
   <script src="assets/navigation-ui.bundle.js?v=1.0.0" defer></script>
   <script src="assets/ribbon-cursor.js?v=2.1.0" defer></script>
+  <script>
+    (function () {
+      var bar = document.getElementById('scrollProgressBeam');
+      if (!bar || typeof CSS === 'undefined' || CSS.supports('animation-timeline', 'scroll()')) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var sync = function () {
+        var max = document.documentElement.scrollHeight - window.innerHeight;
+        var pct = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+        bar.style.transform = 'scaleX(' + pct + ')';
+      };
+      window.addEventListener('scroll', sync, { passive: true });
+      sync();
+    })();
+  </script>
 </body>
 </html>

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import BookshelfCoverFlip, { ADVANCED_DEFAULTS } from '../components/BookshelfCoverFlip';
 import LinkPreview from '../../hero-showcase/components/LinkPreview';
+import TechSpecBadge from '../../../shared/TechSpecBadge';
 
 const PROJECTS = [
   {
@@ -67,9 +68,7 @@ function ProjectSpreadContent({ project }) {
       <div className="book-spread__footer">
         <div className="book-spread__tags">
           {project.tags.map((tag) => (
-            <span key={tag} className="tag">
-              {tag}
-            </span>
+            <TechSpecBadge key={tag} label={tag} compact />
           ))}
         </div>
         <div className="detailed-card__links">

@@ -8060,4 +8060,333 @@ html {
   .ach-filmstrip__item {
     height: 54px;
   }
+
+  .ach-lanyard-stage {
+    height: 330px;
+  }
+}
+
+/* ── Native Scroll-Timeline Progress Beam ─────────── */
+.scroll-progress-beam {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: 10002;
+  pointer-events: none;
+  background: linear-gradient(90deg, #38bdf8 0%, #eaaa00 55%, #f43f5e 100%);
+  box-shadow: 0 0 12px rgba(234, 170, 0, 0.55);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes portfolio-scroll-grow {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    .scroll-progress-beam {
+      animation: portfolio-scroll-grow auto linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+/* ── Anchored @starting-style Tech Spec Popovers ──── */
+.tech-spec-unit {
+  display: inline-flex;
+  align-items: center;
+}
+
+.tech-spec-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-family: var(--font-outlier);
+  font-size: 0.74rem;
+  letter-spacing: 0.02em;
+  color: #e2e8f0;
+  background: rgba(14, 19, 32, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+  --interest-delay-start: 0.14s;
+  interest-delay-start: var(--interest-delay-start);
+  --interest-delay-end: 0.08s;
+  interest-delay-end: var(--interest-delay-end);
+}
+
+.tech-spec-trigger.is-compact {
+  padding: 3px 9px;
+  font-size: 0.7rem;
+}
+
+.tech-spec-trigger__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--spec-accent, #eaaa00);
+  box-shadow: 0 0 8px var(--spec-accent, #eaaa00);
+  flex-shrink: 0;
+}
+
+.tech-spec-trigger:hover,
+.tech-spec-trigger:focus-visible,
+.tech-spec-trigger.is-open,
+.tech-spec-trigger:is(:interest-source, .interest-source) {
+  color: #ffffff;
+  background: color-mix(in srgb, var(--spec-accent, #eaaa00) 14%, rgba(12, 16, 28, 0.92));
+  border-color: color-mix(in srgb, var(--spec-accent, #eaaa00) 58%, transparent);
+}
+
+.stack-spec-rail {
+  width: 100%;
+  padding: 18px 22px;
+  border-radius: 18px;
+  background: linear-gradient(155deg, rgba(10, 14, 24, 0.62) 0%, rgba(6, 9, 17, 0.44) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stack-spec-rail__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stack-spec-rail__kicker {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #eaaa00;
+}
+
+.stack-spec-rail__hint {
+  font-family: var(--font-outlier);
+  font-size: 0.7rem;
+  color: rgba(148, 163, 184, 0.84);
+}
+
+.stack-spec-rail__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Top-layer Popover Base + @starting-style Entry/Exit */
+.tech-spec-popover[popover] {
+  width: min(290px, calc(100vw - 24px));
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(9, 13, 24, 0.95);
+  border: 1px solid color-mix(in srgb, var(--spec-accent, #eaaa00) 48%, rgba(255, 255, 255, 0.16));
+  box-shadow: 0 20px 44px -10px rgba(0, 0, 0, 0.85),
+              0 0 24px -8px color-mix(in srgb, var(--spec-accent, #eaaa00) 45%, transparent);
+  color: #f8fafc;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.22s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tech-spec-popover[popover] {
+    transform: translateY(6px) scale(0.96);
+  }
+}
+
+.tech-spec-popover[popover]:is(:popover-open, .\:popover-open) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(0) scale(1);
+
+    @starting-style {
+      transform: translateY(6px) scale(0.96);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tech-spec-popover[popover] {
+    transition-duration: 0.1s;
+  }
+}
+
+@supports (position-area: block-start) {
+  .tech-spec-popover[popover] {
+    inset: auto;
+    margin: 0 0 8px 0;
+    position-area: block-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+
+@supports not (position-area: block-start) {
+  .tech-spec-popover[popover] {
+    position: fixed;
+    inset: auto 16px 20px 16px;
+    margin: 0 auto;
+  }
+}
+
+.tech-spec-popover__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.tech-spec-popover__cat {
+  font-family: var(--font-outlier);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--spec-accent, #eaaa00);
+}
+
+.tech-spec-popover__role {
+  font-family: var(--font-outlier);
+  font-size: 0.68rem;
+  color: rgba(203, 213, 225, 0.85);
+}
+
+.tech-spec-popover__desc {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: rgba(226, 232, 240, 0.92);
+}
+
+/* ── Achievements 3D Swinging Lanyard Stage ──────── */
+.ach-stage--lanyard {
+  align-items: stretch;
+}
+
+.ach-stage__lanyard-col {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.ach-lanyard-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(360px, 38vw, 430px);
+  border-radius: 18px;
+  background: radial-gradient(circle at 50% 42%, rgba(16, 22, 38, 0.56), rgba(6, 9, 17, 0.25));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+
+.ach-lanyard-stage__glow {
+  position: absolute;
+  inset: 14% 18%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--ach-accent, #eaaa00) 20%, transparent),
+    transparent 70%
+  );
+  filter: blur(26px);
+  pointer-events: none;
+}
+
+.ach-lanyard-stage__host {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  z-index: 2;
+}
+
+.ach-lanyard-stage__host:active {
+  cursor: grabbing;
+}
+
+.ach-lanyard-canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+.ach-lanyard-stage__hud {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.ach-lanyard-stage__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-family: var(--font-outlier);
+  font-size: 0.65rem;
+  letter-spacing: 0.07em;
+  color: rgba(248, 250, 252, 0.9);
+  background: rgba(8, 12, 22, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px);
+}
+
+.ach-lanyard-flip-btn {
+  pointer-events: auto;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-family: var(--font-outlier);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--ach-accent, #eaaa00);
+  background: rgba(8, 12, 22, 0.84);
+  border: 1px solid color-mix(in srgb, var(--ach-accent, #eaaa00) 45%, transparent);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ach-lanyard-flip-btn:hover {
+  background: color-mix(in srgb, var(--ach-accent, #eaaa00) 18%, rgba(8, 12, 22, 0.92));
+  border-color: var(--ach-accent, #eaaa00);
+}
+
+.ach-cinema__dossier-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ach-cinema__title-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
 }
