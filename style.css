@@ -7226,119 +7226,211 @@ html {
   gap: 18px;
 }
 
-/* Top Competition Switcher Tabs */
-.ach-tabs {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.ach-tab {
-  position: relative;
+/* Top Floating Pill Dock & Live Interaction Cue */
+.ach-topbar {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
   gap: 14px;
-  padding: 13px 18px;
-  border-radius: 14px;
-  background: rgba(10, 14, 24, 0.56);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  cursor: pointer;
-  text-align: left;
-  transition: all 0.24s ease;
 }
 
-.ach-tab:hover {
-  border-color: rgba(255, 255, 255, 0.22);
-  background: rgba(14, 19, 32, 0.68);
+.ach-pill-dock {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 5px;
+  border-radius: 16px;
+  background: rgba(8, 12, 22, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.75);
+  min-width: min(560px, 100%);
 }
 
-.ach-tab.is-active {
-  background: color-mix(in srgb, var(--tab-accent, #eaaa00) 11%, rgba(10, 14, 24, 0.78));
-  border-color: color-mix(in srgb, var(--tab-accent, #eaaa00) 52%, transparent);
-  box-shadow: 0 10px 28px -12px color-mix(in srgb, var(--tab-accent, #eaaa00) 45%, transparent);
+.ach-pill-dock__slider {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: calc(50% - 5px);
+  height: calc(100% - 10px);
+  border-radius: 12px;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--ach-accent, #eaaa00) 20%, rgba(16, 22, 38, 0.9)),
+    color-mix(in srgb, var(--ach-accent, #eaaa00) 8%, rgba(8, 12, 22, 0.85))
+  );
+  border: 1px solid color-mix(in srgb, var(--ach-accent, #eaaa00) 56%, transparent);
+  box-shadow: 0 0 22px -6px color-mix(in srgb, var(--ach-accent, #eaaa00) 55%, transparent);
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.3s ease,
+              box-shadow 0.3s ease;
+  pointer-events: none;
+  z-index: 0;
 }
 
-.ach-tab__index {
-  font-family: var(--font-outlier);
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--tab-accent, #eaaa00);
-  padding: 5px 9px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--tab-accent, #eaaa00) 14%, rgba(6, 9, 17, 0.7));
-  border: 1px solid color-mix(in srgb, var(--tab-accent, #eaaa00) 32%, transparent);
-  flex-shrink: 0;
-}
-
-.ach-tab__meta {
+.ach-pill-dock__btn {
+  position: relative;
+  z-index: 1;
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  flex: 1;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  cursor: pointer;
+  color: rgba(203, 213, 225, 0.72);
+  transition: color 0.25s ease;
 }
 
-.ach-tab__title {
-  font-family: var(--font-display);
-  font-size: 1.08rem;
-  font-weight: 700;
-  color: #f8fafc;
+.ach-pill-dock__btn.is-active {
+  color: #ffffff;
 }
 
-.ach-tab__rank {
+.ach-pill-dock__num {
   font-family: var(--font-outlier);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
+  color: var(--ach-accent, #eaaa00);
+}
+
+.ach-pill-dock__label {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ach-pill-dock__badge {
+  margin-left: auto;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-family: var(--font-outlier);
+  font-size: 0.65rem;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(226, 232, 240, 0.82);
+  white-space: nowrap;
+}
+
+.ach-pill-dock__btn.is-active .ach-pill-dock__badge {
+  color: var(--ach-accent, #eaaa00);
+  background: color-mix(in srgb, var(--ach-accent, #eaaa00) 16%, rgba(8, 12, 22, 0.7));
+}
+
+.ach-gesture-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-family: var(--font-outlier);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
   color: rgba(203, 213, 225, 0.78);
+  background: rgba(8, 12, 22, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(12px);
 }
 
-.ach-tab__dot {
-  width: 8px;
-  height: 8px;
+.ach-gesture-hint__dot {
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: rgba(148, 163, 184, 0.35);
-  flex-shrink: 0;
-  transition: all 0.24s ease;
+  background: var(--ach-accent, #eaaa00);
+  box-shadow: 0 0 10px var(--ach-accent, #eaaa00);
+  animation: achPulseDot 1.8s ease-in-out infinite;
 }
 
-.ach-tab.is-active .ach-tab__dot {
-  background: var(--tab-accent, #eaaa00);
-  box-shadow: 0 0 12px var(--tab-accent, #eaaa00);
+@keyframes achPulseDot {
+  0%, 100% { opacity: 0.5; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.18); }
 }
 
 /* Main Translucent Smoked-Glass Stage */
 .ach-stage {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(290px, 0.92fr) minmax(350px, 1.18fr);
-  gap: clamp(22px, 3vw, 36px);
-  padding: clamp(20px, 2.6vw, 30px);
-  border-radius: 22px;
-  background: linear-gradient(155deg, rgba(10, 14, 24, 0.64) 0%, rgba(6, 9, 17, 0.46) 100%);
+  grid-template-columns: minmax(290px, 0.88fr) minmax(350px, 1.22fr);
+  gap: clamp(22px, 3vw, 38px);
+  padding: clamp(22px, 2.8vw, 34px);
+  border-radius: 24px;
+  background: linear-gradient(155deg, rgba(10, 14, 24, 0.54) 0%, rgba(6, 9, 17, 0.36) 100%);
   border: 1px solid rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 26px 64px -18px rgba(0, 0, 0, 0.72),
-              inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: 0 28px 70px -18px rgba(0, 0, 0, 0.72),
+              inset 0 1px 0 rgba(255, 255, 255, 0.09);
   overflow: hidden;
 }
 
-.ach-stage__glare {
+.ach-hud-corner {
   position: absolute;
-  inset: 0;
+  width: 16px;
+  height: 16px;
+  border-color: var(--ach-accent, #eaaa00);
+  opacity: 0.48;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  background: radial-gradient(
-    520px circle at var(--ach-gx, 50%) var(--ach-gy, 50%),
-    color-mix(in srgb, var(--ach-accent, #eaaa00) 11%, transparent),
-    transparent 65%
-  );
+  transition: border-color 0.35s ease;
+}
+.ach-hud-corner--tl { top: 12px; left: 12px; border-top: 2px solid; border-left: 2px solid; }
+.ach-hud-corner--tr { top: 12px; right: 12px; border-top: 2px solid; border-right: 2px solid; }
+.ach-hud-corner--bl { bottom: 12px; left: 12px; border-bottom: 2px solid; border-left: 2px solid; }
+.ach-hud-corner--br { bottom: 12px; right: 12px; border-bottom: 2px solid; border-right: 2px solid; }
+
+/* Animated Podium Dominance Gauge */
+.ach-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: rgba(6, 9, 17, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.ach-stage__glare.is-on {
-  opacity: 1;
+.ach-meter__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-outlier);
+  font-size: 0.67rem;
+  letter-spacing: 0.06em;
+}
+
+.ach-meter__label {
+  color: rgba(203, 213, 225, 0.85);
+}
+
+.ach-meter__pct {
+  color: var(--ach-accent, #eaaa00);
+  font-weight: 700;
+}
+
+.ach-meter__track {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.ach-meter__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--ach-accent, #eaaa00) 65%, #38bdf8),
+    var(--ach-accent, #eaaa00)
+  );
+  box-shadow: 0 0 12px var(--ach-accent, #eaaa00);
+  transform-origin: left center;
+  animation: achMeterFill 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes achMeterFill {
+  from { transform: scaleX(0.15); opacity: 0.4; }
+  to { transform: scaleX(1); opacity: 1; }
 }
 
 /* Left Column: Precision Orbital Seal & Spec Table */
@@ -7532,117 +7624,195 @@ html {
   color: #34d399;
 }
 
-/* Right Column: Widescreen Cinema Viewport + 3-Photo Filmstrip */
+/* Right Column: 3D Interactive Graded Holographic Slab Coverflow */
 .ach-stage__cinema {
   position: relative;
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 14px;
 }
 
-.ach-cinema__frame {
+.ach-coverflow {
+  position: relative;
+  height: clamp(295px, 31vw, 370px);
+  perspective: 1250px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.ach-slab {
+  position: absolute;
+  width: min(86%, 470px);
+  border-radius: 18px;
+  padding: 10px 10px 11px;
+  background: linear-gradient(
+    155deg,
+    rgba(22, 28, 46, 0.92) 0%,
+    rgba(9, 13, 24, 0.94) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 24px 54px -14px rgba(0, 0, 0, 0.84);
+  transform-style: preserve-3d;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.42s ease,
+              border-color 0.3s ease,
+              box-shadow 0.3s ease;
+  cursor: pointer;
+}
+
+.ach-slab.is-front {
+  cursor: grab;
+  border-color: color-mix(in srgb, var(--ach-accent, #eaaa00) 58%, rgba(255, 255, 255, 0.25));
+  box-shadow: 0 30px 68px -14px rgba(0, 0, 0, 0.9),
+              0 0 42px -12px color-mix(in srgb, var(--ach-accent, #eaaa00) 42%, transparent);
+}
+
+.ach-slab.is-front.is-dragging {
+  cursor: grabbing;
+  transition: none;
+}
+
+.ach-slab__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 6px 8px;
+  font-family: var(--font-outlier);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+}
+
+.ach-slab__serial {
+  color: rgba(148, 163, 184, 0.85);
+}
+
+.ach-slab__grade {
+  color: var(--ach-accent, #eaaa00);
+  font-weight: 700;
+}
+
+.ach-slab__media {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 10;
-  border-radius: 16px;
+  border-radius: 12px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: #050811;
-  box-shadow: 0 22px 50px -14px rgba(0, 0, 0, 0.78);
+  background: #04070e;
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.ach-cinema__photo-trigger {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: zoom-in;
-  display: block;
-}
-
-.ach-cinema__img {
+.ach-slab__img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center 22%;
   display: block;
-  animation: achPhotoFade 0.35s ease;
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes achPhotoFade {
-  from { opacity: 0.45; transform: scale(1.02); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-.ach-cinema__photo-trigger:hover .ach-cinema__img {
-  transform: scale(1.03);
-}
-
-.ach-cinema__vignette {
+/* Prismatic cursor-tracking holographic foil overlay */
+.ach-slab__foil {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(5, 8, 16, 0.9) 0%,
-    rgba(5, 8, 16, 0.2) 45%,
-    transparent 100%
-  );
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+  transition: opacity 0.28s ease;
+  background: radial-gradient(
+      260px circle at var(--ach-gx, 50%) var(--ach-gy, 50%),
+      color-mix(in srgb, var(--ach-accent, #eaaa00) 32%, rgba(255, 255, 255, 0.16)),
+      transparent 62%
+    ),
+    linear-gradient(
+      115deg,
+      transparent 20%,
+      rgba(56, 189, 248, 0.12) 45%,
+      rgba(234, 170, 0, 0.14) 55%,
+      transparent 80%
+    );
+}
+
+.ach-slab__foil.is-on {
+  opacity: 1;
+}
+
+.ach-slab__scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--ach-accent, #eaaa00), transparent);
+  opacity: 0;
   pointer-events: none;
 }
 
-.ach-cinema__overlay {
+.ach-slab.is-front .ach-slab__scanline {
+  opacity: 0.65;
+  animation: achSlabScan 3.4s ease-in-out infinite;
+}
+
+@keyframes achSlabScan {
+  0% { top: 4%; opacity: 0; }
+  15% { opacity: 0.72; }
+  85% { opacity: 0.72; }
+  100% { top: 96%; opacity: 0; }
+}
+
+.ach-slab__vignette {
   position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 12px;
+  inset: 0;
+  background: linear-gradient(to top, rgba(4, 7, 15, 0.72) 0%, transparent 45%);
+  pointer-events: none;
+}
+
+.ach-slab__footer {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
-  pointer-events: none;
+  padding: 9px 6px 2px;
 }
 
-.ach-cinema__idx {
-  font-family: var(--font-outlier);
-  font-size: 0.7rem;
-  color: var(--ach-accent, #eaaa00);
-  letter-spacing: 0.06em;
-  flex-shrink: 0;
-}
-
-.ach-cinema__caption {
+.ach-slab__caption {
   flex: 1;
   min-width: 0;
-  text-align: left;
   font-family: var(--font-body);
-  font-size: 0.84rem;
-  color: #f8fafc;
+  font-size: 0.8rem;
+  color: rgba(241, 245, 249, 0.92);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.ach-cinema__zoom {
-  padding: 4px 10px;
+.ach-slab__zoom {
+  padding: 3px 9px;
   border-radius: 999px;
   font-family: var(--font-outlier);
-  font-size: 0.7rem;
-  color: #f8fafc;
-  background: rgba(10, 14, 24, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 0.66rem;
+  color: var(--ach-accent, #eaaa00);
+  background: color-mix(in srgb, var(--ach-accent, #eaaa00) 14%, rgba(8, 12, 22, 0.8));
+  border: 1px solid color-mix(in srgb, var(--ach-accent, #eaaa00) 42%, transparent);
   flex-shrink: 0;
 }
 
-.ach-cinema__arrows {
+.ach-coverflow__controls {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  display: flex;
-  gap: 6px;
-  z-index: 3;
+  bottom: -6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 40;
+}
+
+.ach-coverflow__counter {
+  font-family: var(--font-outlier);
+  font-size: 0.7rem;
+  color: rgba(203, 213, 225, 0.84);
 }
 
 .ach-cinema__arrow {
@@ -7846,8 +8016,22 @@ html {
 }
 
 @media (max-width: 900px) {
-  .ach-tabs {
-    grid-template-columns: 1fr;
+  .ach-topbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ach-pill-dock {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .ach-pill-dock__badge {
+    display: none;
+  }
+
+  .ach-gesture-hint {
+    align-self: flex-start;
   }
 
   .ach-stage {
@@ -7863,6 +8047,14 @@ html {
 
   .ach-seal__num {
     font-size: 1.45rem;
+  }
+
+  .ach-coverflow {
+    height: 270px;
+  }
+
+  .ach-slab {
+    width: min(92%, 400px);
   }
 
   .ach-filmstrip__item {

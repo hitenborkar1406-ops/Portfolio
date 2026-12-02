@@ -7,6 +7,7 @@ export interface ExhibitionPhoto {
   id: string;
   honorId: HonorId;
   code: string;
+  serial: string;
   shortLabel: string;
   caption: string;
   src: string;
@@ -20,6 +21,8 @@ export interface HonorSpec {
   organization: string;
   title: string;
   accentColor: string;
+  percentileLabel: string;
+  percentileValue: number;
   summary: string;
   telemetry: { key: string; value: string }[];
 }
@@ -33,6 +36,8 @@ const HONORS: HonorSpec[] = [
     organization: "National Hackathon · ABV-IIITM",
     title: "Hacksagon 2026",
     accentColor: "#EAAA00",
+    percentileLabel: "TOP 0.1% · OUT OF 2,100+ COMPETITORS",
+    percentileValue: 96,
     summary:
       "Secured 2nd place nationwide out of 2,100+ participants by building an automated ESP32 + MQTT Smart IV Drip Monitoring system with live clinical telemetry and threshold alerts.",
     telemetry: [
@@ -50,6 +55,8 @@ const HONORS: HonorSpec[] = [
     organization: "Technology Business Incubator",
     title: "Ideathon RCOEM TBI",
     accentColor: "#38BDF8",
+    percentileLabel: "INCUBATOR FINALS · PODIUM RECOGNITION",
+    percentileValue: 91,
     summary:
       "Awarded 2nd Runner-up at the RCOEM TBI Ideathon for pitching the Smart IV Drip Monitoring architecture focused on automated blood-backflow prevention and nurse station safety.",
     telemetry: [
@@ -66,7 +73,8 @@ const EVIDENCE_PHOTOS: ExhibitionPhoto[] = [
     id: "hacksagon-podium",
     honorId: "hacksagon",
     code: "01",
-    shortLabel: "Hacksagon Podium",
+    serial: "SN // HSG-26-A",
+    shortLabel: "Team Podium",
     caption: "2nd Place Podium — Hacksagon 2026 (2,100+ Participants)",
     src: "assets/images/HACKSAGON_TEAM_MAIN_IMAGE.jpeg",
   },
@@ -74,6 +82,7 @@ const EVIDENCE_PHOTOS: ExhibitionPhoto[] = [
     id: "hacksagon-demo",
     honorId: "hacksagon",
     code: "02",
+    serial: "SN // HSG-26-B",
     shortLabel: "Hardware Demo",
     caption: "Live Hardware Prototype Demo — Smart IV Drip System",
     src: "assets/images/HACKSAGON_SOLO_IMAGE.jpeg",
@@ -82,6 +91,7 @@ const EVIDENCE_PHOTOS: ExhibitionPhoto[] = [
     id: "ideathon-stage",
     honorId: "ideathon",
     code: "03",
+    serial: "SN // TBI-26-C",
     shortLabel: "Ideathon Award",
     caption: "2nd Runner-up Presentation — RCOEM TBI Ideathon",
     src: "assets/images/IDEATHON_IMAGE.jpeg",
@@ -106,8 +116,8 @@ function PrecisionRankSeal({
       <svg viewBox="0 0 112 112" className="ach-seal__svg">
         <defs>
           <radialGradient id={`sealGlow-${rankCode}`} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor={accent} stopOpacity="0.28" />
-            <stop offset="68%" stopColor={accent} stopOpacity="0.06" />
+            <stop offset="0%" stopColor={accent} stopOpacity="0.34" />
+            <stop offset="68%" stopColor={accent} stopOpacity="0.08" />
             <stop offset="100%" stopColor={accent} stopOpacity="0" />
           </radialGradient>
         </defs>
@@ -119,7 +129,7 @@ function PrecisionRankSeal({
             r="49"
             fill="none"
             stroke={accent}
-            strokeOpacity="0.35"
+            strokeOpacity="0.4"
             strokeWidth="1"
             strokeDasharray="3 5"
           />
@@ -129,8 +139,8 @@ function PrecisionRankSeal({
             r="44"
             fill="none"
             stroke={accent}
-            strokeOpacity="0.72"
-            strokeWidth="1.4"
+            strokeOpacity="0.82"
+            strokeWidth="1.5"
             strokeDasharray="48 22 14 22"
           />
         </g>
@@ -141,7 +151,7 @@ function PrecisionRankSeal({
             r="36"
             fill="none"
             stroke="#F8FAFC"
-            strokeOpacity="0.16"
+            strokeOpacity="0.22"
             strokeWidth="1"
             strokeDasharray="16 8"
           />
@@ -159,11 +169,22 @@ function PrecisionRankSeal({
 export function AchievementsShowcase() {
   const [activePhotoIdx, setActivePhotoIdx] = React.useState(0);
   const [lightboxOpen, setLightboxOpen] = React.useState(false);
-  const [glare, setGlare] = React.useState({ x: 50, y: 50, active: false });
+  const [dragDx, setDragDx] = React.useState(0);
+  const [isDragging, setIsDragging] = React.useState(false);
+  const [slabTilt, setSlabTilt] = React.useState({
+    rx: 0,
+    ry: 0,
+    gx: 50,
+    gy: 50,
+    hovered: false,
+  });
+
+  const dragOriginRef = React.useRef<{ x: number; moved: boolean } | null>(null);
 
   const activePhoto = EVIDENCE_PHOTOS[activePhotoIdx] || EVIDENCE_PHOTOS[0];
   const activeHonor =
     HONORS.find((h) => h.id === activePhoto.honorId) || HONORS[0];
+  const activeHonorIdx = HONORS.findIndex((h) => h.id === activeHonor.id);
 
   const selectHonor = React.useCallback((honorId: HonorId) => {
     const idx = EVIDENCE_PHOTOS.findIndex((p) => p.honorId === honorId);
@@ -175,6 +196,58 @@ export function AchievementsShowcase() {
       (prev) => (prev + delta + EVIDENCE_PHOTOS.length) % EVIDENCE_PHOTOS.length
     );
   }, []);
+
+  const handleFrontPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    dragOriginRef.current = { x: e.clientX, moved: false };
+    setIsDragging(true);
+    setDragDx(0);
+  };
+
+  const handleFrontPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0 && e.pointerType !== "touch") {
+      const px = (e.clientX - rect.left) / rect.width;
+      const py = (e.clientY - rect.top) / rect.height;
+      setSlabTilt({
+        rx: (0.5 - py) * 9,
+        ry: (px - 0.5) * 11,
+        gx: px * 100,
+        gy: py * 100,
+        hovered: true,
+      });
+    }
+
+    if (!dragOriginRef.current) return;
+    const dx = e.clientX - dragOriginRef.current.x;
+    if (Math.abs(dx) > 10) {
+      dragOriginRef.current.moved = true;
+    }
+    setDragDx(dx);
+  };
+
+  const handleFrontPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragOriginRef.current) return;
+    e.currentTarget.releasePointerCapture?.(e.pointerId);
+    const { moved } = dragOriginRef.current;
+    const finalDx = dragDx;
+    dragOriginRef.current = null;
+    setIsDragging(false);
+    setDragDx(0);
+
+    if (finalDx < -48) {
+      stepPhoto(1);
+    } else if (finalDx > 48) {
+      stepPhoto(-1);
+    } else if (!moved) {
+      setLightboxOpen(true);
+    }
+  };
+
+  const handleFrontPointerLeave = () => {
+    setSlabTilt((s) => ({ ...s, rx: 0, ry: 0, hovered: false }));
+  };
 
   React.useEffect(() => {
     if (!lightboxOpen) return;
@@ -196,64 +269,61 @@ export function AchievementsShowcase() {
       className="ach-vault"
       style={{ "--ach-accent": activeHonor.accentColor } as React.CSSProperties}
     >
-      {/* Top Honor Rail Selector */}
-      <div className="ach-tabs" role="tablist" aria-label="Competition honors">
-        {HONORS.map((honor, idx) => {
-          const isSelected = activeHonor.id === honor.id;
-          return (
-            <button
-              key={honor.id}
-              type="button"
-              role="tab"
-              aria-selected={isSelected}
-              className={`ach-tab${isSelected ? " is-active" : ""}`}
-              style={{ "--tab-accent": honor.accentColor } as React.CSSProperties}
-              onClick={() => selectHonor(honor.id)}
-            >
-              <span className="ach-tab__index">0{idx + 1}</span>
-              <span className="ach-tab__meta">
-                <span className="ach-tab__title">{honor.title}</span>
-                <span className="ach-tab__rank">{honor.rankLabel}</span>
-              </span>
-              <span className="ach-tab__dot" aria-hidden="true" />
-            </button>
-          );
-        })}
+      {/* Top Floating Pill Dock & Live Navigation Cue */}
+      <div className="ach-topbar">
+        <div
+          className="ach-pill-dock"
+          role="tablist"
+          aria-label="Competition honors"
+        >
+          <span
+            className="ach-pill-dock__slider"
+            aria-hidden="true"
+            style={{
+              transform: `translateX(${activeHonorIdx * 100}%)`,
+            }}
+          />
+          {HONORS.map((honor, idx) => {
+            const isSelected = activeHonor.id === honor.id;
+            return (
+              <button
+                key={honor.id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                className={`ach-pill-dock__btn${isSelected ? " is-active" : ""}`}
+                onClick={() => selectHonor(honor.id)}
+              >
+                <span className="ach-pill-dock__num">0{idx + 1}</span>
+                <span className="ach-pill-dock__label">{honor.title}</span>
+                <span className="ach-pill-dock__badge">{honor.rankLabel}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="ach-gesture-hint" aria-hidden="true">
+          <span className="ach-gesture-hint__dot" />
+          <span>DRAG 3D SLAB TO FLIP · CLICK TO INSPECT</span>
+        </div>
       </div>
 
-      {/* Main Smoked-Glass Spotlight Stage */}
+      {/* Main Smoked-Glass Holographic Stage */}
       <BorderBeam
         color={activeHonor.accentColor}
-        length={20}
-        thickness={1.4}
-        speed={7}
-        style={{ borderRadius: "22px" }}
+        length={22}
+        thickness={1.5}
+        speed={6}
+        style={{ borderRadius: "24px" }}
       >
-        <div
-          className="ach-stage"
-          onPointerMove={(e) => {
-            if (e.pointerType === "touch") return;
-            const r = e.currentTarget.getBoundingClientRect();
-            setGlare({
-              x: ((e.clientX - r.left) / Math.max(1, r.width)) * 100,
-              y: ((e.clientY - r.top) / Math.max(1, r.height)) * 100,
-              active: true,
-            });
-          }}
-          onPointerLeave={() => setGlare((g) => ({ ...g, active: false }))}
-          style={
-            {
-              "--ach-gx": `${glare.x}%`,
-              "--ach-gy": `${glare.y}%`,
-            } as React.CSSProperties
-          }
-        >
-          <div
-            className={`ach-stage__glare${glare.active ? " is-on" : ""}`}
-            aria-hidden="true"
-          />
+        <div className="ach-stage ach-stage--kinetic">
+          {/* HUD Engraved Corners */}
+          <span className="ach-hud-corner ach-hud-corner--tl" aria-hidden="true" />
+          <span className="ach-hud-corner ach-hud-corner--tr" aria-hidden="true" />
+          <span className="ach-hud-corner ach-hud-corner--bl" aria-hidden="true" />
+          <span className="ach-hud-corner ach-hud-corner--br" aria-hidden="true" />
 
-          {/* Left Column: Precision Seal + Honor Editorial + Telemetry Readout */}
+          {/* Left Column: Precision Rank Seal + Percentile Meter + Telemetry Block */}
           <div className="ach-stage__info" aria-live="polite">
             <div className="ach-stage__head">
               <PrecisionRankSeal
@@ -268,9 +338,24 @@ export function AchievementsShowcase() {
               </div>
             </div>
 
+            {/* Percentile / Podium Dominance Gauge */}
+            <div className="ach-meter">
+              <div className="ach-meter__top">
+                <span className="ach-meter__label">{activeHonor.percentileLabel}</span>
+                <span className="ach-meter__pct">{activeHonor.percentileValue}%</span>
+              </div>
+              <div className="ach-meter__track">
+                <div
+                  key={activeHonor.id}
+                  className="ach-meter__fill"
+                  style={{ width: `${activeHonor.percentileValue}%` }}
+                />
+              </div>
+            </div>
+
             <p className="ach-stage__summary">{activeHonor.summary}</p>
 
-            {/* $ verify --honor terminal spec readout matching portfolio aesthetic */}
+            {/* $ verify --award terminal spec readout */}
             <div className="ach-spec-box">
               <div className="ach-spec-box__cmd">
                 <span className="ach-spec-box__prompt">$</span>
@@ -291,54 +376,130 @@ export function AchievementsShowcase() {
             </div>
           </div>
 
-          {/* Right Column: Widescreen Evidence Cinema + 3-Photo Filmstrip */}
+          {/* Right Column: Interactive 3D Swiping Holographic Evidence Slab Coverflow */}
           <div className="ach-stage__cinema">
-            <div className="ach-cinema__frame">
-              <button
-                type="button"
-                className="ach-cinema__photo-trigger"
-                onClick={() => setLightboxOpen(true)}
-                aria-label={`Inspect photo: ${activePhoto.caption}`}
-              >
-                <img
-                  key={activePhoto.id}
-                  src={activePhoto.src}
-                  alt={activePhoto.caption}
-                  className="ach-cinema__img"
-                />
-                <span className="ach-cinema__vignette" aria-hidden="true" />
-                <span className="ach-cinema__overlay">
-                  <span className="ach-cinema__idx">
-                    EVD // {activePhoto.code}
-                  </span>
-                  <span className="ach-cinema__caption">
-                    {activePhoto.caption}
-                  </span>
-                  <span className="ach-cinema__zoom">Inspect ↗</span>
-                </span>
-              </button>
+            <div className="ach-coverflow">
+              {EVIDENCE_PHOTOS.map((photo, idx) => {
+                const n = EVIDENCE_PHOTOS.length;
+                // Cyclic signed distance in [-1, 0, +1] for 3 items
+                let rel = (idx - activePhotoIdx + n) % n;
+                if (rel > n / 2) rel -= n;
+                const isFront = rel === 0;
 
-              <div className="ach-cinema__arrows">
+                const tx = isFront ? dragDx : rel * 44;
+                const tz = isFront ? (isDragging ? 20 : 32) : -110;
+                const ry = isFront
+                  ? isDragging
+                    ? Math.max(-18, Math.min(18, dragDx * 0.08))
+                    : slabTilt.ry
+                  : rel * -16;
+                const rx = isFront && !isDragging ? slabTilt.rx : 0;
+                const rz = isFront ? dragDx * 0.018 : rel * 3.5;
+                const scale = isFront ? 1 : 0.86;
+                const zIndex = isFront ? 30 : 15;
+
+                return (
+                  <div
+                    key={photo.id}
+                    className={`ach-slab${isFront ? " is-front" : ""}${
+                      isDragging && isFront ? " is-dragging" : ""
+                    }`}
+                    style={
+                      {
+                        transform: `translate3d(${tx}px, 0px, ${tz}px) rotateX(${rx.toFixed(
+                          2
+                        )}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(
+                          2
+                        )}deg) scale(${scale})`,
+                        zIndex,
+                        opacity: isFront ? 1 : 0.56,
+                        "--ach-gx": `${slabTilt.gx}%`,
+                        "--ach-gy": `${slabTilt.gy}%`,
+                      } as React.CSSProperties
+                    }
+                    onPointerDown={isFront ? handleFrontPointerDown : undefined}
+                    onPointerMove={isFront ? handleFrontPointerMove : undefined}
+                    onPointerUp={isFront ? handleFrontPointerUp : undefined}
+                    onPointerLeave={isFront ? handleFrontPointerLeave : undefined}
+                    onClick={!isFront ? () => setActivePhotoIdx(idx) : undefined}
+                    role={isFront ? "button" : "button"}
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        if (isFront) {
+                          setLightboxOpen(true);
+                        } else {
+                          setActivePhotoIdx(idx);
+                        }
+                      }
+                    }}
+                    aria-label={
+                      isFront
+                        ? `Inspect full photo or drag to switch: ${photo.caption}`
+                        : `Select ${photo.caption}`
+                    }
+                  >
+                    {/* Graded Slab Metallic Header */}
+                    <div className="ach-slab__header">
+                      <span className="ach-slab__serial">{photo.serial}</span>
+                      <span className="ach-slab__grade">
+                        {photo.honorId === "hacksagon" ? "2ND PLACE" : "2ND RUNNER-UP"}
+                      </span>
+                    </div>
+
+                    {/* Photo Glass Frame + Holographic Foil Sheen */}
+                    <div className="ach-slab__media">
+                      <img
+                        src={photo.src}
+                        alt={photo.caption}
+                        className="ach-slab__img"
+                        draggable={false}
+                      />
+                      <span
+                        className={`ach-slab__foil${
+                          isFront && slabTilt.hovered ? " is-on" : ""
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span className="ach-slab__scanline" aria-hidden="true" />
+                      <span className="ach-slab__vignette" aria-hidden="true" />
+                    </div>
+
+                    {/* Slab Footer Caption */}
+                    <div className="ach-slab__footer">
+                      <span className="ach-slab__caption">{photo.caption}</span>
+                      {isFront && <span className="ach-slab__zoom">Inspect ↗</span>}
+                    </div>
+                  </div>
+                );
+              })}
+
+              {/* Prev / Next Quick Stepper */}
+              <div className="ach-coverflow__controls">
                 <button
                   type="button"
                   className="ach-cinema__arrow"
                   onClick={() => stepPhoto(-1)}
-                  aria-label="Previous photo"
+                  aria-label="Previous evidence slab"
                 >
                   ←
                 </button>
+                <span className="ach-coverflow__counter">
+                  0{activePhotoIdx + 1} / 0{EVIDENCE_PHOTOS.length}
+                </span>
                 <button
                   type="button"
                   className="ach-cinema__arrow"
                   onClick={() => stepPhoto(1)}
-                  aria-label="Next photo"
+                  aria-label="Next evidence slab"
                 >
                   →
                 </button>
               </div>
             </div>
 
-            {/* All 3 Evidence Thumbnails Visible at a Glance */}
+            {/* All 3 Evidence Thumbnails Filmstrip */}
             <div className="ach-filmstrip" aria-label="Evidence gallery">
               {EVIDENCE_PHOTOS.map((photo, idx) => {
                 const isCurrent = idx === activePhotoIdx;
