@@ -48,7 +48,7 @@ const BENTO_ITEMS = [
     href: 'https://www.linkedin.com/in/hiten-borkar-153a29326',
     accent: '#38BDF8',
     badgeText: 'Open to SDE Roles',
-    chips: ["B.Tech '28", '6G Security', 'Ideathon 2nd'],
+    chips: ["B.Tech '28", '6G Security', 'Ideathon 2nd runner-up'],
     icon: <LinkedinIcon />,
   },
   {
@@ -71,7 +71,7 @@ const TILE_ICONS = [
   { label: '48d Streak', color: '#34D399', icon: <StrokeIcon d="M12 2c1 4-2 6-2 10a4 4 0 0 0 8 0c0-3-2-5-2-8-1 2-2 3-4-2z" /> },
   { label: '11 Repos', color: '#A855F7', icon: <StrokeIcon d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-6l-2-2H5a2 2 0 0 0-2 2z" /> },
   { label: '6G Security', color: '#38BDF8', icon: <StrokeIcon d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /> },
-  { label: 'Ideathon 2nd', color: '#F5C36C', icon: <StrokeIcon d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z" /> },
+  { label: 'Ideathon 2nd runner-up', color: '#F5C36C', icon: <StrokeIcon d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z" /> },
   { label: '76.4% Acc', color: '#FFA116', icon: <StrokeIcon d="M22 11.08V12a10 10 0 1 1-5.93-9.14M22 4L12 14.01l-3-3" /> },
   { label: 'GIS & ML', color: '#38BDF8', icon: <StrokeIcon d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 0v20M2 12h20" /> },
   { label: 'Edge IoT', color: '#34D399', icon: <StrokeIcon d="M9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" /> },

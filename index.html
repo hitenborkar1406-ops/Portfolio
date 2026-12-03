@@ -47,7 +47,7 @@
 
   <link rel="stylesheet" href="tokens.css?v=3.0.0">
   <link rel="stylesheet" href="base.css?v=2.3.3">
-  <link rel="stylesheet" href="style.css?v=4.0.0">
+  <link rel="stylesheet" href="style.css?v=4.1.0">
   <link rel="stylesheet" href="assets/portfolio-intro.bundle.css?v=3.1.0">
 </head>
 <body>
@@ -119,7 +119,7 @@
 
           <div class="hero__personality-box">
             <p class="hero__personality-lead">
-              CSE undergraduate building resilient distributed backends, 6G network security systems, and real-time WebGL &amp; IoT prototypes.
+              I’m Hiten Borkar, a computer science undergraduate. I build systems for problems like city traffic routing and real-time IV drip monitoring.
             </p>
             <div id="heroProofStripMount" class="hero-proof-strip-mount"></div>
           </div>
@@ -150,7 +150,6 @@
                 </svg>
               </a>
             </div>
-            <a href="#projects" class="key">View Projects</a>
             <button type="button" class="key key--share" id="shareSheetTrigger" aria-haspopup="dialog" aria-label="Share this portfolio">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
@@ -160,10 +159,7 @@
               <span>Share</span>
             </button>
           </div>
-          <div class="hero__cue" aria-hidden="true">
-            <span class="hero__cue-text">Scroll</span>
-            <span class="hero__cue-track"><span class="hero__cue-beam"></span></span>
-          </div>
+          <a class="hero__cue" href="#projects">Explore projects <span aria-hidden="true">↓</span></a>
         </div>
         <div class="hero__visual hero__visual--portrait" id="heroPortraitVisual" aria-label="Hiten Borkar Builder Profile">
           <div id="heroRightCardMount" class="hero-right-card-mount"></div>
@@ -188,6 +184,47 @@
 
         <!-- ── Interactive Bookshelf Cover Flip Projects ── -->
         <div id="projectsBookshelfMount" class="projects-bookshelf-mount"></div>
+      </div>
+    </section>
+
+    <section class="achievements" id="achievements" aria-labelledby="awards-heading">
+      <div class="container">
+        <header class="section__head">
+          <h2 id="awards-heading">Achievements</h2>
+        </header>
+        <div class="awards-grid">
+          <article class="award" data-rv="up">
+            <p class="award__rank">2nd place <span>· 2026</span></p>
+            <h3>Hacksagon</h3>
+            <p>Our team built a smart IV drip monitor that uses an ESP32 to measure drip flow and sends readings over MQTT. We placed second at ABV-IIITM’s national hackathon, which drew more than 2,100 participants.</p>
+            <div class="award__photos">
+              <a class="award__photo" href="assets/images/HACKSAGON_SOLO_IMAGE.jpeg">
+                <img src="assets/images/HACKSAGON_SOLO_IMAGE.jpeg" alt="Hiten beside the IV monitor and laptop at the Hacksagon demo table" width="960" height="1280" loading="lazy">
+                <span>Prototype demo <span aria-hidden="true">⤢</span></span>
+              </a>
+              <a class="award__photo" href="assets/images/HACKSAGON_TEAM_MAIN_IMAGE.jpeg">
+                <img src="assets/images/HACKSAGON_TEAM_MAIN_IMAGE.jpeg" alt="The Hacksagon team behind the prototype, holding their award" width="960" height="1280" loading="lazy">
+                <span>Team photo <span aria-hidden="true">⤢</span></span>
+              </a>
+            </div>
+          </article>
+          <article class="award" data-rv="up">
+            <p class="award__rank">2nd runner-up <span>· 2026</span></p>
+            <h3>RCOEM TBI Ideathon</h3>
+            <p>We pitched an automated IV flow controller designed to prevent blood backflow and alert nurses when a drip needs attention.</p>
+            <a class="award__photo" href="assets/images/IDEATHON_IMAGE.jpeg">
+              <img src="assets/images/IDEATHON_IMAGE.jpeg" alt="The Ideathon team accepting their award on stage" width="964" height="663" loading="lazy">
+              <span>Award presentation <span aria-hidden="true">⤢</span></span>
+            </a>
+          </article>
+        </div>
+        <dialog class="award-preview" id="award-preview" aria-labelledby="award-preview-caption">
+          <div class="award-preview__bar">
+            <p id="award-preview-caption"></p>
+            <form method="dialog"><button class="key" autofocus>Close</button></form>
+          </div>
+          <img alt="" id="award-preview-image">
+        </dialog>
       </div>
     </section>
 
@@ -285,22 +322,6 @@
           <!-- Sleek tooltip -->
           <div class="activity-tooltip" id="activityTooltip" role="tooltip" aria-hidden="true"></div>
         </div>
-      </div>
-    </section>
-
-    <!-- ── Achievements (Interactive 3D Books Showcase) ── -->
-    <section class="achievements" id="achievements">
-      <div id="achievementsGlitterMount" class="achievements__glitter-bg" aria-hidden="true"></div>
-      <div class="container">
-        <div class="section__head" data-rv="fade">
-          <h2 aria-label="Achievements">
-            <span class="sr-only">Achievements</span>
-            <div id="achievementsWeightHoverMount"></div>
-          </h2>
-          <p class="section__lead">Honors &amp; Hackathon Victories — Hacksagon and RCOEM TBI Ideathon.</p>
-        </div>
-
-        <div id="achievementsShowcaseMount" class="achievements-showcase-mount"></div>
       </div>
     </section>
 
@@ -484,9 +505,9 @@
   <nav class="rail" id="rail" aria-label="Page sections">
     <button type="button" data-target="hero" aria-label="Hero" class="rail__dot on"><i aria-hidden="true"></i></button>
     <button type="button" data-target="projects" aria-label="Projects" class="rail__dot"><i aria-hidden="true"></i></button>
+    <button type="button" data-target="achievements" aria-label="Achievements" class="rail__dot"><i aria-hidden="true"></i></button>
     <button type="button" data-target="skills" aria-label="Skills" class="rail__dot"><i aria-hidden="true"></i></button>
     <button type="button" data-target="profiles" aria-label="Profiles" class="rail__dot"><i aria-hidden="true"></i></button>
-    <button type="button" data-target="achievements" aria-label="Achievements" class="rail__dot"><i aria-hidden="true"></i></button>
     <button type="button" data-target="about" aria-label="About" class="rail__dot"><i aria-hidden="true"></i></button>
     <button type="button" data-target="contact" aria-label="Contact" class="rail__dot"><i aria-hidden="true"></i></button>
   </nav>
@@ -659,20 +680,19 @@
   <script src="assets/ink-theme.js?v=5" defer></script>
   <script src="assets/three.min.js" defer></script>
   <script src="assets/qrcode.min.js" defer></script>
-  <script src="main.js?v=3.1.1" defer></script>
+  <script src="main.js?v=3.2.0" defer></script>
   <script src="assets/spring-text.bundle.js?v=2.1.0" defer></script>
   <script src="assets/portfolio-intro.bundle.js?v=3.2.0" defer></script>
   <script src="assets/projects-bookshelf.bundle.js?v=1.0.3" defer></script>
   <script src="assets/stack-spiral.bundle.js?v=1.0.1" defer></script>
   <script src="assets/activity-reveal.bundle.js?v=1.0.0" defer></script>
   <script src="assets/traffic-wave.bundle.js?v=1.0.0" defer></script>
-  <script src="assets/profiles-grid.bundle.js?v=1.0.0" defer></script>
+  <script src="assets/profiles-grid.bundle.js?v=1.0.1" defer></script>
   <script src="assets/hero-showcase.bundle.js?v=1.0.2" defer></script>
   <script src="assets/formula-stream.bundle.js?v=1.0.0" defer></script>
   <script src="assets/about-interactive.bundle.js?v=1.0.0" defer></script>
   <script src="assets/contact-fx.bundle.js?v=1.0.0" defer></script>
-  <script src="assets/achievements-fx.bundle.js?v=1.0.6" defer></script>
-  <script src="assets/navigation-ui.bundle.js?v=1.0.0" defer></script>
+  <script src="assets/navigation-ui.bundle.js?v=1.0.1" defer></script>
   <script src="assets/ribbon-cursor.js?v=2.1.0" defer></script>
   <script>
     (function () {

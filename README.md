@@ -57,9 +57,9 @@ Personal developer portfolio showcasing distributed backend systems, GIS & ML ro
 |---------|-----|----------|
 | **Hero** | `#hero` | `SmokyText` (`HITEN BORKAR`), `ScrambleText` roles, `LinkPreview` proof strip, and `PixelReveal` + `hiten@arch ~` interactive builder card |
 | **Projects** | `#projects` | 3D `BookshelfCoverFlip` showcasing **Smart City Traffic Management** and **Smart IV Drip Monitoring** |
+| **Achievements** | `#achievements` | Event photos and competition results for Hacksagon 2026 (2nd place) and the RCOEM TBI Ideathon (2nd runner-up) |
 | **My Stack** | `#my-stack` | Interactive `SpiralImages` vortex + categorized stack pills |
 | **Profiles & Activity** | `#profiles` | 3-column spotlight cards + `TapReveal` GitHub/LeetCode heatmaps over `FormulaStream` tech backdrop |
-| **Achievements** | `#achievements` | Interactive 3D book showcase (Hacksagon 2026 2nd Place, Ideathon 2nd Place) |
 | **About** | `#about` | `KineticGrid` reactive backdrop, Education timeline (`8.53 CGPA`), and draggable `SwipeStack` for 6G Research & Certifications |
 | **Contact** | `#contact` | `C-O-N-T-A-C-T` 3D social flip bar, 1-click Copy Email, Resume PDF, and Share QR dialog |
 
@@ -71,7 +71,7 @@ Personal developer portfolio showcasing distributed backend systems, GIS & ML ro
 # Install dependencies
 npm install
 
-# Build all 10 production bundles into assets/
+# Build the production bundles into assets/
 npm run build
 ```
 
