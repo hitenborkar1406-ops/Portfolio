@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import BorderBeam from "../../hero-showcase/components/BorderBeam";
 
 export default function ContactFormCard() {
@@ -7,6 +7,13 @@ export default function ContactFormCard() {
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState<"idle" | "sent" | "copied">("idle");
   const [error, setError] = useState("");
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -16,6 +23,10 @@ export default function ContactFormCard() {
 
     if (!n || !em || !msg) {
       setError("Please fill in your name, email, and message.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) {
+      setError("Please enter a valid email address.");
       return;
     }
     setError("");
@@ -30,7 +41,8 @@ export default function ContactFormCard() {
     const formatted = `To: hitenborkar1406@gmail.com\nFrom: ${name.trim() || "Visitor"} (${email.trim() || "no-email"})\n\n${message.trim()}`;
     navigator.clipboard?.writeText(formatted).catch(() => {});
     setStatus("copied");
-    window.setTimeout(() => setStatus("idle"), 2200);
+    if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => setStatus("idle"), 2200);
   };
 
   return (
