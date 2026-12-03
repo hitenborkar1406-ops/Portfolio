@@ -39,7 +39,20 @@ export function TubelightNavbar({ items, onOpenCommandMenu }: TubelightNavbarPro
     updateLamp(activeTab);
     const onResize = () => updateLamp(activeTab);
     window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined" && trackRef.current) {
+      ro = new ResizeObserver(() => updateLamp(activeTab));
+      ro.observe(trackRef.current);
+    }
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => updateLamp(activeTab)).catch(() => {});
+    }
+
+    return () => {
+      window.removeEventListener("resize", onResize);
+      ro?.disconnect();
+    };
   }, [activeTab]);
 
   // Automatic scroll-spy across portfolio sections

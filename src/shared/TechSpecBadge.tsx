@@ -279,3 +279,4 @@ export function TechSpecBadge({ label, compact = false }: TechSpecBadgeProps) {
 }
 
 export default TechSpecBadge;
+
