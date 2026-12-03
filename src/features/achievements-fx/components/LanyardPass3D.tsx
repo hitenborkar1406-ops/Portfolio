@@ -34,294 +34,263 @@ function buildStrapTexture(honorId: HonorId): THREE.CanvasTexture {
   const ctx = c.getContext("2d");
   if (ctx) {
     const accent = honorId === "hacksagon" ? "#EAAA00" : "#38BDF8";
-    const bg = honorId === "hacksagon" ? "#111626" : "#0B1626";
-    ctx.fillStyle = bg;
+    ctx.fillStyle = honorId === "hacksagon" ? "#161B2E" : "#0F1B2E";
     ctx.fillRect(0, 0, c.width, c.height);
 
-    // Woven diagonal nylon ribs
-    ctx.strokeStyle = "rgba(255,255,255,0.06)";
+    // Subtle fabric weave
+    ctx.strokeStyle = "rgba(255,255,255,0.08)";
     ctx.lineWidth = 3;
-    for (let y = -256; y < 768; y += 16) {
+    for (let y = -256; y < 768; y += 14) {
       ctx.beginPath();
       ctx.moveTo(0, y);
-      ctx.lineTo(256, y + 128);
+      ctx.lineTo(256, y + 110);
       ctx.stroke();
     }
 
-    // Center accent weave stripe
+    // Center braided ribbon stripe
     ctx.fillStyle = accent;
-    ctx.fillRect(108, 0, 40, 512);
-    ctx.fillStyle = "#080C18";
-    ctx.fillRect(114, 0, 28, 512);
+    ctx.fillRect(96, 0, 64, 512);
+    ctx.fillStyle = "#0B101D";
+    ctx.fillRect(106, 0, 44, 512);
 
     ctx.save();
     ctx.translate(128, 256);
     ctx.rotate(-Math.PI / 2);
     ctx.fillStyle = accent;
-    ctx.font = "700 22px monospace";
+    ctx.font = "800 26px monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    const stamp = honorId === "hacksagon" ? "HACKSAGON // 2026" : "IDEATHON // RCOEM TBI";
-    ctx.fillText(stamp, 0, 0);
+    ctx.fillText(
+      honorId === "hacksagon" ? "HACKSAGON // 2026" : "IDEATHON // RCOEM TBI",
+      0,
+      0
+    );
     ctx.restore();
   }
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(1, 3);
+  tex.repeat.set(1, 2.5);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
 function buildCardFaceTexture(honorId: HonorId, side: "front" | "back"): THREE.CanvasTexture {
   const c = document.createElement("canvas");
-  c.width = 768;
-  c.height = 1080;
+  c.width = 1024;
+  c.height = 1440;
   const ctx = c.getContext("2d");
 
   if (ctx) {
     const isHacksagon = honorId === "hacksagon";
     const accent = isHacksagon ? "#EAAA00" : "#38BDF8";
-    const secondary = isHacksagon ? "#F5C36C" : "#7DD3FC";
+    const secondary = isHacksagon ? "#FDE68A" : "#BAE6FD";
 
-    // Card obsidian slate base gradient
-    const bgGrad = ctx.createLinearGradient(0, 0, 768, 1080);
-    bgGrad.addColorStop(0, "#141B2E");
-    bgGrad.addColorStop(0.55, "#0B101D");
-    bgGrad.addColorStop(1, "#060911");
+    // Crisp slate base gradient
+    const bgGrad = ctx.createLinearGradient(0, 0, 1024, 1440);
+    bgGrad.addColorStop(0, "#1A2238");
+    bgGrad.addColorStop(0.5, "#0D1322");
+    bgGrad.addColorStop(1, "#070B14");
     ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, 768, 1080);
+    ctx.fillRect(0, 0, 1024, 1440);
 
-    // Subtle radial spotlight
-    const rad = ctx.createRadialGradient(384, 340, 40, 384, 340, 520);
-    rad.addColorStop(0, isHacksagon ? "rgba(234,170,0,0.22)" : "rgba(56,189,248,0.22)");
+    // Warm/cool ambient glow orb behind rank emblem
+    const rad = ctx.createRadialGradient(512, 430, 50, 512, 430, 620);
+    rad.addColorStop(0, isHacksagon ? "rgba(234,170,0,0.28)" : "rgba(56,189,248,0.28)");
     rad.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = rad;
-    ctx.fillRect(0, 0, 768, 1080);
+    ctx.fillRect(0, 0, 1024, 1440);
 
-    // Architectural grid hairlines
-    ctx.strokeStyle = "rgba(255,255,255,0.04)";
-    ctx.lineWidth = 1;
-    for (let x = 64; x < 768; x += 64) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, 1080);
-      ctx.stroke();
-    }
-    for (let y = 64; y < 1080; y += 64) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(768, y);
-      ctx.stroke();
-    }
-
-    // Top lanyard slot cutout visual + metallic collar
-    drawRoundedRect(ctx, 294, 42, 180, 30, 15);
-    ctx.fillStyle = "#04060B";
-    ctx.fill();
+    // Outer frame bevel
+    drawRoundedRect(ctx, 36, 36, 952, 1368, 48);
     ctx.strokeStyle = accent;
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 6;
     ctx.stroke();
 
-    // Outer anodized bevel frame
-    drawRoundedRect(ctx, 28, 28, 712, 1024, 38);
+    // Lanyard punch cutout visual
+    drawRoundedRect(ctx, 392, 58, 240, 36, 18);
+    ctx.fillStyle = "#04060C";
+    ctx.fill();
     ctx.strokeStyle = accent;
     ctx.lineWidth = 4;
     ctx.stroke();
 
     if (side === "front") {
-      // Top Holographic Ribbon Bar
-      const foil = ctx.createLinearGradient(64, 105, 704, 155);
-      foil.addColorStop(0, isHacksagon ? "#B45309" : "#0369A1");
+      // Event Header Foil Band
+      const foil = ctx.createLinearGradient(88, 140, 936, 200);
+      foil.addColorStop(0, isHacksagon ? "#D97706" : "#0284C7");
       foil.addColorStop(0.5, secondary);
       foil.addColorStop(1, accent);
-      drawRoundedRect(ctx, 64, 108, 640, 56, 14);
+      drawRoundedRect(ctx, 88, 138, 848, 72, 18);
       ctx.fillStyle = foil;
       ctx.fill();
 
-      ctx.fillStyle = "#07090F";
-      ctx.font = "800 26px monospace";
+      ctx.fillStyle = "#070A12";
+      ctx.font = "800 32px monospace";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(
-        isHacksagon ? "NATIONAL HACKATHON  ·  ABV-IIITM" : "RCOEM TECHNOLOGY BUSINESS INCUBATOR",
-        384,
-        136
+        isHacksagon ? "NATIONAL HACKATHON · ABV-IIITM" : "RCOEM TECHNOLOGY BUSINESS INCUBATOR",
+        512,
+        175
       );
 
-      // Rank Numeral Medallion Circle
+      // Large Bold Podium Seal
       ctx.beginPath();
-      ctx.arc(384, 315, 108, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(8, 12, 22, 0.85)";
+      ctx.arc(512, 420, 144, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(8, 12, 22, 0.9)";
       ctx.fill();
       ctx.strokeStyle = accent;
-      ctx.lineWidth = 5;
+      ctx.lineWidth = 7;
       ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(384, 315, 92, 0, Math.PI * 2);
-      ctx.setLineDash([10, 8]);
-      ctx.strokeStyle = "rgba(255,255,255,0.28)";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.setLineDash([]);
 
       ctx.fillStyle = accent;
-      ctx.font = "800 84px Georgia, serif";
-      ctx.fillText(isHacksagon ? "#02" : "#03", 384, 306);
-      ctx.fillStyle = "#E2E8F0";
-      ctx.font = "700 20px monospace";
-      ctx.fillText("2026 PODIUM", 384, 366);
+      ctx.font = "800 124px Georgia, serif";
+      ctx.fillText(isHacksagon ? "#2" : "#3", 512, 405);
+      ctx.fillStyle = "#F8FAFC";
+      ctx.font = "700 28px monospace";
+      ctx.fillText("2026 PODIUM", 512, 492);
 
-      // Competition Headline
+      // Main Title
       ctx.fillStyle = "#FFFFFF";
-      ctx.font = "700 58px Georgia, serif";
-      ctx.fillText(isHacksagon ? "HACKSAGON 2026" : "IDEATHON RCOEM", 384, 488);
+      ctx.font = "700 78px Georgia, serif";
+      ctx.fillText(isHacksagon ? "HACKSAGON 2026" : "IDEATHON RCOEM", 512, 650);
 
-      // Placement Badge Pill
-      drawRoundedRect(ctx, 184, 536, 400, 52, 26);
-      ctx.fillStyle = isHacksagon ? "rgba(234,170,0,0.16)" : "rgba(56,189,248,0.16)";
+      // Placement Pill
+      drawRoundedRect(ctx, 222, 712, 580, 70, 35);
+      ctx.fillStyle = isHacksagon ? "rgba(234,170,0,0.18)" : "rgba(56,189,248,0.18)";
       ctx.fill();
       ctx.strokeStyle = accent;
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 3.5;
       ctx.stroke();
 
       ctx.fillStyle = secondary;
-      ctx.font = "700 24px monospace";
-      ctx.fillText(isHacksagon ? "2ND PLACE WINNER" : "2ND RUNNER-UP", 384, 563);
+      ctx.font = "700 34px monospace";
+      ctx.fillText(isHacksagon ? "2ND PLACE WINNER" : "2ND RUNNER-UP", 512, 748);
 
-      // Divider
-      ctx.strokeStyle = "rgba(255,255,255,0.12)";
-      ctx.lineWidth = 2;
+      // Clean Divider
+      ctx.strokeStyle = "rgba(255,255,255,0.14)";
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.moveTo(68, 635);
-      ctx.lineTo(700, 635);
+      ctx.moveTo(88, 845);
+      ctx.lineTo(936, 845);
       ctx.stroke();
 
-      // Holder Identity Block
+      // Holder Name + Role
       ctx.textAlign = "left";
       ctx.fillStyle = "#94A3B8";
-      ctx.font = "600 20px monospace";
-      ctx.fillText("CREDENTIAL HOLDER", 68, 682);
+      ctx.font = "700 26px monospace";
+      ctx.fillText("CREDENTIAL HOLDER", 88, 908);
 
-      ctx.fillStyle = "#F8FAFC";
-      ctx.font = "700 42px system-ui, sans-serif";
-      ctx.fillText("HITEN BORKAR", 68, 732);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "700 58px system-ui, sans-serif";
+      ctx.fillText("HITEN BORKAR", 88, 976);
 
       ctx.fillStyle = accent;
-      ctx.font = "600 24px monospace";
-      ctx.fillText("SYSTEMS & IOT LEAD  //  RBU CSE", 68, 774);
+      ctx.font = "700 30px monospace";
+      ctx.fillText("SYSTEMS & IOT LEAD  //  RBU CSE", 88, 1034);
 
-      // Key Metric Pills Row
-      drawRoundedRect(ctx, 68, 822, 304, 96, 16);
-      ctx.fillStyle = "rgba(255,255,255,0.04)";
+      // Bottom Stat Strip
+      drawRoundedRect(ctx, 88, 1100, 408, 130, 20);
+      ctx.fillStyle = "rgba(255,255,255,0.05)";
       ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,0.12)";
+      ctx.strokeStyle = "rgba(255,255,255,0.14)";
+      ctx.lineWidth = 2;
       ctx.stroke();
 
-      drawRoundedRect(ctx, 396, 822, 304, 96, 16);
+      drawRoundedRect(ctx, 528, 1100, 408, 130, 20);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = "#94A3B8";
-      ctx.font = "600 18px monospace";
-      ctx.fillText("FIELD SCALE", 92, 852);
-      ctx.fillText("PROTOTYPE", 420, 852);
+      ctx.font = "600 24px monospace";
+      ctx.fillText("SCALE", 120, 1140);
+      ctx.fillText("PROJECT", 560, 1140);
 
       ctx.fillStyle = "#FFFFFF";
-      ctx.font = "700 26px system-ui, sans-serif";
-      ctx.fillText(isHacksagon ? "2,100+ Teams" : "TBI Finals", 92, 890);
-      ctx.fillText("Smart IV Drip", 420, 890);
+      ctx.font = "700 36px system-ui, sans-serif";
+      ctx.fillText(isHacksagon ? "2,100+ Teams" : "TBI Finals", 120, 1194);
+      ctx.fillText("Smart IV Drip", 560, 1194);
 
-      // Bottom Serial Barcode
-      ctx.fillStyle = "rgba(255,255,255,0.75)";
-      let bx = 68;
-      for (let i = 0; i < 44; i++) {
-        const w = (i * 7 + (isHacksagon ? 3 : 5)) % 4 === 0 ? 7 : 3;
-        ctx.fillRect(bx, 956, w, 48);
-        bx += w + 5;
+      // Barcode footer
+      ctx.fillStyle = "rgba(255,255,255,0.78)";
+      let bx = 88;
+      for (let i = 0; i < 42; i++) {
+        const w = (i * 7 + (isHacksagon ? 3 : 5)) % 4 === 0 ? 10 : 4;
+        ctx.fillRect(bx, 1280, w, 68);
+        bx += w + 7;
       }
       ctx.textAlign = "right";
       ctx.fillStyle = accent;
-      ctx.font = "700 22px monospace";
-      ctx.fillText(isHacksagon ? "PASS // HSG-02" : "PASS // TBI-03", 700, 982);
+      ctx.font = "700 30px monospace";
+      ctx.fillText(isHacksagon ? "PASS // HSG-02" : "PASS // TBI-03", 936, 1316);
     } else {
-      // Back Side: Hardware Blueprint & Verified Technical Spec
+      // Back Side: Hardware Blueprint Specs
       ctx.textAlign = "left";
       ctx.fillStyle = accent;
-      ctx.font = "700 24px monospace";
-      ctx.fillText("VERIFIED ENGINEERING PASS  //  BACK", 68, 134);
+      ctx.font = "700 30px monospace";
+      ctx.fillText("SYSTEM VERIFICATION  //  BACK", 88, 178);
 
       ctx.fillStyle = "#FFFFFF";
-      ctx.font = "700 44px Georgia, serif";
-      ctx.fillText("Smart IV Drip Monitor", 68, 198);
-
-      ctx.strokeStyle = "rgba(255,255,255,0.14)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(68, 240);
-      ctx.lineTo(700, 240);
-      ctx.stroke();
+      ctx.font = "700 58px Georgia, serif";
+      ctx.fillText("Smart IV Drip Monitor", 88, 260);
 
       const specs = isHacksagon
         ? [
-            ["EVENT", "Hacksagon 2026 (National)"],
-            ["RESULT", "2nd Place · 2,100+ Competitors"],
+            ["EVENT", "Hacksagon 2026 (ABV-IIITM)"],
+            ["RESULT", "2nd Place · 2,100+ Teams"],
             ["MCU", "ESP32 Dual-Core Wi-Fi / BLE"],
-            ["PROTOCOL", "MQTT Real-Time Telemetry Bus"],
-            ["SENSORS", "Load Cell Weight & Optical Drop"],
-            ["ACTUATION", "Auto-Valve Backflow Cut-Off"],
+            ["BUS", "MQTT Live Clinical Alerts"],
+            ["SAFETY", "Auto-Valve Backflow Stop"],
           ]
         : [
             ["EVENT", "RCOEM TBI Ideathon 2026"],
             ["RESULT", "2nd Runner-up Winner"],
-            ["FOCUS", "Patient Safety & Clinical Flow"],
-            ["CONTROL", "Automated Bubble & Backflow Stop"],
-            ["ALERTING", "Nurse Station Buzzer & Live UI"],
-            ["DEPLOY", "Hospital Bedside Prototype"],
+            ["FOCUS", "Automated Hospital Flow"],
+            ["HARDWARE", "Load Cell + Valve Actuator"],
+            ["IMPACT", "Real-Time Nurse Alerting"],
           ];
 
-      let sy = 310;
+      let sy = 380;
       for (const [k, v] of specs) {
-        drawRoundedRect(ctx, 68, sy - 32, 632, 76, 14);
-        ctx.fillStyle = "rgba(255,255,255,0.035)";
+        drawRoundedRect(ctx, 88, sy - 46, 848, 128, 18);
+        ctx.fillStyle = "rgba(255,255,255,0.045)";
         ctx.fill();
-        ctx.strokeStyle = "rgba(255,255,255,0.08)";
+        ctx.strokeStyle = "rgba(255,255,255,0.12)";
+        ctx.lineWidth = 2;
         ctx.stroke();
 
         ctx.fillStyle = accent;
-        ctx.font = "700 20px monospace";
-        ctx.fillText(k, 92, sy + 6);
+        ctx.font = "700 28px monospace";
+        ctx.fillText(k, 122, sy + 18);
 
-        ctx.fillStyle = "#F1F5F9";
-        ctx.font = "600 24px system-ui, sans-serif";
-        ctx.fillText(v, 250, sy + 6);
-        sy += 98;
+        ctx.fillStyle = "#F8FAFC";
+        ctx.font = "600 34px system-ui, sans-serif";
+        ctx.fillText(v, 330, sy + 18);
+        sy += 156;
       }
 
-      // Bottom holographic verified stamp
-      drawRoundedRect(ctx, 68, 924, 632, 82, 16);
-      ctx.fillStyle = "rgba(52, 211, 153, 0.12)";
+      drawRoundedRect(ctx, 88, 1210, 848, 114, 22);
+      ctx.fillStyle = "rgba(52, 211, 153, 0.14)";
       ctx.fill();
-      ctx.strokeStyle = "rgba(52, 211, 153, 0.45)";
+      ctx.strokeStyle = "rgba(52, 211, 153, 0.5)";
       ctx.stroke();
 
       ctx.fillStyle = "#34D399";
-      ctx.font = "700 24px monospace";
+      ctx.font = "700 30px monospace";
       ctx.textAlign = "center";
-      ctx.fillText("● DRAG & THROW  ·  CLICK TO FLIP SIDE", 384, 966);
+      ctx.fillText("● DRAG & THROW  ·  CLICK TO FLIP", 512, 1270);
     }
   }
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
+  tex.anisotropy = 8;
   return tex;
 }
 
 export function LanyardPass3D({
   honorId,
-  activePhotoCode,
   flipTrigger,
   onPassClick,
 }: LanyardPass3DProps) {
@@ -333,11 +302,10 @@ export function LanyardPass3D({
     flipTargetOffset: 0,
   });
 
-  // Trigger playful swing & texture update when honor or flipTrigger changes
   React.useEffect(() => {
     controlRef.current.honorId = honorId;
-    controlRef.current.swingImpulse = 0.085;
-    controlRef.current.spinImpulse = 0.22;
+    controlRef.current.swingImpulse = 0.08;
+    controlRef.current.spinImpulse = 0.19;
   }, [honorId]);
 
   React.useEffect(() => {
@@ -370,28 +338,28 @@ export function LanyardPass3D({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
+    renderer.toneMappingExposure = 1.24;
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 30);
-    camera.position.set(0, 0.1, 6.2);
+    camera.position.set(0.18, 0.05, 5.25);
+    camera.lookAt(0, 0, 0);
 
-    // Crisp studio 3-point lighting for laminated plastic sheen + metal clasp
-    scene.add(new THREE.AmbientLight(0xe2e8f0, 0.85));
+    // 3-point studio lighting so the beveled edge & card sheen read crisply in 3D
+    scene.add(new THREE.AmbientLight(0xe2e8f0, 0.95));
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
-    keyLight.position.set(2.8, 3.8, 5.2);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.5);
+    keyLight.position.set(3.2, 4.2, 5.5);
     scene.add(keyLight);
 
-    const rimLightGold = new THREE.DirectionalLight(0xeaaa00, 1.45);
-    rimLightGold.position.set(-3.5, 1.2, 2.4);
+    const rimLightGold = new THREE.DirectionalLight(0xeaaa00, 1.65);
+    rimLightGold.position.set(-3.8, 1.5, 2.5);
     scene.add(rimLightGold);
 
-    const rimLightCyan = new THREE.DirectionalLight(0x38bdf8, 1.35);
-    rimLightCyan.position.set(3.2, -1.6, -2.2);
+    const rimLightCyan = new THREE.DirectionalLight(0x38bdf8, 1.45);
+    rimLightCyan.position.set(3.5, -1.8, -2.2);
     scene.add(rimLightCyan);
 
-    // Cache textures for both honors so switching has zero GC/canvas stutter
     const texCache: Record<
       HonorId,
       { strap: THREE.CanvasTexture; front: THREE.CanvasTexture; back: THREE.CanvasTexture }
@@ -408,71 +376,79 @@ export function LanyardPass3D({
       },
     };
 
-    // ── Verlet Rope Chain (7 nodes from top pin y=2.25 down to card clasp) ──
-    const segCount = 6;
-    const segLen = 0.23;
-    const pinPos = new THREE.Vector3(0, 2.32, 0);
+    // Dual-strap V-yoke Verlet Pendulum
+    const segCount = 5;
+    const segLen = 0.25;
+    const pinTop = new THREE.Vector3(0, 2.38, 0);
+    const pinLeft = new THREE.Vector3(-0.62, 2.52, -0.18);
+    const pinRight = new THREE.Vector3(0.62, 2.52, 0.14);
+
     const nodes = Array.from({ length: segCount + 1 }, (_, i) => ({
-      pos: new THREE.Vector3(0, pinPos.y - i * segLen, 0),
-      prev: new THREE.Vector3(0, pinPos.y - i * segLen, 0),
+      pos: new THREE.Vector3(0, pinTop.y - i * segLen, 0),
+      prev: new THREE.Vector3(0, pinTop.y - i * segLen, 0),
     }));
 
     const strapMat = new THREE.MeshStandardMaterial({
       map: texCache[controlRef.current.honorId].strap,
-      roughness: 0.72,
-      metalness: 0.12,
+      roughness: 0.65,
+      metalness: 0.18,
     });
-    const curve = new THREE.CatmullRomCurve3(nodes.map((n) => n.pos.clone()));
-    const strapMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 22, 0.052, 8, false), strapMat);
-    scene.add(strapMesh);
 
-    // Top mounting stud
+    const leftCurve = new THREE.CatmullRomCurve3([
+      pinLeft.clone(),
+      new THREE.Vector3(),
+      nodes[segCount].pos.clone(),
+    ]);
+    const rightCurve = new THREE.CatmullRomCurve3([
+      pinRight.clone(),
+      new THREE.Vector3(),
+      nodes[segCount].pos.clone(),
+    ]);
+
+    const leftStrap = new THREE.Mesh(new THREE.TubeGeometry(leftCurve, 18, 0.048, 8, false), strapMat);
+    const rightStrap = new THREE.Mesh(new THREE.TubeGeometry(rightCurve, 18, 0.048, 8, false), strapMat);
+    scene.add(leftStrap, rightStrap);
+
+    // Metallic clasp & swivel assembly
     const metalMat = new THREE.MeshStandardMaterial({
-      color: 0xd1d5db,
-      metalness: 0.92,
-      roughness: 0.22,
+      color: 0xe2e8f0,
+      metalness: 0.94,
+      roughness: 0.18,
     });
-    const topPin = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.06, 20), metalMat);
-    topPin.rotation.x = Math.PI / 2;
-    topPin.position.copy(pinPos);
-    scene.add(topPin);
 
-    // Hanging badge rigid assembly anchored to last rope node
     const badgePivot = new THREE.Group();
     scene.add(badgePivot);
 
-    // Metal swivel ring + alligator clip
-    const ringMesh = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.022, 12, 24), metalMat);
-    ringMesh.position.set(0, -0.04, 0);
+    const ringMesh = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.025, 14, 28), metalMat);
+    ringMesh.position.set(0, -0.02, 0);
     badgePivot.add(ringMesh);
 
-    const claspMesh = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.075), metalMat);
-    claspMesh.position.set(0, -0.17, 0);
+    const claspMesh = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.18, 0.085), metalMat);
+    claspMesh.position.set(0, -0.16, 0);
     badgePivot.add(claspMesh);
 
-    // Laminated Double-Sided Competition Card
-    const cardW = 1.62;
-    const cardH = 2.28;
-    const cardThickness = 0.036;
+    const cardW = 1.92;
+    const cardH = 2.7;
+    const cardThickness = 0.055;
 
     const frontMat = new THREE.MeshPhysicalMaterial({
       map: texCache[controlRef.current.honorId].front,
-      roughness: 0.2,
-      metalness: 0.12,
+      roughness: 0.18,
+      metalness: 0.14,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.14,
+      clearcoatRoughness: 0.12,
     });
     const backMat = new THREE.MeshPhysicalMaterial({
       map: texCache[controlRef.current.honorId].back,
-      roughness: 0.22,
-      metalness: 0.12,
+      roughness: 0.2,
+      metalness: 0.14,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.16,
+      clearcoatRoughness: 0.14,
     });
     const edgeMat = new THREE.MeshStandardMaterial({
-      color: 0x1e293b,
-      metalness: 0.7,
-      roughness: 0.3,
+      color: 0xcbd5e1,
+      metalness: 0.85,
+      roughness: 0.24,
     });
 
     const cardBody = new THREE.Mesh(
@@ -482,12 +458,11 @@ export function LanyardPass3D({
     cardBody.position.set(0, -0.24 - cardH / 2, 0);
     badgePivot.add(cardBody);
 
-    // ── Pointer Grab / Flick / Spin Physics State ───────────────
     let dragging = false;
     let pointerStart = { x: 0, y: 0, moved: false };
     const pointerWorld = new THREE.Vector3();
     const grabOffset = new THREE.Vector3();
-    let spinYaw = 0;
+    let spinYaw = 0.24; // slight angled rest so 3D depth & metallic bezel catch light right away
     let spinVel = 0;
     let cardRoll = 0;
     let cardPitch = 0;
@@ -510,8 +485,7 @@ export function LanyardPass3D({
       dragging = true;
       pointerStart = { x: e.clientX, y: e.clientY, moved: false };
       screenToWorldAtZ0(e.clientX, e.clientY, pointerWorld);
-      const tip = nodes[segCount].pos;
-      grabOffset.copy(tip).sub(pointerWorld);
+      grabOffset.copy(nodes[segCount].pos).sub(pointerWorld);
       canvas.setPointerCapture?.(e.pointerId);
     };
 
@@ -525,8 +499,7 @@ export function LanyardPass3D({
       }
       const prevX = pointerWorld.x;
       screenToWorldAtZ0(e.clientX, e.clientY, pointerWorld);
-      const vx = pointerWorld.x - prevX;
-      spinVel += vx * 0.45;
+      spinVel += (pointerWorld.x - prevX) * 0.48;
     };
 
     const onPointerUp = (e: PointerEvent) => {
@@ -534,7 +507,6 @@ export function LanyardPass3D({
       dragging = false;
       canvas.releasePointerCapture?.(e.pointerId);
       if (!pointerStart.moved) {
-        // Quick click spins 180deg to show back/front & toggles callback if needed
         spinVel += 0.25;
         controlRef.current.flipTargetOffset += Math.PI;
         onPassClick?.();
@@ -545,10 +517,9 @@ export function LanyardPass3D({
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerup", onPointerUp);
 
-    // ResizeObserver & Visibility Pause
     const handleResize = () => {
       const w = container.clientWidth || 380;
-      const h = container.clientHeight || 420;
+      const h = container.clientHeight || 460;
       renderer?.setSize(w, h, false);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
@@ -575,7 +546,6 @@ export function LanyardPass3D({
       if (!isVisible || !renderer) return;
       time += 0.016;
 
-      // Sync honor textures cleanly when switched
       if (appliedHonor !== controlRef.current.honorId) {
         appliedHonor = controlRef.current.honorId;
         const set = texCache[appliedHonor];
@@ -601,10 +571,9 @@ export function LanyardPass3D({
         controlRef.current.spinImpulse = 0;
       }
 
-      // Verlet integration
       const damping = 0.985;
-      const gravityY = -0.019;
-      const breezeX = Math.sin(time * 1.45) * 0.00055;
+      const gravityY = -0.02;
+      const breezeX = Math.sin(time * 1.4) * 0.00045;
 
       for (let i = 1; i <= segCount; i++) {
         const n = nodes[i];
@@ -619,15 +588,20 @@ export function LanyardPass3D({
 
       if (dragging) {
         const tip = nodes[segCount];
-        const targetX = THREE.MathUtils.clamp(pointerWorld.x + grabOffset.x, -1.6, 1.6);
-        const targetY = THREE.MathUtils.clamp(pointerWorld.y + grabOffset.y, -0.25, 2.0);
-        tip.pos.x = THREE.MathUtils.lerp(tip.pos.x, targetX, 0.45);
-        tip.pos.y = THREE.MathUtils.lerp(tip.pos.y, targetY, 0.45);
+        tip.pos.x = THREE.MathUtils.lerp(
+          tip.pos.x,
+          THREE.MathUtils.clamp(pointerWorld.x + grabOffset.x, -1.65, 1.65),
+          0.46
+        );
+        tip.pos.y = THREE.MathUtils.lerp(
+          tip.pos.y,
+          THREE.MathUtils.clamp(pointerWorld.y + grabOffset.y, -0.1, 2.0),
+          0.46
+        );
       }
 
-      // Distance constraints (keep woven strap taut)
       for (let iter = 0; iter < 8; iter++) {
-        nodes[0].pos.copy(pinPos);
+        nodes[0].pos.copy(pinTop);
         for (let i = 0; i < segCount; i++) {
           const a = nodes[i].pos;
           const b = nodes[i + 1].pos;
@@ -643,28 +617,45 @@ export function LanyardPass3D({
         }
       }
 
-      // Update rope tube geometry along current Verlet chain
-      for (let i = 0; i <= segCount; i++) {
-        curve.points[i].copy(nodes[i].pos);
-      }
-      strapMesh.geometry.dispose();
-      strapMesh.geometry = new THREE.TubeGeometry(curve, 22, 0.052, 8, false);
-
-      // Update rigid badge orientation from rope tangent & spin velocity
       const tip = nodes[segCount].pos;
+      const mid = nodes[Math.floor(segCount / 2)].pos;
+      leftCurve.points[0].copy(pinLeft);
+      leftCurve.points[1].set(
+        (pinLeft.x + mid.x) * 0.52,
+        (pinLeft.y + mid.y) * 0.5,
+        (pinLeft.z + mid.z) * 0.5
+      );
+      leftCurve.points[2].copy(tip);
+
+      rightCurve.points[0].copy(pinRight);
+      rightCurve.points[1].set(
+        (pinRight.x + mid.x) * 0.52,
+        (pinRight.y + mid.y) * 0.5,
+        (pinRight.z + mid.z) * 0.5
+      );
+      rightCurve.points[2].copy(tip);
+
+      leftStrap.geometry.dispose();
+      leftStrap.geometry = new THREE.TubeGeometry(leftCurve, 18, 0.048, 8, false);
+      rightStrap.geometry.dispose();
+      rightStrap.geometry = new THREE.TubeGeometry(rightCurve, 18, 0.048, 8, false);
+
       const preTip = nodes[segCount - 1].pos;
       const dx = tip.x - preTip.x;
       const dy = Math.min(tip.y - preTip.y, -0.05);
-      const targetRoll = THREE.MathUtils.clamp(Math.atan2(dx, -dy) * 0.72, -0.58, 0.58);
-      cardRoll = THREE.MathUtils.lerp(cardRoll, targetRoll, 0.16);
-      cardPitch = THREE.MathUtils.lerp(cardPitch, (tip.z - preTip.z) * 0.8 + 0.05, 0.14);
+      cardRoll = THREE.MathUtils.lerp(
+        cardRoll,
+        THREE.MathUtils.clamp(Math.atan2(dx, -dy) * 0.72, -0.58, 0.58),
+        0.16
+      );
+      cardPitch = THREE.MathUtils.lerp(cardPitch, (tip.z - preTip.z) * 0.8 + 0.04, 0.14);
 
       spinYaw += spinVel;
       spinVel *= 0.94;
-      // Gentle resting spring pull toward the nearest front/back facing angle
-      const restSnap = Math.round(spinYaw / Math.PI) * Math.PI;
-      if (!dragging && Math.abs(spinVel) < 0.03) {
-        spinYaw = THREE.MathUtils.lerp(spinYaw, restSnap, 0.045);
+      const sideIndex = Math.round(spinYaw / Math.PI);
+      const restSnap = sideIndex * Math.PI + (sideIndex % 2 === 0 ? 0.22 : -0.22);
+      if (!dragging && Math.abs(spinVel) < 0.025) {
+        spinYaw = THREE.MathUtils.lerp(spinYaw, restSnap, 0.04);
       }
 
       badgePivot.position.copy(tip);
@@ -682,7 +673,8 @@ export function LanyardPass3D({
       canvas.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
-      strapMesh.geometry.dispose();
+      leftStrap.geometry.dispose();
+      rightStrap.geometry.dispose();
       strapMat.dispose();
       Object.values(texCache).forEach((entry) => {
         entry.strap.dispose();
@@ -695,13 +687,13 @@ export function LanyardPass3D({
   }, [onPassClick]);
 
   return (
-    <div className="ach-lanyard-stage">
+    <div className="ach-lanyard-free">
       <div className="ach-lanyard-stage__glow" aria-hidden="true" />
       <div ref={hostRef} className="ach-lanyard-stage__host" />
-      <div className="ach-lanyard-stage__hud">
+      <div className="ach-lanyard-free__bar">
         <span className="ach-lanyard-stage__tag">
           <span className="ach-gesture-hint__dot" />
-          3D PHYSICS LANYARD · EVD // {activePhotoCode}
+          Drag &amp; Throw · Click Pass
         </span>
         <button
           type="button"
