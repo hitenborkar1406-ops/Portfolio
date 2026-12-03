@@ -2349,7 +2349,7 @@
     background: 'transparent',
     strapColor: tokens.strapColor,
     cardColor: tokens.cardColor,
-    image: { src: 'assets/avatar.jpg', alt: 'Hiten Borkar' },
+    image: { src: 'assets/avatar.jpg?v=20261203', alt: 'Hiten Borkar' },
     imageOffsetY: 0,
     size: 270,
     ropeLength: 26,

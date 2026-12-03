@@ -136,7 +136,7 @@ function HeroRightCard() {
         <div className="hero-auth-portrait-wrap">
           <div className="hero-auth-pixel-stage">
             <PixelReveal
-              imageSrc="assets/avatar.jpg"
+              imageSrc="assets/avatar.jpg?v=20261203"
               gridSize={14}
               transitionColor="#0a0d16"
               edgeHeight={18}

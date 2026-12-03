@@ -248,6 +248,7 @@ export default function PixelReveal({
                         width: "100%",
                         height: "100%",
                         objectFit: "cover",
+                        objectPosition: "center 18%",
                         display: "block",
                         userSelect: "none",
                         pointerEvents: "none",
