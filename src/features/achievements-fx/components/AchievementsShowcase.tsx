@@ -1,5 +1,7 @@
 import * as React from "react";
-import { HonorId, LanyardPass3D } from "./LanyardPass3D";
+import { BorderBeam } from "../../hero-showcase/components/BorderBeam";
+
+export type HonorId = "hacksagon" | "ideathon";
 
 export interface ExhibitionPhoto {
   id: string;
@@ -12,6 +14,7 @@ export interface ExhibitionPhoto {
 
 export interface HonorSpec {
   id: HonorId;
+  index: string;
   rankLabel: string;
   year: string;
   organization: string;
@@ -24,6 +27,7 @@ export interface HonorSpec {
 const HONORS: HonorSpec[] = [
   {
     id: "hacksagon",
+    index: "01",
     rankLabel: "2nd Place Winner",
     year: "2026",
     organization: "National Hackathon · ABV-IIITM",
@@ -32,13 +36,14 @@ const HONORS: HonorSpec[] = [
     summary:
       "Secured 2nd place nationwide out of 2,100+ participants by engineering an automated ESP32 + MQTT Smart IV Drip Monitoring prototype with real-time clinical telemetry.",
     metrics: [
-      { label: "Standing", value: "2nd / 2,100+" },
-      { label: "Prototype", value: "Smart IV Drip" },
-      { label: "Core Stack", value: "ESP32 · MQTT" },
+      { label: "Field", value: "2,100+ Teams" },
+      { label: "System", value: "Smart IV Drip" },
+      { label: "Stack", value: "ESP32 · MQTT" },
     ],
   },
   {
     id: "ideathon",
+    index: "02",
     rankLabel: "2nd Runner-up",
     year: "2026",
     organization: "Technology Business Incubator",
@@ -47,9 +52,9 @@ const HONORS: HonorSpec[] = [
     summary:
       "Awarded 2nd Runner-up at the RCOEM TBI Ideathon for pitching a hospital-ready automated drip flow controller with blood-backflow prevention and nurse alerting.",
     metrics: [
-      { label: "Standing", value: "2nd Runner-up" },
-      { label: "Panel", value: "RCOEM TBI" },
-      { label: "Safety", value: "Auto-Valve Control" },
+      { label: "Stage", value: "2nd Runner-up" },
+      { label: "Jury", value: "RCOEM TBI" },
+      { label: "Focus", value: "Patient Safety" },
     ],
   },
 ];
@@ -84,12 +89,18 @@ const EVIDENCE_PHOTOS: ExhibitionPhoto[] = [
 export function AchievementsShowcase() {
   const [activePhotoIdx, setActivePhotoIdx] = React.useState(0);
   const [lightboxOpen, setLightboxOpen] = React.useState(false);
-  const [flipTrigger, setFlipTrigger] = React.useState(0);
+  const [lensEnabled, setLensEnabled] = React.useState(true);
+  const [lensPos, setLensPos] = React.useState({
+    xPct: 50,
+    yPct: 50,
+    px: 0,
+    py: 0,
+    active: false,
+  });
 
   const activePhoto = EVIDENCE_PHOTOS[activePhotoIdx] || EVIDENCE_PHOTOS[0];
   const activeHonor =
     HONORS.find((h) => h.id === activePhoto.honorId) || HONORS[0];
-  const activeHonorIdx = HONORS.findIndex((h) => h.id === activeHonor.id);
 
   const selectHonor = React.useCallback((honorId: HonorId) => {
     const idx = EVIDENCE_PHOTOS.findIndex((p) => p.honorId === honorId);
@@ -117,26 +128,31 @@ export function AchievementsShowcase() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [lightboxOpen, stepPhoto]);
 
+  const handleStageMouseMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (!lensEnabled || e.pointerType === "touch") return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    setLensPos({
+      xPct: (px / rect.width) * 100,
+      yPct: (py / rect.height) * 100,
+      px,
+      py,
+      active: true,
+    });
+  };
+
   return (
     <div
-      className="ach-vault"
+      className="ach-showcase-pro"
       style={{ "--ach-accent": activeHonor.accentColor } as React.CSSProperties}
     >
-      {/* Top Floating Honor Selector */}
-      <div className="ach-topbar">
-        <div
-          className="ach-pill-dock"
-          role="tablist"
-          aria-label="Competition honors"
-        >
-          <span
-            className="ach-pill-dock__slider"
-            aria-hidden="true"
-            style={{
-              transform: `translateX(${activeHonorIdx * 100}%)`,
-            }}
-          />
-          {HONORS.map((honor, idx) => {
+      {/* Asymmetric 12-Col Editorial Grid (Transparent over WebGL Glitter Backdrop) */}
+      <div className="ach-pro-grid">
+        {/* Left Column: Stacked Competition Index Cards (Both Always Visible) */}
+        <div className="ach-pro-index" role="tablist" aria-label="Competition honors">
+          {HONORS.map((honor) => {
             const isSelected = activeHonor.id === honor.id;
             return (
               <button
@@ -144,119 +160,151 @@ export function AchievementsShowcase() {
                 type="button"
                 role="tab"
                 aria-selected={isSelected}
-                className={`ach-pill-dock__btn${isSelected ? " is-active" : ""}`}
+                className={`ach-index-card${isSelected ? " is-active" : ""}`}
+                style={{ "--card-accent": honor.accentColor } as React.CSSProperties}
                 onClick={() => selectHonor(honor.id)}
               >
-                <span className="ach-pill-dock__num">0{idx + 1}</span>
-                <span className="ach-pill-dock__label">{honor.title}</span>
-                <span className="ach-pill-dock__badge">{honor.rankLabel}</span>
+                <span className="ach-index-card__spine" aria-hidden="true" />
+                <div className="ach-index-card__top">
+                  <span className="ach-index-card__meta">
+                    {honor.index} · {honor.organization}
+                  </span>
+                  <span className="ach-index-card__year">{honor.year}</span>
+                </div>
+
+                <div className="ach-index-card__title-row">
+                  <h3 className="ach-index-card__title">{honor.title}</h3>
+                  <span className="ach-index-card__badge">{honor.rankLabel}</span>
+                </div>
+
+                {isSelected && (
+                  <div className="ach-index-card__details">
+                    <p className="ach-index-card__summary">{honor.summary}</p>
+                    <dl className="ach-index-card__metrics">
+                      {honor.metrics.map((m) => (
+                        <div key={m.label}>
+                          <dt>{m.label}</dt>
+                          <dd>{m.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                )}
               </button>
             );
           })}
-        </div>
-      </div>
 
-      {/* Open Transparent Two-Column Showcase (Zero nested dark box clutter) */}
-      <div className="ach-open-stage">
-        {/* Left: Free-Floating 3D Dual-Strap Lanyard Pass */}
-        <div className="ach-open-stage__lanyard">
-          <LanyardPass3D
-            honorId={activeHonor.id}
-            activePhotoCode={activePhoto.code}
-            flipTrigger={flipTrigger}
-            onPassClick={() => setFlipTrigger((t) => t + 1)}
-          />
-        </div>
-
-        {/* Right: Clean Editorial Story + Metrics Strip + Uncluttered Photo Frame */}
-        <div className="ach-open-stage__content" aria-live="polite">
-          <header className="ach-editorial-head">
-            <span className="ach-stage__org">{activeHonor.organization}</span>
-            <div className="ach-cinema__title-line">
-              <h3 className="ach-stage__title">{activeHonor.title}</h3>
-              <span className="ach-stage__pill">{activeHonor.rankLabel}</span>
-            </div>
-            <p className="ach-stage__summary">{activeHonor.summary}</p>
-          </header>
-
-          <dl className="ach-clean-metrics">
-            {activeHonor.metrics.map((m) => (
-              <div key={m.label} className="ach-clean-metrics__item">
-                <dt>{m.label}</dt>
-                <dd>{m.value}</dd>
-              </div>
-            ))}
-          </dl>
-
-          <div className="ach-gallery-clean">
+          <div className="ach-pro-tools">
             <button
               type="button"
-              className="ach-photo-frame"
+              className={`ach-tool-btn${lensEnabled ? " is-on" : ""}`}
+              onClick={() => setLensEnabled((v) => !v)}
+              aria-pressed={lensEnabled}
+            >
+              <span className="ach-tool-btn__dot" aria-hidden="true" />
+              <span>Optical Lens {lensEnabled ? "On" : "Off"}</span>
+            </button>
+            <button
+              type="button"
+              className="ach-tool-btn"
               onClick={() => setLightboxOpen(true)}
-              aria-label={`Inspect photo: ${activePhoto.caption}`}
+            >
+              Fullscreen ↗
+            </button>
+          </div>
+        </div>
+
+        {/* Right Column: Optical Lens Stage + 3-Up Widescreen Thumbnail Gallery */}
+        <div className="ach-pro-stage">
+          <BorderBeam
+            color={activeHonor.accentColor}
+            length={20}
+            thickness={1.4}
+            speed={7}
+            style={{ borderRadius: "20px" }}
+          >
+            <button
+              type="button"
+              className="ach-lens-frame"
+              onPointerMove={handleStageMouseMove}
+              onPointerLeave={() =>
+                setLensPos((p) => ({ ...p, active: false }))
+              }
+              onClick={() => setLightboxOpen(true)}
+              aria-label={`Inspect photo in lightbox: ${activePhoto.caption}`}
             >
               <img
                 key={activePhoto.id}
                 src={activePhoto.src}
                 alt={activePhoto.caption}
-                className="ach-photo-frame__img"
+                className="ach-lens-frame__img"
               />
-              <span className="ach-photo-frame__vignette" aria-hidden="true" />
-              <span className="ach-photo-frame__bar">
-                <span className="ach-photo-frame__caption">
+
+              {/* Optical Magnifier Lens Overlay */}
+              {lensEnabled && lensPos.active && (
+                <div
+                  className="ach-optical-lens"
+                  aria-hidden="true"
+                  style={{
+                    left: `${lensPos.px}px`,
+                    top: `${lensPos.py}px`,
+                    backgroundImage: `url(${activePhoto.src})`,
+                    backgroundPosition: `${lensPos.xPct}% ${lensPos.yPct}%`,
+                  }}
+                >
+                  <span className="ach-optical-lens__tag">2.0× ZOOM</span>
+                </div>
+              )}
+
+              <span className="ach-lens-frame__vignette" aria-hidden="true" />
+              <span className="ach-lens-frame__bar">
+                <span className="ach-lens-frame__code">
+                  EVD // {activePhoto.code}
+                </span>
+                <span className="ach-lens-frame__caption">
                   {activePhoto.caption}
                 </span>
-                <span className="ach-photo-frame__zoom">Inspect ↗</span>
+                <span className="ach-lens-frame__hint">
+                  {lensEnabled ? "Hover to magnify · Click fullscreen" : "Click fullscreen ↗"}
+                </span>
               </span>
             </button>
+          </BorderBeam>
 
-            <div className="ach-gallery-controls">
-              <div className="ach-gallery-thumbs" role="tablist" aria-label="Evidence photos">
-                {EVIDENCE_PHOTOS.map((photo, idx) => {
-                  const isCurrent = idx === activePhotoIdx;
-                  return (
-                    <button
-                      key={photo.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isCurrent}
-                      className={`ach-thumb-pill${isCurrent ? " is-current" : ""}`}
-                      onClick={() => setActivePhotoIdx(idx)}
-                    >
-                      <img src={photo.src} alt="" aria-hidden="true" loading="lazy" />
-                      <span>{photo.shortLabel}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="ach-gallery-stepper">
+          {/* 3-Up Clean Widescreen Thumbnail Selector Strip */}
+          <div className="ach-pro-thumbs" role="tablist" aria-label="Evidence photos">
+            {EVIDENCE_PHOTOS.map((photo, idx) => {
+              const isCurrent = idx === activePhotoIdx;
+              const thumbHonor = HONORS.find((h) => h.id === photo.honorId);
+              return (
                 <button
+                  key={photo.id}
                   type="button"
-                  className="ach-cinema__arrow"
-                  onClick={() => stepPhoto(-1)}
-                  aria-label="Previous photo"
+                  role="tab"
+                  aria-selected={isCurrent}
+                  className={`ach-wide-thumb${isCurrent ? " is-current" : ""}`}
+                  style={
+                    {
+                      "--thumb-accent": thumbHonor?.accentColor || "#EAAA00",
+                    } as React.CSSProperties
+                  }
+                  onClick={() => setActivePhotoIdx(idx)}
                 >
-                  ←
+                  <div className="ach-wide-thumb__media">
+                    <img src={photo.src} alt={photo.shortLabel} loading="lazy" />
+                  </div>
+                  <div className="ach-wide-thumb__meta">
+                    <span className="ach-wide-thumb__code">{photo.code}</span>
+                    <span className="ach-wide-thumb__label">{photo.shortLabel}</span>
+                  </div>
                 </button>
-                <span className="ach-coverflow__counter">
-                  0{activePhotoIdx + 1} / 0{EVIDENCE_PHOTOS.length}
-                </span>
-                <button
-                  type="button"
-                  className="ach-cinema__arrow"
-                  onClick={() => stepPhoto(1)}
-                  aria-label="Next photo"
-                >
-                  →
-                </button>
-              </div>
-            </div>
+              );
+            })}
           </div>
         </div>
       </div>
 
-      {/* Lightbox Modal */}
+      {/* Esc / Keyboard Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="ach-lightbox"
