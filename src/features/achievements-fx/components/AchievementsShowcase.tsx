@@ -3,7 +3,7 @@ import { BorderBeam } from "../../hero-showcase/components/BorderBeam";
 
 export type HonorId = "hacksagon" | "ideathon";
 
-export interface ExhibitionCard {
+export interface ExhibitionPhoto {
   id: string;
   honorId: HonorId;
   code: string;
@@ -11,6 +11,8 @@ export interface ExhibitionCard {
   tagLabel: string;
   caption: string;
   src: string;
+  orientation: "portrait" | "landscape";
+  objectPosition: string;
 }
 
 export interface HonorSpec {
@@ -21,6 +23,8 @@ export interface HonorSpec {
   organization: string;
   title: string;
   accentColor: string;
+  percentileLabel: string;
+  percentileValue: number;
   summary: string;
   metrics: { label: string; value: string }[];
 }
@@ -34,12 +38,14 @@ const HONORS: HonorSpec[] = [
     organization: "National Hackathon · ABV-IIITM",
     title: "Hacksagon 2026",
     accentColor: "#EAAA00",
+    percentileLabel: "Top 0.1% Nationally · 2,100+ Competitors",
+    percentileValue: 96,
     summary:
       "Secured 2nd place nationwide out of 2,100+ competitors for engineering an automated ESP32 + MQTT Smart IV Drip Monitoring prototype with real-time clinical telemetry.",
     metrics: [
       { label: "Field Scale", value: "2,100+ Teams" },
-      { label: "System", value: "Smart IV Drip" },
-      { label: "Hardware", value: "ESP32 · MQTT" },
+      { label: "Prototype", value: "Smart IV Drip" },
+      { label: "Telemetry", value: "ESP32 · MQTT" },
     ],
   },
   {
@@ -47,68 +53,64 @@ const HONORS: HonorSpec[] = [
     rankDisplay: "03",
     rankLabel: "2nd Runner-up",
     year: "2026",
-    organization: "Technology Business Incubator",
+    organization: "RCOEM TBI · Team CYBERSTER",
     title: "Ideathon RCOEM TBI",
     accentColor: "#38BDF8",
+    percentileLabel: "Podium Finish · ₹5,000 Award",
+    percentileValue: 94,
     summary:
-      "Awarded 2nd Runner-up at the RCOEM TBI Ideathon for presenting a hospital-ready automated drip flow controller with blood-backflow prevention and nurse alerting.",
+      "Awarded 2nd Runner-up with a ₹5,000 prize at the RCOEM Technology Business Incubator as Team CYBERSTER for pitching a hospital-ready IV safety & auto-cutoff controller.",
     metrics: [
       { label: "Standing", value: "2nd Runner-up" },
+      { label: "Award", value: "₹5,000 Prize" },
       { label: "Jury", value: "RCOEM TBI" },
-      { label: "Safety", value: "Auto-Valve" },
     ],
   },
 ];
 
-const CARDS: ExhibitionCard[] = [
+const PHOTOS: ExhibitionPhoto[] = [
   {
     id: "hacksagon-podium",
     honorId: "hacksagon",
     code: "01",
-    shortLabel: "Team Podium",
+    shortLabel: "Podium",
     tagLabel: "HACKSAGON · 2ND PLACE",
-    caption: "2nd Place Podium — Hacksagon 2026 (2,100+ Participants)",
+    caption: "2nd Place Podium — Team Bandwidth Biotics",
     src: "assets/images/HACKSAGON_TEAM_MAIN_IMAGE.jpeg",
+    orientation: "portrait",
+    objectPosition: "center 18%",
   },
   {
     id: "hacksagon-demo",
     honorId: "hacksagon",
     code: "02",
-    shortLabel: "Hardware Demo",
-    tagLabel: "SMART IV · PROTOTYPE DEMO",
-    caption: "Live Hardware & Telemetry Demo — Smart IV Drip System",
+    shortLabel: "Demo",
+    tagLabel: "SMART IV · PROTOTYPE",
+    caption: "Live Hardware Rig & MQTT Telemetry Demo",
     src: "assets/images/HACKSAGON_SOLO_IMAGE.jpeg",
+    orientation: "portrait",
+    objectPosition: "center 14%",
   },
   {
     id: "ideathon-stage",
     honorId: "ideathon",
     code: "03",
-    shortLabel: "Ideathon Award",
-    tagLabel: "IDEATHON TBI · 2ND RUNNER-UP",
-    caption: "2nd Runner-up Presentation — RCOEM TBI Ideathon",
+    shortLabel: "Stage",
+    tagLabel: "RCOEM TBI · 2ND RUNNER-UP",
+    caption: "Team CYBERSTER — 2nd Runner-up Presentation",
     src: "assets/images/IDEATHON_IMAGE.jpeg",
+    orientation: "landscape",
+    objectPosition: "center 32%",
   },
 ];
 
 export function AchievementsShowcase() {
-  const [activeIdx, setActiveIdx] = React.useState(0);
+  const [activeHonorId, setActiveHonorId] = React.useState<HonorId>("hacksagon");
   const [lightboxIdx, setLightboxIdx] = React.useState<number | null>(null);
-  const [dragOffset, setDragOffset] = React.useState({ x: 0, y: 0 });
-  const [isDragging, setIsDragging] = React.useState(false);
-  const [hoverTilt, setHoverTilt] = React.useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
-  const dragStartRef = React.useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const [hoveredId, setHoveredId] = React.useState<string | null>(null);
 
-  const frontCard = CARDS[activeIdx] || CARDS[0];
-  const activeHonor = HONORS.find((h) => h.id === frontCard.honorId) || HONORS[0];
-
-  const stepCard = React.useCallback((delta: number) => {
-    setActiveIdx((prev) => (prev + delta + CARDS.length) % CARDS.length);
-  }, []);
-
-  const selectHonor = React.useCallback((honorId: HonorId) => {
-    const matchIdx = CARDS.findIndex((c) => c.honorId === honorId);
-    if (matchIdx >= 0) setActiveIdx(matchIdx);
-  }, []);
+  const activeHonor = HONORS.find((h) => h.id === activeHonorId) || HONORS[0];
+  const visiblePhotos = PHOTOS.filter((p) => p.honorId === activeHonorId);
 
   React.useEffect(() => {
     if (lightboxIdx === null) return;
@@ -116,69 +118,21 @@ export function AchievementsShowcase() {
       if (e.key === "Escape") {
         setLightboxIdx(null);
       } else if (e.key === "ArrowRight") {
-        setLightboxIdx((p) => (p === null ? null : (p + 1) % CARDS.length));
+        setLightboxIdx((p) => (p === null ? null : (p + 1) % PHOTOS.length));
       } else if (e.key === "ArrowLeft") {
-        setLightboxIdx((p) => (p === null ? null : (p - 1 + CARDS.length) % CARDS.length));
+        setLightboxIdx((p) => (p === null ? null : (p - 1 + PHOTOS.length) % PHOTOS.length));
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [lightboxIdx]);
 
-  const onFrontPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0 && e.pointerType === "mouse") return;
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-    dragStartRef.current = { x: e.clientX, y: e.clientY, moved: false };
-    setIsDragging(true);
-    setDragOffset({ x: 0, y: 0 });
+  const openPhotoLightbox = (photoId: string) => {
+    const idx = PHOTOS.findIndex((p) => p.id === photoId);
+    if (idx !== -1) setLightboxIdx(idx);
   };
 
-  const onFrontPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    if (rect.width > 0 && rect.height > 0 && e.pointerType !== "touch") {
-      const px = (e.clientX - rect.left) / rect.width;
-      const py = (e.clientY - rect.top) / rect.height;
-      setHoverTilt({
-        rx: (0.5 - py) * 5.5,
-        ry: (px - 0.5) * 6.5,
-        gx: px * 100,
-        gy: py * 100,
-        active: true,
-      });
-    }
-
-    if (!dragStartRef.current) return;
-    const dx = e.clientX - dragStartRef.current.x;
-    const dy = (e.clientY - dragStartRef.current.y) * 0.25;
-    if (Math.abs(dx) > 9 || Math.abs(dy) > 9) {
-      dragStartRef.current.moved = true;
-    }
-    setDragOffset({ x: dx, y: dy });
-  };
-
-  const onFrontPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragStartRef.current) return;
-    e.currentTarget.releasePointerCapture?.(e.pointerId);
-    const moved = dragStartRef.current.moved;
-    const finalDx = dragOffset.x;
-    dragStartRef.current = null;
-    setIsDragging(false);
-    setDragOffset({ x: 0, y: 0 });
-
-    if (finalDx < -52) {
-      stepCard(1);
-    } else if (finalDx > 52) {
-      stepCard(-1);
-    } else if (!moved) {
-      setLightboxIdx(activeIdx);
-    }
-  };
-
-  const onFrontPointerLeave = () => {
-    setHoverTilt((prev) => ({ ...prev, rx: 0, ry: 0, active: false }));
-  };
-
-  const activeLightbox = lightboxIdx !== null ? CARDS[lightboxIdx] : null;
+  const activeLightbox = lightboxIdx !== null ? PHOTOS[lightboxIdx] : null;
   const activeLightboxHonor = activeLightbox
     ? HONORS.find((h) => h.id === activeLightbox.honorId) || HONORS[0]
     : null;
@@ -188,213 +142,162 @@ export function AchievementsShowcase() {
       className="ach-showcase-stage"
       style={{ "--ach-accent": activeHonor.accentColor } as React.CSSProperties}
     >
-      {/* Clean Open Asymmetric Grid (Transparent over WebGL Starlight) */}
-      <div className="ach-editorial-split">
-        {/* Left Column: Honor Selector Pills + Giant Rank Typography + Stats */}
-        <div className="ach-editorial-left" aria-live="polite">
-          <div className="ach-honor-pills" role="tablist" aria-label="Honors filter">
-            {HONORS.map((honor) => {
-              const selected = honor.id === activeHonor.id;
-              return (
-                <button
-                  key={honor.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  className={`ach-honor-pill${selected ? " is-active" : ""}`}
-                  style={{ "--pill-accent": honor.accentColor } as React.CSSProperties}
-                  onClick={() => selectHonor(honor.id)}
-                >
-                  <span className="ach-honor-pill__dot" aria-hidden="true" />
-                  <span>{honor.title}</span>
-                  <span className="ach-honor-pill__year">{honor.rankLabel}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="ach-rank-hero">
-            <span className="ach-rank-hero__num" aria-hidden="true">
-              #{activeHonor.rankDisplay}
-            </span>
-            <div className="ach-rank-hero__titles">
-              <span className="ach-rank-hero__org">
-                {activeHonor.organization} · {activeHonor.year}
-              </span>
-              <h3 className="ach-rank-hero__title">{activeHonor.title}</h3>
-            </div>
-          </div>
-
-          <p className="ach-rank-hero__summary">{activeHonor.summary}</p>
-
-          <dl className="ach-clean-stats">
-            {activeHonor.metrics.map((m) => (
-              <div key={m.label} className="ach-clean-stats__cell">
-                <dt>{m.label}</dt>
-                <dd>{m.value}</dd>
+      <div className="ach-stage-grid">
+        {/* Left Module: Frosted Obsidian Honor Plinth */}
+        <div className="ach-plinth-col">
+          <BorderBeam
+            color={activeHonor.accentColor}
+            length={16}
+            thickness={1.4}
+            speed={8}
+            style={{ borderRadius: "20px", width: "100%", height: "100%" }}
+          >
+            <div className="ach-plinth-card" aria-live="polite">
+              {/* Honor Switcher Segment */}
+              <div className="ach-honor-tabs" role="tablist" aria-label="Achievement honors">
+                {HONORS.map((honor, i) => {
+                  const selected = honor.id === activeHonor.id;
+                  return (
+                    <button
+                      key={honor.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      className={`ach-honor-tab${selected ? " is-active" : ""}`}
+                      style={{ "--tab-accent": honor.accentColor } as React.CSSProperties}
+                      onClick={() => setActiveHonorId(honor.id)}
+                    >
+                      <span className="ach-honor-tab__index">0{i + 1}</span>
+                      <span className="ach-honor-tab__label">{honor.title}</span>
+                      <span className="ach-honor-tab__badge">{honor.rankLabel}</span>
+                    </button>
+                  );
+                })}
               </div>
-            ))}
-          </dl>
 
-          {/* Deck Controls Row */}
-          <div className="ach-deck-bar">
-            <div className="ach-deck-bar__nav">
-              <button
-                type="button"
-                className="ach-deck-arrow"
-                onClick={() => stepCard(-1)}
-                aria-label="Previous photo"
-              >
-                ←
-              </button>
-              <span className="ach-deck-counter">
-                {frontCard.code} / 0{CARDS.length}
-              </span>
-              <button
-                type="button"
-                className="ach-deck-arrow"
-                onClick={() => stepCard(1)}
-                aria-label="Next photo"
-              >
-                →
-              </button>
+              {/* Hero Rank Typography */}
+              <div className="ach-rank-block">
+                <div className="ach-rank-monument" aria-hidden="true">
+                  #{activeHonor.rankDisplay}
+                </div>
+                <div className="ach-rank-headings">
+                  <span className="ach-rank-kicker">
+                    {activeHonor.organization} · {activeHonor.year}
+                  </span>
+                  <h3 className="ach-rank-title">{activeHonor.title}</h3>
+                </div>
+              </div>
+
+              <p className="ach-rank-summary">{activeHonor.summary}</p>
+
+              {/* Percentile Gauge */}
+              <div className="ach-gauge">
+                <div className="ach-gauge__head">
+                  <span>{activeHonor.percentileLabel}</span>
+                  <span>{activeHonor.percentileValue}%</span>
+                </div>
+                <div className="ach-gauge__track" aria-hidden="true">
+                  <div
+                    className="ach-gauge__fill"
+                    style={{ width: `${activeHonor.percentileValue}%` }}
+                  />
+                </div>
+              </div>
+
+              {/* Crisp Spec Trio */}
+              <dl className="ach-spec-grid">
+                {activeHonor.metrics.map((m) => (
+                  <div key={m.label} className="ach-spec-cell">
+                    <dt>{m.label}</dt>
+                    <dd>{m.value}</dd>
+                  </div>
+                ))}
+              </dl>
+
+              {/* Evidence Strip & Fullscreen Action */}
+              <div className="ach-plinth-footer">
+                <div className="ach-evidence-pills" aria-label="All award photographs">
+                  {PHOTOS.map((photo) => {
+                    const current = photo.honorId === activeHonor.id;
+                    return (
+                      <button
+                        key={photo.id}
+                        type="button"
+                        className={`ach-evidence-pill${current ? " is-current" : ""}`}
+                        onClick={() => {
+                          setActiveHonorId(photo.honorId);
+                          openPhotoLightbox(photo.id);
+                        }}
+                        aria-label={`Inspect photo ${photo.code}: ${photo.caption}`}
+                      >
+                        <img
+                          src={photo.src}
+                          alt=""
+                          aria-hidden="true"
+                          className="ach-evidence-pill__thumb"
+                        />
+                        <span>{photo.shortLabel}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  className="ach-gallery-cta"
+                  onClick={() => openPhotoLightbox(visiblePhotos[0].id)}
+                >
+                  Fullscreen ↗
+                </button>
+              </div>
             </div>
-
-            <button
-              type="button"
-              className="ach-deck-expand"
-              onClick={() => setLightboxIdx(activeIdx)}
-            >
-              View Fullscreen ↗
-            </button>
-          </div>
+          </BorderBeam>
         </div>
 
-        {/* Right Column: Interactive 3D Stacked Exhibition Print Deck */}
-        <div className="ach-editorial-right">
-          <div className="ach-stack-deck" aria-label="Draggable exhibition photo stack">
-            {CARDS.map((card, idx) => {
-              // 0 = front card, 1 = middle behind, 2 = back card
-              const depth = (idx - activeIdx + CARDS.length) % CARDS.length;
-              const isFront = depth === 0;
-              const tx = isFront ? dragOffset.x : depth * 18;
-              const ty = isFront ? dragOffset.y : depth * 14;
-              const rotZ = isFront ? dragOffset.x * 0.025 : depth * 2.6;
-              const rotX = isFront && !isDragging ? hoverTilt.rx : 0;
-              const rotY = isFront && !isDragging ? hoverTilt.ry : 0;
-              const scale = isFront ? 1 : 1 - depth * 0.055;
-              const zIndex = CARDS.length - depth;
-
-              const cardHonor = HONORS.find((h) => h.id === card.honorId) || HONORS[0];
-
-              return (
-                <div
-                  key={card.id}
-                  className={`ach-print-card${isFront ? " is-front" : ""}${
-                    isFront && isDragging ? " is-dragging" : ""
-                  }`}
-                  style={
-                    {
-                      "--print-accent": cardHonor.accentColor,
-                      "--gx": `${hoverTilt.gx}%`,
-                      "--gy": `${hoverTilt.gy}%`,
-                      transform: `translate3d(${tx}px, ${ty}px, 0) perspective(1100px) rotateX(${rotX.toFixed(
-                        2
-                      )}deg) rotateY(${rotY.toFixed(2)}deg) rotate(${rotZ.toFixed(2)}deg) scale(${scale})`,
-                      zIndex,
-                      opacity: isFront ? 1 : depth === 1 ? 0.72 : 0.45,
-                    } as React.CSSProperties
-                  }
-                  onPointerDown={isFront ? onFrontPointerDown : undefined}
-                  onPointerMove={isFront ? onFrontPointerMove : undefined}
-                  onPointerUp={isFront ? onFrontPointerUp : undefined}
-                  onPointerLeave={isFront ? onFrontPointerLeave : undefined}
-                  onClick={!isFront ? () => setActiveIdx(idx) : undefined}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      if (isFront) setLightboxIdx(idx);
-                      else setActiveIdx(idx);
-                    }
-                  }}
-                  aria-label={
-                    isFront
-                      ? `Swipe photo or click to inspect fullscreen: ${card.caption}`
-                      : `Focus ${card.shortLabel}: ${card.caption}`
-                  }
-                >
-                  {isFront ? (
-                    <BorderBeam
-                      color={cardHonor.accentColor}
-                      length={18}
-                      thickness={1.4}
-                      speed={7}
-                      style={{ borderRadius: "18px" }}
-                    >
-                      <div className="ach-print-card__inner">
-                        <div className="ach-print-card__meta-top">
-                          <span className="ach-print-card__code">EVD // {card.code}</span>
-                          <span className="ach-print-card__tag">{card.tagLabel}</span>
-                        </div>
-                        <div className="ach-print-card__photo">
-                          <img
-                            src={card.src}
-                            alt={card.caption}
-                            draggable={false}
-                          />
-                          <span
-                            className={`ach-print-card__sheen${
-                              hoverTilt.active ? " is-on" : ""
-                            }`}
-                            aria-hidden="true"
-                          />
-                          <span className="ach-print-card__edge-vignette" aria-hidden="true" />
-                        </div>
-                        <div className="ach-print-card__meta-bottom">
-                          <span className="ach-print-card__cap">{card.caption}</span>
-                          <span className="ach-print-card__hint">Swipe or Click</span>
-                        </div>
-                      </div>
-                    </BorderBeam>
-                  ) : (
-                    <div className="ach-print-card__inner">
-                      <div className="ach-print-card__meta-top">
-                        <span className="ach-print-card__code">EVD // {card.code}</span>
-                        <span className="ach-print-card__tag">{card.tagLabel}</span>
-                      </div>
-                      <div className="ach-print-card__photo">
-                        <img src={card.src} alt={card.caption} draggable={false} />
-                        <span className="ach-print-card__edge-vignette" aria-hidden="true" />
-                      </div>
-                      <div className="ach-print-card__meta-bottom">
-                        <span className="ach-print-card__cap">{card.caption}</span>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Minimal Dots Progress Strip */}
-          <div className="ach-stack-dots" role="tablist" aria-label="Select photo card">
-            {CARDS.map((card, idx) => (
+        {/* Right Module: True-Aspect Adaptive Exhibition Gallery */}
+        <div
+          className={`ach-gallery-col ach-gallery-col--${
+            visiblePhotos.length > 1 ? "pair" : "wide"
+          }`}
+        >
+          {visiblePhotos.map((photo) => {
+            const photoHonor = HONORS.find((h) => h.id === photo.honorId) || activeHonor;
+            const isHovered = hoveredId === photo.id;
+            return (
               <button
-                key={card.id}
+                key={photo.id}
                 type="button"
-                role="tab"
-                aria-selected={idx === activeIdx}
-                className={`ach-stack-dot${idx === activeIdx ? " is-active" : ""}`}
-                onClick={() => setActiveIdx(idx)}
-                aria-label={`Show ${card.shortLabel}`}
+                className={`ach-frame-card ach-frame-card--${photo.orientation}${
+                  isHovered ? " is-hovered" : ""
+                }`}
+                style={{ "--frame-accent": photoHonor.accentColor } as React.CSSProperties}
+                onMouseEnter={() => setHoveredId(photo.id)}
+                onMouseLeave={() => setHoveredId(null)}
+                onClick={() => openPhotoLightbox(photo.id)}
+                aria-label={`Open fullscreen gallery for ${photo.caption}`}
               >
-                <span>{card.code}</span>
-                <span>{card.shortLabel}</span>
+                <div className="ach-frame-card__head">
+                  <span className="ach-frame-card__code">EVD // {photo.code}</span>
+                  <span className="ach-frame-card__tag">{photo.tagLabel}</span>
+                </div>
+
+                <div className={`ach-frame-card__media ach-frame-card__media--${photo.orientation}`}>
+                  <img
+                    src={photo.src}
+                    alt={photo.caption}
+                    style={{ objectPosition: photo.objectPosition }}
+                    draggable={false}
+                  />
+                  <span className="ach-frame-card__vignette" aria-hidden="true" />
+                </div>
+
+                <div className="ach-frame-card__foot">
+                  <span className="ach-frame-card__cap">{photo.caption}</span>
+                  <span className="ach-frame-card__zoom">Zoom ↗</span>
+                </div>
               </button>
-            ))}
-          </div>
+            );
+          })}
         </div>
       </div>
 
@@ -410,8 +313,12 @@ export function AchievementsShowcase() {
           <div className="ach-lightbox__panel" onClick={(e) => e.stopPropagation()}>
             <div className="ach-lightbox__top">
               <div>
-                <span className="ach-lightbox__kicker">
-                  {activeLightboxHonor.title} · {activeLightboxHonor.rankLabel} (EVD // {activeLightbox.code})
+                <span
+                  className="ach-lightbox__kicker"
+                  style={{ color: activeLightboxHonor.accentColor }}
+                >
+                  {activeLightboxHonor.title} · {activeLightboxHonor.rankLabel} (EVD //{" "}
+                  {activeLightbox.code})
                 </span>
                 <p className="ach-lightbox__title">{activeLightbox.caption}</p>
               </div>
@@ -434,16 +341,17 @@ export function AchievementsShowcase() {
             </div>
 
             <div className="ach-lightbox__thumbs">
-              {CARDS.map((card, idx) => (
+              {PHOTOS.map((photo, idx) => (
                 <button
-                  key={card.id}
+                  key={photo.id}
                   type="button"
-                  className={`ach-plaque__switch-btn${
-                    lightboxIdx === idx ? " is-active" : ""
-                  }`}
-                  onClick={() => setLightboxIdx(idx)}
+                  className={`ach-plaque__switch-btn${lightboxIdx === idx ? " is-active" : ""}`}
+                  onClick={() => {
+                    setLightboxIdx(idx);
+                    setActiveHonorId(photo.honorId);
+                  }}
                 >
-                  {card.code} · {card.shortLabel}
+                  {photo.code} · {photo.shortLabel}
                 </button>
               ))}
             </div>
