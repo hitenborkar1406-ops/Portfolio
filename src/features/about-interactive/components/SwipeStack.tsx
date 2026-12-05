@@ -42,8 +42,16 @@ export default function SwipeStack({
         })
     }
 
+    const cycleTo = (targetIdx: number) => {
+        setOrder((prev) => {
+            const pos = prev.indexOf(targetIdx)
+            if (pos <= 0) return prev
+            return [...prev.slice(pos), ...prev.slice(0, pos)]
+        })
+    }
+
     const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-        e.currentTarget.setPointerCapture(e.pointerId)
+        e.currentTarget.setPointerCapture?.(e.pointerId)
         dragStartRef.current = { x: e.clientX, y: e.clientY }
         movedRef.current = false
         setIsDragging(true)
@@ -59,6 +67,13 @@ export default function SwipeStack({
 
     const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
         if (!dragStartRef.current) return
+        try {
+            if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+                e.currentTarget.releasePointerCapture(e.pointerId)
+            }
+        } catch {
+            // Ignore pointer capture release errors on detached pointers
+        }
         const dx = e.clientX - dragStartRef.current.x
         const dy = e.clientY - dragStartRef.current.y
         dragStartRef.current = null
@@ -66,7 +81,11 @@ export default function SwipeStack({
         setDragOffset({ x: 0, y: 0 })
 
         const dist = Math.sqrt(dx * dx + dy * dy)
-        if (dist > swipeThreshold || !movedRef.current) {
+        if (!movedRef.current) {
+            cycleNext()
+        } else if (dx > swipeThreshold) {
+            cyclePrev()
+        } else if (dx < -swipeThreshold || dist > swipeThreshold) {
             cycleNext()
         }
     }
@@ -75,7 +94,22 @@ export default function SwipeStack({
 
     return (
         <div className="swipe-stack-shell">
-            <div className="swipe-stack-stage">
+            <div
+                className="swipe-stack-stage"
+                tabIndex={0}
+                role="region"
+                aria-roledescription="carousel"
+                aria-label="Credentials card deck"
+                onKeyDown={(e) => {
+                    if (e.key === "ArrowLeft") {
+                        e.preventDefault()
+                        cyclePrev()
+                    } else if (e.key === "ArrowRight") {
+                        e.preventDefault()
+                        cycleNext()
+                    }
+                }}
+            >
                 {order.map((itemIdx, stackPos) => {
                     const item = items[itemIdx]
                     const isTop = stackPos === 0
@@ -164,11 +198,15 @@ export default function SwipeStack({
                 >
                     ← Prev
                 </button>
-                <div className="swipe-stack-dots" aria-hidden="true">
+                <div className="swipe-stack-dots">
                     {items.map((it, idx) => (
-                        <span
+                        <button
                             key={it.id}
+                            type="button"
                             className={`swipe-stack-dot ${idx === activeIdx ? "is-active" : ""}`}
+                            onClick={() => cycleTo(idx)}
+                            aria-label={`Show credential ${idx + 1}: ${it.title}`}
+                            aria-pressed={idx === activeIdx}
                         />
                     ))}
                 </div>

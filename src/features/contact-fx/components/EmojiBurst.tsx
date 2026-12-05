@@ -2,6 +2,7 @@
 // Emoji Burst — Originkit
 
 import React, { useRef, useEffect, useCallback, useState, type CSSProperties } from "react"
+import { copyToClipboard } from "../../../shared/clipboard"
 
 interface EmojiBurstProps {
     label?: string
@@ -53,6 +54,7 @@ export default function EmojiBurst(props: EmojiBurstProps) {
     const particlesRef = useRef<Particle[]>([])
     const rafRef = useRef<number>(0)
     const lastTsRef = useRef<number>(0)
+    const copyTimerRef = useRef<number>(0)
 
     const cfgRef = useRef({
         emojis,
@@ -116,10 +118,13 @@ export default function EmojiBurst(props: EmojiBurstProps) {
         if (!cont || !layer) return
         const cfg = cfgRef.current
 
-        if (copyText && navigator.clipboard) {
-            navigator.clipboard.writeText(copyText).catch(() => {})
-            setCopied(true)
-            window.setTimeout(() => setCopied(false), 1800)
+        if (copyText) {
+            void copyToClipboard(copyText).then((ok) => {
+                if (!ok) return
+                setCopied(true)
+                if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current)
+                copyTimerRef.current = window.setTimeout(() => setCopied(false), 1800)
+            })
         }
 
         const list = cfg.emojis
@@ -190,6 +195,7 @@ export default function EmojiBurst(props: EmojiBurstProps) {
     useEffect(() => {
         return () => {
             if (rafRef.current) cancelAnimationFrame(rafRef.current)
+            if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current)
             for (const p of particlesRef.current) p.el.remove()
             particlesRef.current = []
         }

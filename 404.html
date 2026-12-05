@@ -32,9 +32,9 @@
   <link rel="preload" href="assets/fonts.css" as="style">
   <link rel="stylesheet" href="assets/fonts.css">
 
-  <link rel="stylesheet" href="tokens.css?v=2.4.1">
-  <link rel="stylesheet" href="base.css?v=2.3.3">
-  <link rel="stylesheet" href="style.css?v=2.5.3">
+  <link rel="stylesheet" href="styles/tokens.css?v=3.0.0">
+  <link rel="stylesheet" href="styles/base.css?v=2.3.3">
+  <link rel="stylesheet" href="styles/style.css?v=5.0.0">
 
   <style>
     /* ── Hero 57 (Sunset Velocity) 404 Section ─────────── */
@@ -265,7 +265,7 @@
             <span class="glass-dock__label">Home</span>
           </a>
 
-          <a href="projects.html" class="glass-dock__item" data-title="Projects" title="Projects" aria-label="Projects">
+          <a href="index.html#projects" class="glass-dock__item" data-title="Projects" title="Projects" aria-label="Projects">
             <svg class="glass-dock__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="16 18 22 12 16 6"/>
               <polyline points="8 6 2 12 8 18"/>
@@ -274,7 +274,7 @@
             <span class="glass-dock__label">Projects</span>
           </a>
 
-          <a href="index.html#skills" class="glass-dock__item" data-title="Technical Skills" title="Technical Skills" aria-label="Technical Skills">
+          <a href="index.html#my-stack" class="glass-dock__item" data-title="My Stack" title="My Stack" aria-label="My Stack">
             <svg class="glass-dock__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polygon points="12 2 2 7 12 12 22 7 12 2"/>
               <polyline points="2 17 12 22 22 17"/>
@@ -283,7 +283,7 @@
             <span class="glass-dock__label">Skills</span>
           </a>
 
-          <a href="assets/downloads/HITEN_RESUME.pdf?v=20261110" target="_blank" rel="noopener" class="glass-dock__item" data-title="Resume" title="Resume" aria-label="Resume">
+          <a href="assets/downloads/HITEN_RESUME.pdf?v=20261124" target="_blank" rel="noopener" class="glass-dock__item" data-title="Resume" title="Resume" aria-label="Resume">
             <svg class="glass-dock__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
               <polyline points="14 2 14 8 20 8"/>
@@ -341,7 +341,7 @@
               </svg>
               <span>Back to Home</span>
             </a>
-            <a href="projects.html" class="hero-57__btn-secondary">
+            <a href="index.html#projects" class="hero-57__btn-secondary">
               <span>Explore Projects</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -384,9 +384,10 @@
     </svg>
   </button>
 
-  <script src="assets/ink-theme.js?v=5" defer></script>
-  <script src="assets/sunset-velocity.bundle.js?v=1.0.0" defer></script>
-  <script src="assets/ribbon-cursor.js?v=2.1.0" defer></script>
+  <script src="assets/vendor/ink-theme.js?v=5" defer></script>
+  <script src="scripts/main.js?v=3.4.0" defer></script>
+  <script src="assets/bundles/sunset-velocity.bundle.js?v=1.0.0" defer></script>
+  <script src="assets/vendor/ribbon-cursor.js?v=2.1.0" defer></script>
   <script>
     // Offline detection
     (function () {

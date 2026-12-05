@@ -45,7 +45,7 @@
 /* ── Active Nav Links & Progress Rail Tracker ──────── */
 (function () {
   var sections = document.querySelectorAll('section[id], header[id]');
-  var navLinks = document.querySelectorAll('.nav__link, .glass-dock__item');
+  var navLinks = document.querySelectorAll('.glass-dock__item');
   var rail = document.getElementById('rail');
   var railDots = rail ? rail.querySelectorAll('.rail__dot') : [];
 
@@ -90,7 +90,6 @@
         navLinks.forEach(function (link) {
           var href = link.getAttribute('href');
           var isActive = href === '#' + currentId;
-          link.classList.toggle('nav__link--active', isActive);
           link.classList.toggle('glass-dock__item--active', isActive);
         });
 
@@ -104,6 +103,13 @@
   }
 
   window.addEventListener('scroll', onScroll, { passive: true });
+  var railMainEl = document.getElementById('mainContent');
+  if (railMainEl && window.ResizeObserver) {
+    new ResizeObserver(function () {
+      measureSections();
+      onScroll();
+    }).observe(railMainEl);
+  }
   onScroll();
 
   /* Rail dots smooth scroll click */
@@ -195,22 +201,14 @@
 
     var hero = document.getElementById('hero');
     var heroContent = hero && hero.querySelector('.hero__content');
-    var heroHeadline = hero && hero.querySelector('.hero__headline');
-    var heroPortrait = hero && hero.querySelector('.hero__portrait');
+    var heroHeadline = hero && hero.querySelector('.hero__name-container');
+    var heroPortrait = document.getElementById('heroPortraitVisual');
     var heroCue = hero && hero.querySelector('.hero__cue');
     var heroH = hero ? hero.offsetHeight : 1;
     var heroS = new Sm(0);
 
     var heads = Array.prototype.map.call(document.querySelectorAll('.section__head'), function (el) {
       return { el: el, d: new Sm(0), last: -1 };
-    });
-
-    var stacks = ['projectsStack', 'skillsStack'].map(function (id) {
-      var box = document.getElementById(id);
-      if (!box) return [];
-      return Array.prototype.map.call(box.querySelectorAll('[data-stack]'), function (el) {
-        return { el: el, e: new Sm(0), r: new Sm(0), seen: false, top: 0 };
-      });
     });
 
     var scrubs = Array.prototype.map.call(document.querySelectorAll('[data-scrub]'), function (el) {
@@ -234,15 +232,6 @@
 
       heads.forEach(function (h) {
         h.baseTop = h.el.getBoundingClientRect().top + window.pageYOffset;
-      });
-
-      stacks.forEach(function (list) {
-        list.forEach(function (it) {
-          var t = it.el.style.transform;
-          it.el.style.transform = 'none';
-          it.baseTop = it.el.getBoundingClientRect().top + window.pageYOffset;
-          it.el.style.transform = t;
-        });
       });
 
       var saved = scrubs.map(function (s) {
@@ -296,21 +285,6 @@
         h.d.t = clamp((vh * 0.96 - headTop) / (vh * 0.28), 0, 1);
       });
 
-      stacks.forEach(function (list) {
-        list.forEach(function (it, i) {
-          var currentTop = (it.baseTop || 0) - sy;
-          it.top = currentTop;
-          it.e.t = clamp((vh * 0.99 - currentTop) / (vh * 0.4), 0, 1);
-          if (i < list.length - 1) {
-            var nextTop = (list[i + 1].baseTop || 0) - sy;
-            var diff = nextTop - currentTop;
-            it.r.t = diff <= vh ? clamp(1 - diff / vh, 0, 1) : 0;
-          } else {
-            it.r.t = 0;
-          }
-        });
-      });
-
       scrubs.forEach(function (s) {
         if (s.done) {
           s.e.t = 1;
@@ -348,26 +322,6 @@
           h.el.style.setProperty('--draw', h.d.v.toFixed(3));
           h.last = h.d.v;
         }
-      });
-
-      stacks.forEach(function (list) {
-        list.forEach(function (it) {
-          if (it.e.step(k)) moving = true;
-          if (it.r.step(k)) moving = true;
-          var ee = smooth(it.e.v);
-          var rr = smooth(it.r.v);
-          var ty = (1 - ee) * (compact ? 24 : 40) - rr * 22;
-          var sc = (0.96 + 0.04 * ee) * (1 - 0.055 * rr);
-          it.el.style.transform = 'translate3d(0,' + ty.toFixed(2) + 'px,0) scale(' + sc.toFixed(4) + ')';
-          it.el.style.opacity = clamp(ee * 1.4, 0, 1).toFixed(3);
-          it.el.style.setProperty('--dim', rr.toFixed(3));
-
-          if (!it.seen && ee > 0.85 && it.top < vh * 0.7) {
-            it.seen = true;
-            it.el.classList.add('is-seen');
-            if (it.el.classList.contains('skills__group')) it.el.classList.add('is-peek');
-          }
-        });
       });
 
       scrubs.forEach(function (s) {
@@ -989,7 +943,9 @@
 
       var cRect = container.getBoundingClientRect();
       var cellRect = cell.getBoundingClientRect();
-      var left = cellRect.left - cRect.left + cellRect.width / 2;
+      var pad = Math.min(84, cRect.width / 2);
+      var rawLeft = cellRect.left - cRect.left + cellRect.width / 2;
+      var left = Math.max(pad, Math.min(rawLeft, cRect.width - pad));
       var top = cellRect.top - cRect.top;
 
       tooltip.style.left = left + "px";

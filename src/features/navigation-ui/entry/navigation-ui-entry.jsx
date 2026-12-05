@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
 import TubelightNavbar from '../components/TubelightNavbar';
 import CommandMenu from '../components/CommandMenu';
+import { copyToClipboard } from '../../../shared/clipboard';
 
 const Icon = ({ d }) => (
   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -12,7 +13,7 @@ const Icon = ({ d }) => (
 
 const NAV_ITEMS = [
   { name: 'Projects', url: '#projects', sectionId: 'projects', icon: <Icon d="M16 18l6-6-6-6M8 6l-6 6 6 6" /> },
-  { name: 'Stack', url: '#skills', sectionId: 'my-stack', icon: <Icon d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" /> },
+  { name: 'Stack', url: '#my-stack', sectionId: 'my-stack', icon: <Icon d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" /> },
   { name: 'Profiles', url: '#profiles', sectionId: 'profiles', icon: <Icon d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" /> },
   { name: 'Awards', url: '#achievements', sectionId: 'achievements', icon: <Icon d="M12 15a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM8.21 13.89L7 23l5-3 5 3-1.21-9.12" /> },
   { name: 'About', url: '#about', sectionId: 'about', icon: <Icon d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" /> },
@@ -52,7 +53,9 @@ function NavigationShell() {
       description: 'hitenborkar1406@gmail.com',
       shortcut: 'C E',
       icon: <Icon d="M8 4v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7.242a2 2 0 0 0-.602-1.43L16.083 2.57A2 2 0 0 0 14.685 2H10a2 2 0 0 0-2 2z" />,
-      run: () => navigator.clipboard?.writeText('hitenborkar1406@gmail.com'),
+      run: () => {
+        void copyToClipboard('hitenborkar1406@gmail.com');
+      },
     },
     {
       id: 'act-resume',

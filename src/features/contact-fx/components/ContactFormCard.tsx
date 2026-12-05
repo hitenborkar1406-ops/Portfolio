@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import BorderBeam from "../../hero-showcase/components/BorderBeam";
+import { copyToClipboard } from "../../../shared/clipboard";
 
 export default function ContactFormCard() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
-  const [status, setStatus] = useState<"idle" | "sent" | "copied">("idle");
+  const [status, setStatus] = useState<"idle" | "sent" | "copied" | "copy-failed">("idle");
   const [error, setError] = useState("");
   const copyTimerRef = useRef<number | null>(null);
 
@@ -37,12 +38,12 @@ export default function ContactFormCard() {
     setStatus("sent");
   };
 
-  const handleCopyMessage = () => {
+  const handleCopyMessage = async () => {
     const formatted = `To: hitenborkar1406@gmail.com\nFrom: ${name.trim() || "Visitor"} (${email.trim() || "no-email"})\n\n${message.trim()}`;
-    navigator.clipboard?.writeText(formatted).catch(() => {});
-    setStatus("copied");
+    const ok = await copyToClipboard(formatted);
+    setStatus(ok ? "copied" : "copy-failed");
     if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
-    copyTimerRef.current = window.setTimeout(() => setStatus("idle"), 2200);
+    copyTimerRef.current = window.setTimeout(() => setStatus("idle"), 2400);
   };
 
   return (
@@ -67,7 +68,10 @@ export default function ContactFormCard() {
                 type="text"
                 placeholder="Recruiter / Collaborator"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (error) setError("");
+                }}
                 required
               />
             </label>
@@ -77,7 +81,10 @@ export default function ContactFormCard() {
                 type="email"
                 placeholder="you@company.com"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (error) setError("");
+                }}
                 required
               />
             </label>
@@ -89,7 +96,10 @@ export default function ContactFormCard() {
               rows={3}
               placeholder="Role details, project idea, or collaboration..."
               value={message}
-              onChange={(e) => setMessage(e.target.value)}
+              onChange={(e) => {
+                setMessage(e.target.value);
+                if (error) setError("");
+              }}
               required
             />
           </label>
@@ -107,13 +117,22 @@ export default function ContactFormCard() {
               className="contact-form-copy"
               onClick={handleCopyMessage}
             >
-              {status === "copied" ? "Copied to Clipboard ✓" : "Copy Draft"}
+              {status === "copied"
+                ? "Copied to Clipboard ✓"
+                : status === "copy-failed"
+                  ? "Copy Unavailable"
+                  : "Copy Draft"}
             </button>
           </div>
 
           {status === "sent" && (
             <p className="contact-form-status">
               Mail draft opened for <strong>hitenborkar1406@gmail.com</strong> — or click Copy Draft above.
+            </p>
+          )}
+          {status === "copy-failed" && (
+            <p className="contact-form-error" role="status">
+              Clipboard access blocked by browser — email directly at <strong>hitenborkar1406@gmail.com</strong>.
             </p>
           )}
         </form>

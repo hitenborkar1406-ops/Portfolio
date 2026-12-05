@@ -150,6 +150,7 @@ export function TechSpecBadge({ label, compact = false }: TechSpecBadgeProps) {
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const popoverRef = React.useRef<HTMLDivElement>(null);
   const closeTimerRef = React.useRef<number | null>(null);
+  const openedAtRef = React.useRef<number>(0);
   const [expanded, setExpanded] = React.useState(false);
 
   const spec: TechSpecInfo = TECH_SPECS[label] || {
@@ -183,44 +184,88 @@ export function TechSpecBadge({ label, compact = false }: TechSpecBadgeProps) {
     }
   };
 
+  const closeOtherPopovers = (exceptEl: HTMLElement | null) => {
+    if (typeof document === "undefined") return;
+    document.querySelectorAll(".tech-spec-popover").forEach((other) => {
+      if (other === exceptEl) return;
+      try {
+        if ((other as any).matches?.(":popover-open")) {
+          (other as any).hidePopover?.();
+        }
+      } catch {
+        other.classList.remove("is-fallback-open");
+      }
+    });
+  };
+
+  const isPopoverOpen = () => {
+    const popEl = popoverRef.current as any;
+    if (!popEl) return false;
+    try {
+      return Boolean(popEl.matches?.(":popover-open"));
+    } catch {
+      return expanded;
+    }
+  };
+
   const openPopover = () => {
     clearCloseTimer();
     const popEl = popoverRef.current as any;
     const btnEl = triggerRef.current;
     if (!popEl || !btnEl) return;
+    closeOtherPopovers(popEl);
+    openedAtRef.current = typeof performance !== "undefined" ? performance.now() : Date.now();
     try {
-      if (!popEl.matches(":popover-open")) {
-        popEl.showPopover({ source: btnEl });
-      }
-    } catch {
-      try {
-        popEl.showPopover?.();
-      } catch {
-        // Fallback when Popover API is unavailable (e.g. headless test DOM)
+      if (typeof popEl.showPopover === "function") {
+        if (!popEl.matches(":popover-open")) {
+          try {
+            popEl.showPopover({ source: btnEl });
+          } catch {
+            popEl.showPopover();
+          }
+        }
+      } else {
         setExpanded(true);
       }
+    } catch {
+      // Fallback when Popover API is unavailable (e.g. headless test DOM)
+      setExpanded(true);
+    }
+  };
+
+  const closePopover = () => {
+    clearCloseTimer();
+    const popEl = popoverRef.current as any;
+    if (!popEl) return;
+    try {
+      if (typeof popEl.hidePopover === "function") {
+        if (popEl.matches(":popover-open")) {
+          popEl.hidePopover();
+        }
+      } else {
+        setExpanded(false);
+      }
+    } catch {
+      setExpanded(false);
     }
   };
 
   const scheduleClose = () => {
     clearCloseTimer();
-    closeTimerRef.current = window.setTimeout(() => {
-      const popEl = popoverRef.current as any;
-      if (!popEl) return;
-      try {
-        if (popEl.matches(":popover-open")) {
-          popEl.hidePopover();
-        }
-      } catch {
-        setExpanded(false);
-      }
-    }, 120);
+    closeTimerRef.current = window.setTimeout(closePopover, 120);
+  };
+
+  const handleTriggerClick = () => {
+    const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+    if ((expanded || isPopoverOpen()) && now - openedAtRef.current > 220) {
+      closePopover();
+    } else {
+      openPopover();
+    }
   };
 
   const triggerAttrs = {
     interestfor: popoverId,
-    popovertarget: popoverId,
-    popovertargetaction: "show",
   } as Record<string, string>;
 
   const popAttrs = {
@@ -243,10 +288,16 @@ export function TechSpecBadge({ label, compact = false }: TechSpecBadgeProps) {
             anchorName,
           } as React.CSSProperties
         }
-        onMouseEnter={openPopover}
+        onPointerEnter={(e) => {
+          if (e.pointerType !== "touch") openPopover();
+        }}
         onMouseLeave={scheduleClose}
         onFocus={openPopover}
         onBlur={scheduleClose}
+        onClick={handleTriggerClick}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") closePopover();
+        }}
         {...triggerAttrs}
       >
         <span className="tech-spec-trigger__dot" aria-hidden="true" />
@@ -257,7 +308,7 @@ export function TechSpecBadge({ label, compact = false }: TechSpecBadgeProps) {
         ref={popoverRef}
         id={popoverId}
         role="tooltip"
-        className="tech-spec-popover"
+        className={`tech-spec-popover${expanded ? " is-fallback-open" : ""}`}
         style={
           {
             "--spec-accent": spec.accent,
