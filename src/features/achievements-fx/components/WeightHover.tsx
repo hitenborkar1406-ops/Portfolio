@@ -16,23 +16,13 @@ type Props = {
     style?: React.CSSProperties
 }
 
-const INTER_VARIABLE_FONT_FACE = `
-@font-face {
-    font-family: "InterVariableFramer";
-    src: url("https://rsms.me/inter/font-files/InterVariable.woff2?v=4.0") format("woff2-variations");
-    font-weight: 100 900;
-    font-style: normal;
-    font-display: swap;
-}
-`
-
 export default function WeightHover({
     label = "Achievements",
-    fromWeight = 400,
+    fromWeight = 700,
     toWeight = 900,
     staggerDuration = 28,
     staggerFrom = "center",
-    fontSize = "clamp(2.2rem, 4.5vw, 3.4rem)",
+    fontSize = "var(--text-section, clamp(2.1rem, 1.6rem + 1.8vw, 3.4rem))",
     color = "#F8F5EF",
     style,
 }: Props) {
@@ -57,25 +47,26 @@ export default function WeightHover({
             style={{
                 display: "inline-flex",
                 flexWrap: "wrap",
-                fontFamily: '"InterVariableFramer", "Inter", system-ui, sans-serif',
+                fontFamily: 'var(--font-display, "Playfair Display", "Cinzel", Georgia, serif)',
+                fontWeight: fromWeight,
                 fontSize,
                 color,
-                lineHeight: 1.08,
+                lineHeight: 1.06,
                 letterSpacing: "-0.02em",
                 cursor: "default",
                 ...style,
             }}
         >
-            <style>{INTER_VARIABLE_FONT_FACE}</style>
             {letters.map((ch, i) => (
                 <span
                     key={i}
                     style={{
                         display: "inline-block",
                         whiteSpace: "pre",
-                        fontVariationSettings: `'wght' ${hovered ? toWeight : fromWeight}`,
+                        fontWeight: hovered ? toWeight : fromWeight,
                         color: hovered ? "#F5C36C" : color,
-                        transition: `font-variation-settings 0.45s cubic-bezier(0.22, 1, 0.36, 1) ${delays[i]}, color 0.35s ease ${delays[i]}`,
+                        transform: hovered ? "translateY(-1px)" : "translateY(0)",
+                        transition: `color 0.35s ease ${delays[i]}, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1) ${delays[i]}`,
                     }}
                 >
                     {ch}

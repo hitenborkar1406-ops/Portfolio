@@ -18,7 +18,7 @@ function HeroNameShowcase() {
         appearTrigger="default"
         appearTransition={{ type: 'tween', ease: 'easeOut', duration: 1.15, delay: 0 }}
         font={{
-          fontFamily: '"Instrument Serif", Georgia, serif',
+          fontFamily: '"Playfair Display", "Cinzel", Georgia, serif',
           fontSize: 'clamp(3.6rem, 6.8vw, 5.8rem)',
           fontWeight: 700,
           lineHeight: 0.92,
@@ -35,7 +35,7 @@ function HeroNameShowcase() {
         appearTrigger="default"
         appearTransition={{ type: 'tween', ease: 'easeOut', duration: 1.25, delay: 0.14 }}
         font={{
-          fontFamily: '"Instrument Serif", Georgia, serif',
+          fontFamily: '"Playfair Display", "Cinzel", Georgia, serif',
           fontSize: 'clamp(3.6rem, 6.8vw, 5.8rem)',
           fontWeight: 700,
           lineHeight: 0.96,

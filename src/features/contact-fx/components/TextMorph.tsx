@@ -28,10 +28,10 @@ export default function TextMorph(props: any) {
         words = "Let's talk\nOpen to SDE Roles\nLet's ship something",
         color = "#F8F5EF",
         font = {
-            fontFamily: '"Instrument Serif", Georgia, serif',
-            fontSize: "clamp(2.4rem, 5vw, 3.8rem)",
+            fontFamily: '"Playfair Display", "Cinzel", Georgia, serif',
+            fontSize: "var(--text-section, clamp(2.1rem, 1.6rem + 1.8vw, 3.4rem))",
             fontWeight: 700,
-            lineHeight: "1.15em",
+            lineHeight: "1.1em",
             letterSpacing: "-0.02em",
             textAlign: "center",
         },
@@ -55,7 +55,6 @@ export default function TextMorph(props: any) {
 
     const rawId = useId()
     const safeId = rawId.replace(/[:]/g, "")
-    const filterId = `tm-thr-${safeId}`
     const animName = `tm-rot-${safeId}`
 
     const count = Math.max(1, wordList.length)
@@ -116,39 +115,9 @@ export default function TextMorph(props: any) {
         >
             <style>{keyframes}</style>
 
-            <svg
-                style={{
-                    position: "absolute",
-                    width: 0,
-                    height: 0,
-                    pointerEvents: "none",
-                }}
-                aria-hidden
-            >
-                <defs>
-                    <filter id={filterId}>
-                        <feColorMatrix
-                            in="SourceGraphic"
-                            type="matrix"
-                            values="1 0 0 0 0
-                                    0 1 0 0 0
-                                    0 0 1 0 0
-                                    0 0 0 24 -9"
-                            result="goo"
-                        />
-                        <feComposite
-                            in="SourceGraphic"
-                            in2="goo"
-                            operator="atop"
-                        />
-                    </filter>
-                </defs>
-            </svg>
-
             <div
                 style={{
                     position: "relative",
-                    filter: `url(#${filterId})`,
                     width: "100%",
                     display: "flex",
                     justifyContent: "center",

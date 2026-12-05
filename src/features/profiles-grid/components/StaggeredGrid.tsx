@@ -77,24 +77,41 @@ export function StaggeredGrid({
   const [hoveredId, setHoveredId] = useState<string | number | null>(null);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      if (!gridRef.current) return;
-      const cards = gridRef.current.querySelectorAll(".profile-spotlight-card");
-      gsap.from(cards, {
-        scrollTrigger: {
-          trigger: gridRef.current,
-          start: "top 88%",
-          once: true,
-        },
-        y: 36,
-        opacity: 0,
-        duration: 0.7,
-        stagger: 0.12,
-        ease: "power3.out",
-      });
-    });
+    const el = gridRef.current;
+    if (!el) return;
+    const cards = Array.from(el.querySelectorAll<HTMLElement>(".profile-spotlight-card"));
+    if (!cards.length) return;
 
-    return () => ctx.revert();
+    const revealAll = () => {
+      cards.forEach((card, i) => {
+        card.style.transitionDelay = `${i * 35}ms`;
+        card.classList.add("is-visible");
+      });
+    };
+
+    if (typeof IntersectionObserver === "undefined") {
+      revealAll();
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          revealAll();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.05, rootMargin: "120px 0px" }
+    );
+    observer.observe(el);
+
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight + 120) {
+      revealAll();
+      observer.disconnect();
+    }
+
+    return () => observer.disconnect();
   }, []);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLAnchorElement>) => {

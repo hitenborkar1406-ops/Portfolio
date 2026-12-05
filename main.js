@@ -135,6 +135,17 @@
     return;
   }
 
+  var revealInView = function () {
+    var vh = window.innerHeight || 900;
+    revealTargets.forEach(function (el) {
+      if (el.classList.contains('rv-in')) return;
+      var rect = el.getBoundingClientRect();
+      if (rect.top < vh + 140 && rect.bottom > -120) {
+        el.classList.add('rv-in', 'reveal--visible');
+      }
+    });
+  };
+
   var observer = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {
       if (entry.isIntersecting) {
@@ -143,13 +154,17 @@
       }
     });
   }, {
-    threshold: 0.1,
-    rootMargin: '0px 0px -40px 0px'
+    threshold: 0,
+    rootMargin: '140px 0px 140px 0px'
   });
 
   revealTargets.forEach(function (el) {
     observer.observe(el);
   });
+
+  revealInView();
+  window.addEventListener('scroll', revealInView, { passive: true });
+  window.addEventListener('hashchange', revealInView);
 })();
 
 /* ── Scroll Motion Engine ───────────────────────────
@@ -266,7 +281,7 @@
     function tick(now) {
       var dt = Math.min(Math.max((now - last) / 1000, 0.001), 0.05);
       last = now;
-      var k = snap ? 1 : 1 - Math.exp(-dt * 11);
+      var k = snap ? 1 : 1 - Math.exp(-dt * 18);
       sy = window.pageYOffset;
       var moving = false;
 
@@ -277,8 +292,8 @@
       heroS.t = clamp(sy / heroH, 0, 1);
 
       heads.forEach(function (h) {
-        var headTop = (h.baseTop || 0) - sy;
-        h.d.t = clamp((vh * 0.9 - headTop) / (vh * 0.3), 0, 1);
+        var headTop = h.el.getBoundingClientRect().top;
+        h.d.t = clamp((vh * 0.96 - headTop) / (vh * 0.28), 0, 1);
       });
 
       stacks.forEach(function (list) {
@@ -297,9 +312,14 @@
       });
 
       scrubs.forEach(function (s) {
-        s.e.t = clamp((vh * 0.92 - (s.top - sy)) / (vh * 0.4) - s.stagger * 0.18, 0, 1);
+        if (s.done) {
+          s.e.t = 1;
+          return;
+        }
+        var rectTop = s.el.getBoundingClientRect().top;
+        s.e.t = clamp((vh * 1.12 - rectTop) / (vh * 0.24) - s.stagger * 0.1, 0, 1);
         /* At the very bottom nothing can scroll further, so let it finish */
-        if (maxScroll > 0 && sy >= maxScroll - 4) s.e.t = 1;
+        if (maxScroll > 0 && sy >= maxScroll - 60) s.e.t = 1;
       });
 
       /* ── Phase 2: ease + writes ── */
@@ -397,6 +417,21 @@
     window.addEventListener('scroll', kick, { passive: true });
     window.addEventListener('resize', remeasure);
     window.addEventListener('load', remeasure);
+    window.addEventListener('hashchange', function () {
+      requestAnimationFrame(remeasure);
+    });
+
+    var mainEl = document.getElementById('mainContent');
+    if (mainEl && window.ResizeObserver) {
+      var resizeTimer = 0;
+      new ResizeObserver(function () {
+        if (resizeTimer) return;
+        resizeTimer = requestAnimationFrame(function () {
+          resizeTimer = 0;
+          remeasure();
+        });
+      }).observe(mainEl);
+    }
 
     measure();
     kick();

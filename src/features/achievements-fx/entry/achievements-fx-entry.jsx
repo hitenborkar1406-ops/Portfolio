@@ -33,12 +33,12 @@ function mountAchievementsFx() {
     createRoot(weightMount).render(
       <WeightHover
         label="Achievements"
-        fromWeight={500}
-        toWeight={900}
+        fromWeight={700}
+        toWeight={800}
         staggerDuration={26}
         staggerFrom="center"
-        fontSize="clamp(2.2rem, 4.5vw, 3.4rem)"
-        color="#F8F5EF"
+        fontSize="var(--text-section, clamp(2.1rem, 1.6rem + 1.8vw, 3.4rem))"
+        color="var(--color-ink-deep, #F8F5EF)"
       />
     );
   }

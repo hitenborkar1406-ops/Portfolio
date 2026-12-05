@@ -31,13 +31,13 @@ function mountContactFx() {
     tmMount.dataset.mounted = 'true';
     createRoot(tmMount).render(
       <TextMorph
-        words={"Let's talk\nOpen to SDE Roles\nLet's ship something"}
+        words={"Let's Talk\nOpen to SDE Roles\nLet's Build Together"}
         color="#F8F5EF"
         font={{
-          fontFamily: '"Instrument Serif", Georgia, serif',
-          fontSize: 'clamp(2.4rem, 5vw, 3.8rem)',
+          fontFamily: '"Playfair Display", "Cinzel", Georgia, serif',
+          fontSize: 'var(--text-section, clamp(2.1rem, 1.6rem + 1.8vw, 3.4rem))',
           fontWeight: 700,
-          lineHeight: '1.15em',
+          lineHeight: '1.1em',
           letterSpacing: '-0.02em',
           textAlign: 'center',
         }}
