@@ -281,17 +281,34 @@ async function runReactComponentChecks() {
   await flushMicrotasks(30);
   assert.match(copyBtn.textContent, /Copied to Clipboard/i, "Copy Draft should confirm clipboard copy");
 
-  // 3. AchievementsShowcase tabs + lightbox
+  // 3. AchievementsShowcase tabs, contributions, keyboard navigation + lightbox
   const tabs = document.querySelectorAll('.ach-honor-tab[role="tab"]');
   assert.equal(tabs.length, 2, "Expected 2 achievement honor tabs");
-  tabs[1].click();
+  assert.equal(tabs[0].getAttribute("tabindex"), "0", "Selected honor tab should have tabindex=0");
+  assert.equal(tabs[1].getAttribute("tabindex"), "-1", "Inactive honor tab should have tabindex=-1");
+  const panel = document.querySelector('.ach-honor-panel[role="tabpanel"]');
+  assert.ok(panel, "Expected role=tabpanel in Achievements");
+  assert.equal(panel.getAttribute("aria-labelledby"), tabs[0].id, "Tabpanel should be labeled by active tab");
+  assert.ok(
+    document.querySelectorAll(".ach-contrib__list li").length >= 2,
+    "Achievements should list scannable engineering contributions"
+  );
+
+  tabs[0].dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
   await flushMicrotasks(20);
-  assert.equal(tabs[1].getAttribute("aria-selected"), "true", "Second honor tab should become selected");
+  assert.equal(tabs[1].getAttribute("aria-selected"), "true", "ArrowRight should switch to second honor tab");
+  assert.equal(panel.getAttribute("aria-labelledby"), tabs[1].id, "Tabpanel aria-labelledby should follow active tab");
   assert.match(
     document.querySelector(".ach-rank-title")?.textContent || "",
     /Ideathon RCOEM TBI/i,
     "Switching tab should update active honor title"
   );
+
+  tabs[0].click();
+  await flushMicrotasks(20);
+  tabs[1].click();
+  await flushMicrotasks(20);
+  assert.equal(tabs[1].getAttribute("aria-selected"), "true", "Second honor tab should remain selectable on click");
 
   const inspectBtn = document.querySelector(".ach-gallery-cta");
   assert.ok(inspectBtn, "Inspect fullscreen button should render");
@@ -299,6 +316,7 @@ async function runReactComponentChecks() {
   await flushMicrotasks(20);
   const lightbox = document.querySelector('.ach-lightbox[role="dialog"]');
   assert.ok(lightbox, "Fullscreen lightbox should open");
+  assert.ok(lightbox.getAttribute("aria-labelledby"), "Lightbox should use aria-labelledby");
   document.querySelector(".ach-lightbox__close").click();
   await flushMicrotasks(20);
   assert.equal(document.querySelector('.ach-lightbox[role="dialog"]'), null, "Lightbox should close cleanly");
