@@ -5251,6 +5251,10 @@ html {
   -webkit-text-fill-color: initial;
 }
 
+#achievementsWeightHoverMount {
+  display: block;
+}
+
 .contact__emojiburst-mount {
   display: inline-flex;
   align-items: center;
@@ -5880,15 +5884,16 @@ html {
 }
 
 .ach-honor-tab {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
-  padding: 9px 12px;
+  padding: 9px 12px 11px;
   border-radius: 10px;
   background: transparent;
   border: 1px solid transparent;
-  color: rgba(148, 163, 184, 0.88);
+  color: rgba(148, 163, 184, 0.92);
   cursor: pointer;
   text-align: left;
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
@@ -5900,6 +5905,7 @@ html {
 }
 
 .ach-honor-tab:focus-visible,
+.ach-honor-panel:focus-visible,
 .ach-evidence-pill:focus-visible,
 .ach-gallery-cta:focus-visible,
 .ach-frame-card:focus-visible,
@@ -5909,10 +5915,26 @@ html {
   outline-offset: 2px;
 }
 
-.ach-honor-tab.is-active {
+.ach-honor-tab.is-active,
+.ach-honor-tab[aria-selected="true"] {
   color: #ffffff;
   background: color-mix(in srgb, var(--tab-accent, #eaaa00) 14%, rgba(16, 22, 36, 0.92));
   border-color: color-mix(in srgb, var(--tab-accent, #eaaa00) 48%, transparent);
+}
+
+.ach-honor-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 10px 3px;
+  border-block-end: 2.5px solid var(--tab-accent, #eaaa00);
+  border-radius: 999px;
+}
+
+.ach-honor-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-radius: 12px;
 }
 
 .ach-honor-tab__index {
@@ -5978,51 +6000,57 @@ html {
   color: #ffffff;
 }
 
+.ach-rank-project {
+  display: inline-block;
+  margin-top: 5px;
+  font-family: var(--font-outlier);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ach-accent, #eaaa00);
+}
+
 .ach-rank-summary {
   margin: 0;
   font-family: var(--font-body);
-  font-size: 0.92rem;
-  line-height: 1.58;
-  color: rgba(226, 232, 240, 0.88);
+  font-size: 0.9rem;
+  line-height: 1.54;
+  color: rgba(226, 232, 240, 0.9);
 }
 
-.ach-gauge {
+.ach-contrib {
   display: flex;
   flex-direction: column;
   gap: 7px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: rgba(6, 9, 17, 0.62);
+  border: 1px solid color-mix(in srgb, var(--ach-accent, #eaaa00) 22%, rgba(255, 255, 255, 0.09));
 }
 
-.ach-gauge__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+.ach-contrib__label {
   font-family: var(--font-outlier);
-  font-size: 0.68rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: rgba(203, 213, 225, 0.85);
-}
-
-.ach-gauge__head span:last-child {
-  color: var(--ach-accent, #eaaa00);
+  font-size: 0.64rem;
   font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ach-accent, #eaaa00);
 }
 
-.ach-gauge__track {
-  width: 100%;
-  height: 5px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.09);
-  overflow: hidden;
+.ach-contrib__list {
+  margin: 0;
+  padding-left: 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  line-height: 1.48;
+  color: rgba(241, 245, 249, 0.92);
 }
 
-.ach-gauge__fill {
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--ach-accent, #eaaa00) 65%, #ffffff), var(--ach-accent, #eaaa00));
-  box-shadow: 0 0 12px color-mix(in srgb, var(--ach-accent, #eaaa00) 55%, transparent);
-  transition: width 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+.ach-contrib__list li::marker {
+  color: var(--ach-accent, #eaaa00);
 }
 
 .ach-spec-grid {
@@ -6053,13 +6081,11 @@ html {
 
 .ach-spec-cell dd {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 0.96rem;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
   font-weight: 700;
+  line-height: 1.28;
   color: #f8fafc;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .ach-plinth-footer {
@@ -6244,10 +6270,9 @@ html {
   font-family: var(--font-body);
   font-size: 0.82rem;
   font-weight: 500;
+  line-height: 1.35;
   color: rgba(241, 245, 249, 0.94);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .ach-frame-card__zoom {
@@ -6266,17 +6291,19 @@ html[data-theme="light"] .ach-frame-card {
 }
 
 html[data-theme="light"] .ach-honor-tabs,
+html[data-theme="light"] .ach-contrib,
 html[data-theme="light"] .ach-spec-cell,
 html[data-theme="light"] .ach-evidence-pill {
   background: rgba(241, 245, 249, 0.92);
-  border-color: rgba(15, 23, 42, 0.1);
+  border-color: rgba(15, 23, 42, 0.12);
 }
 
 html[data-theme="light"] .ach-honor-tab {
   color: #475569;
 }
 
-html[data-theme="light"] .ach-honor-tab.is-active {
+html[data-theme="light"] .ach-honor-tab.is-active,
+html[data-theme="light"] .ach-honor-tab[aria-selected="true"] {
   color: #0f172a;
   background: #ffffff;
 }
@@ -6289,12 +6316,26 @@ html[data-theme="light"] .ach-rank-monument {
 
 html[data-theme="light"] .ach-rank-title,
 html[data-theme="light"] .ach-spec-cell dd,
-html[data-theme="light"] .ach-frame-card__cap {
+html[data-theme="light"] .ach-frame-card__cap,
+html[data-theme="light"] .ach-contrib__list {
   color: #0f172a;
 }
 
+html[data-theme="light"] .ach-rank-kicker,
+html[data-theme="light"] .ach-spec-cell dt,
+html[data-theme="light"] .ach-frame-card__code {
+  color: #475569;
+}
+
+html[data-theme="light"] .ach-rank-project,
+html[data-theme="light"] .ach-contrib__label,
+html[data-theme="light"] .ach-frame-card__tag,
+html[data-theme="light"] .ach-frame-card__zoom,
+html[data-theme="light"] .ach-gallery-cta {
+  color: color-mix(in srgb, var(--ach-accent, #b45309) 55%, #0f172a);
+}
+
 html[data-theme="light"] .ach-rank-summary,
-html[data-theme="light"] .ach-gauge__head,
 html[data-theme="light"] .ach-evidence-pill {
   color: #334155;
 }
@@ -6443,10 +6484,54 @@ html[data-theme="light"] .ach-plinth-footer {
 
   .ach-spec-cell dd {
     font-size: 0.84rem;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
   }
 
   .ach-gallery-col--pair {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .ach-honor-tab {
+    padding: 8px 9px 10px;
+  }
+
+  .ach-honor-tab__label {
+    font-size: 0.78rem;
+  }
+
+  .ach-spec-grid {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+
+  .ach-spec-cell {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 11px;
+  }
+
+  .ach-spec-cell dd {
+    font-size: 0.88rem;
+    text-align: right;
+  }
+}
+
+@media (pointer: coarse) {
+  .ach-evidence-pill,
+  .ach-gallery-cta,
+  .ach-plaque__switch-btn {
+    min-height: 40px;
+  }
+
+  .ach-lightbox__close {
+    width: 44px;
+    height: 44px;
   }
 }
 
