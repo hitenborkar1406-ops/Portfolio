@@ -69,24 +69,28 @@ export default function TextMorph(props: any) {
 @keyframes ${animName} {
   0% {
     opacity: 0;
-    filter: blur(18px);
-    transform: translate(-50%, -50%) scale(0.84);
+    filter: blur(6px);
+    transform: translate(-50%, -44%);
   }
   ${mIn}% {
     opacity: 1;
     filter: blur(0px);
-    transform: translate(-50%, -50%) scale(1);
+    transform: translate(-50%, -50%);
   }
   ${mHold}% {
     opacity: 1;
     filter: blur(0px);
-    transform: translate(-50%, -50%) scale(1);
+    transform: translate(-50%, -50%);
   }
   ${mOut}%, 100% {
     opacity: 0;
-    filter: blur(18px);
-    transform: translate(-50%, -50%) scale(1.16);
+    filter: blur(6px);
+    transform: translate(-50%, -56%);
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tm-word { animation: none !important; opacity: 0 !important; filter: none !important; }
+  .tm-word:first-of-type { opacity: 1 !important; transform: translate(-50%, -50%) !important; }
 }
 `
 
@@ -149,6 +153,7 @@ export default function TextMorph(props: any) {
                     {wordList.map((word, i) => (
                         <span
                             key={`${word}-${i}`}
+                            className="tm-word"
                             style={{
                                 position: "absolute",
                                 top: "50%",

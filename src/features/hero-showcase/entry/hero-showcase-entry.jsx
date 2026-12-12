@@ -21,7 +21,7 @@ function HeroNameShowcase() {
           fontFamily: '"Playfair Display", "Cinzel", Georgia, serif',
           fontSize: 'clamp(3.6rem, 6.8vw, 5.8rem)',
           fontWeight: 700,
-          lineHeight: 0.92,
+          lineHeight: 1.08,
           letterSpacing: '0.02em',
           textAlign: 'left',
         }}
@@ -38,7 +38,7 @@ function HeroNameShowcase() {
           fontFamily: '"Playfair Display", "Cinzel", Georgia, serif',
           fontSize: 'clamp(3.6rem, 6.8vw, 5.8rem)',
           fontWeight: 700,
-          lineHeight: 0.96,
+          lineHeight: 1.1,
           letterSpacing: '0.02em',
           textAlign: 'left',
         }}
@@ -137,10 +137,10 @@ function HeroRightCard() {
           <div className="hero-auth-pixel-stage">
             <PixelReveal
               imageSrc="assets/avatar.jpg?v=20261203b"
-              gridSize={14}
+              gridSize={10}
               transitionColor="#0a0d16"
-              edgeHeight={18}
-              transition={{ type: 'tween', duration: 1.35, ease: 'easeInOut' }}
+              edgeHeight={14}
+              transition={{ type: 'tween', duration: 0.65, ease: 'easeOut' }}
               direction="up"
             />
           </div>

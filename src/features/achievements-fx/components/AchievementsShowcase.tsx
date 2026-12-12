@@ -203,135 +203,113 @@ export function AchievementsShowcase() {
     ? HONORS.find((h) => h.id === activeLightbox.honorId) || HONORS[0]
     : null;
 
-  return (
-    <div
-      className="ach-showcase-stage"
-      style={{ "--ach-accent": activeHonor.accentColor } as React.CSSProperties}
-    >
-      <div className="ach-stage-grid">
-        {/* Left Module: Frosted Obsidian Honor Plinth */}
-        <div className="ach-plinth-col">
-          <BorderBeam
-            color={activeHonor.accentColor}
-            length={16}
-            thickness={1.4}
-            speed={8}
-            style={{ borderRadius: "20px", width: "100%", height: "100%" }}
-          >
-            <div className="ach-plinth-card">
-              {/* Honor Switcher Segment */}
-              <div className="ach-honor-tabs" role="tablist" aria-label="Achievement honors">
-                {HONORS.map((honor, i) => {
-                  const selected = honor.id === activeHonor.id;
-                  return (
-                    <button
-                      key={honor.id}
-                      id={`ach-tab-${honor.id}`}
-                      ref={(el) => {
-                        tabRefs.current[honor.id] = el;
-                      }}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      tabIndex={selected ? 0 : -1}
-                      className={`ach-honor-tab${selected ? " is-active" : ""}`}
-                      style={{ "--tab-accent": honor.accentColor } as React.CSSProperties}
-                      onClick={() => setActiveHonorId(honor.id)}
-                      onKeyDown={(e) => handleTabKeyDown(e, i)}
-                    >
-                      <span className="ach-honor-tab__index">0{i + 1}</span>
-                      <span className="ach-honor-tab__label">{honor.title}</span>
-                      <span className="ach-honor-tab__badge">{honor.tabMeta}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div
-                className="ach-honor-panel"
-                role="tabpanel"
-                id={`ach-panel-${activeHonor.id}`}
-                aria-labelledby={`ach-tab-${activeHonor.id}`}
-                tabIndex={0}
+    return (
+      <div
+        className="ach-showcase-stage"
+        style={{ "--ach-accent": activeHonor.accentColor } as React.CSSProperties}
+      >
+        {/* Standalone Top Honor Switcher (keeps Plinth Card uncluttered) */}
+        <div className="ach-honor-tabs" role="tablist" aria-label="Achievement honors">
+          {HONORS.map((honor, i) => {
+            const selected = honor.id === activeHonor.id;
+            return (
+              <button
+                key={honor.id}
+                id={`ach-tab-${honor.id}`}
+                ref={(el) => {
+                  tabRefs.current[honor.id] = el;
+                }}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                tabIndex={selected ? 0 : -1}
+                className={`ach-honor-tab${selected ? " is-active" : ""}`}
+                style={{ "--tab-accent": honor.accentColor } as React.CSSProperties}
+                onClick={() => setActiveHonorId(honor.id)}
+                onKeyDown={(e) => handleTabKeyDown(e, i)}
               >
-                {/* Hero Rank Typography */}
-                <div className="ach-rank-block">
-                  <div className="ach-rank-monument" aria-hidden="true">
-                    #{activeHonor.rankDisplay}
-                  </div>
-                  <div className="ach-rank-headings">
+                <span className="ach-honor-tab__index">0{i + 1}</span>
+                <span className="ach-honor-tab__meta-wrap">
+                  <span className="ach-honor-tab__label">{honor.title}</span>
+                  <span className="ach-honor-tab__badge">{honor.tabMeta}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="ach-stage-grid">
+          {/* Left Module: Spacious Frosted Obsidian Honor Plinth */}
+          <div className="ach-plinth-col">
+            <BorderBeam
+              color={activeHonor.accentColor}
+              length={16}
+              thickness={1.4}
+              speed={8}
+              style={{ borderRadius: "20px", width: "100%", height: "100%" }}
+            >
+              <div className="ach-plinth-card">
+                <div
+                  className="ach-honor-panel"
+                  role="tabpanel"
+                  id={`ach-panel-${activeHonor.id}`}
+                  aria-labelledby={`ach-tab-${activeHonor.id}`}
+                  tabIndex={0}
+                >
+                  <div className="ach-rank-top-row">
+                    <span className="ach-placement-pill">
+                      {activeHonor.metrics[0]?.value || activeHonor.rankLabel}
+                    </span>
                     <span className="ach-rank-kicker">
                       {activeHonor.organization} · {activeHonor.year}
                     </span>
-                    <h3 className="ach-rank-title">{activeHonor.title}</h3>
-                    <span className="ach-rank-project">
-                      {activeHonor.rankLabel} · {activeHonor.project}
-                    </span>
+                  </div>
+
+                  {/* Hero Rank Typography */}
+                  <div className="ach-rank-block">
+                    <div className="ach-rank-monument" aria-hidden="true">
+                      #{activeHonor.rankDisplay}
+                    </div>
+                    <div className="ach-rank-headings">
+                      <h3 className="ach-rank-title">{activeHonor.title}</h3>
+                      <span className="ach-rank-project">
+                        {activeHonor.rankLabel} · {activeHonor.project}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Scannable Engineering Contributions */}
+                  <div className="ach-contrib">
+                    <span className="ach-contrib__label">My Contributions</span>
+                    <ul className="ach-contrib__list">
+                      {activeHonor.contributions.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
                   </div>
                 </div>
 
-                <p className="ach-rank-summary">{activeHonor.summary}</p>
-
-                {/* Scannable Engineering Contributions */}
-                <div className="ach-contrib">
-                  <span className="ach-contrib__label">My Contributions</span>
-                  <ul className="ach-contrib__list">
-                    {activeHonor.contributions.map((item) => (
-                      <li key={item}>{item}</li>
+                {/* Single Clean Footer Action Row */}
+                <div className="ach-plinth-footer">
+                  <div className="ach-meta-chips">
+                    {activeHonor.metrics.slice(1).map((m) => (
+                      <span key={m.label} className="ach-meta-chip">
+                        <strong>{m.label}:</strong> {m.value}
+                      </span>
                     ))}
-                  </ul>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="ach-gallery-cta"
+                    onClick={(e) => openPhotoLightbox(visiblePhotos[0].id, e.currentTarget)}
+                  >
+                    View Photos ({visiblePhotos.length}) ↗
+                  </button>
                 </div>
-
-                {/* Crisp Spec Trio */}
-                <dl className="ach-spec-grid">
-                  {activeHonor.metrics.map((m) => (
-                    <div key={m.label} className="ach-spec-cell">
-                      <dt>{m.label}</dt>
-                      <dd>{m.value}</dd>
-                    </div>
-                  ))}
-                </dl>
               </div>
-
-              {/* Evidence Strip & Fullscreen Action */}
-              <div className="ach-plinth-footer">
-                <div className="ach-evidence-pills" aria-label="All award photographs">
-                  {PHOTOS.map((photo) => {
-                    const current = photo.honorId === activeHonor.id;
-                    return (
-                      <button
-                        key={photo.id}
-                        type="button"
-                        className={`ach-evidence-pill${current ? " is-current" : ""}`}
-                        onClick={(e) => {
-                          setActiveHonorId(photo.honorId);
-                          openPhotoLightbox(photo.id, e.currentTarget);
-                        }}
-                        aria-label={`Inspect ${photo.shortLabel} photo ${photo.code}: ${photo.caption}`}
-                      >
-                        <img
-                          src={photo.src}
-                          alt=""
-                          aria-hidden="true"
-                          className="ach-evidence-pill__thumb"
-                        />
-                        <span>{photo.shortLabel}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <button
-                  type="button"
-                  className="ach-gallery-cta"
-                  onClick={(e) => openPhotoLightbox(visiblePhotos[0].id, e.currentTarget)}
-                >
-                  Fullscreen ↗
-                </button>
-              </div>
-            </div>
-          </BorderBeam>
-        </div>
+            </BorderBeam>
+          </div>
 
         {/* Right Module: True-Aspect Adaptive Exhibition Gallery */}
         <div

@@ -65,7 +65,7 @@ h3 {
   font-family: var(--font-display);
   font-weight: var(--display-weight);
   letter-spacing: var(--tracking-display);
-  line-height: 1.02;
+  line-height: 1.18;
   color: var(--color-ink);
   overflow-wrap: break-word;
   min-width: 0;

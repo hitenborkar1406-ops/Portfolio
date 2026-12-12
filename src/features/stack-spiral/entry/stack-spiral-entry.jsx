@@ -60,19 +60,19 @@ const REAL_STACK = [
     svg: `<path d="M40 56h42v20a21 21 0 0 1-42 0V56z" fill="#EA2D2E" fill-opacity="0.25" stroke="#EA2D2E" stroke-width="5"/><path d="M82 60h8a8 8 0 0 1 0 16h-8" fill="none" stroke="#EA2D2E" stroke-width="5"/><line x1="34" y1="102" x2="88" y2="102" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/><path d="M54 44c-4-8 6-12 2-20M68 44c-4-8 6-12 2-20" fill="none" stroke="#38BDF8" stroke-width="4" stroke-linecap="round"/>`,
   },
   {
-    name: 'SQL & DBMS',
+    name: 'HTML & CSS',
+    color: '#E34F26',
+    svg: `<polygon points="32,26 96,26 90,94 64,104 38,94" fill="#E34F26" fill-opacity="0.22" stroke="#E34F26" stroke-width="4.5" stroke-linejoin="round"/><polyline points="46,44 82,44 80,58 48,58 50,74 78,74 76,86 64,90 52,86" fill="none" stroke="#F8FAFC" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+  },
+  {
+    name: 'SQL',
     color: '#38BDF8',
     svg: `<g fill="none" stroke="#38BDF8" stroke-width="5"><ellipse cx="64" cy="36" rx="32" ry="12" fill="#38BDF8" fill-opacity="0.18"/><path d="M32 36v54c0 6.6 14.3 12 32 12s32-5.4 32-12V36"/><path d="M32 63c0 6.6 14.3 12 32 12s32-5.4 32-12"/></g>`,
   },
   {
-    name: 'ESP32 & IoT',
-    color: '#F97316',
-    svg: `<g fill="none" stroke="#F97316" stroke-width="4.5" stroke-linecap="round"><rect x="36" y="36" width="56" height="56" rx="8" fill="#F97316" fill-opacity="0.16"/><rect x="50" y="50" width="28" height="28" rx="4"/><line x1="22" y1="48" x2="36" y2="48"/><line x1="22" y1="64" x2="36" y2="64"/><line x1="22" y1="80" x2="36" y2="80"/><line x1="92" y1="48" x2="106" y2="48"/><line x1="92" y1="64" x2="106" y2="64"/><line x1="92" y1="80" x2="106" y2="80"/><line x1="48" y1="22" x2="48" y2="36"/><line x1="64" y1="22" x2="64" y2="36"/><line x1="80" y1="22" x2="80" y2="36"/><line x1="48" y1="92" x2="48" y2="106"/><line x1="64" y1="92" x2="64" y2="106"/><line x1="80" y1="92" x2="80" y2="106"/></g>`,
-  },
-  {
-    name: 'MQTT',
-    color: '#A855F7',
-    svg: `<circle cx="64" cy="90" r="8" fill="#A855F7"/><path d="M44 72a28 28 0 0 1 40 0M30 56a48 48 0 0 1 68 0M18 40a66 66 0 0 1 92 0" fill="none" stroke="#A855F7" stroke-width="5.5" stroke-linecap="round"/>`,
+    name: 'VS Code',
+    color: '#007ACC',
+    svg: `<path d="M86 24l18 9v62l-18 9-50-38 50-42z" fill="#007ACC" fill-opacity="0.24" stroke="#38BDF8" stroke-width="4.5" stroke-linejoin="round"/><path d="M26 42l60 44M26 86l60-44" fill="none" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/>`,
   },
   {
     name: 'C',
@@ -95,14 +95,9 @@ const REAL_STACK = [
     svg: `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="24,28 24,98 102,98" stroke="#64748B" stroke-width="5"/><polyline points="30,86 52,52 72,68 98,32" stroke="#0EA5E9" stroke-width="6"/><circle cx="52" cy="52" r="5" fill="#F59E0B"/><circle cx="72" cy="68" r="5" fill="#F59E0B"/><circle cx="98" cy="32" r="5" fill="#F59E0B"/></g>`,
   },
   {
-    name: 'DSA & GoF',
+    name: 'DSA & OOP',
     color: '#34D399',
     svg: `<g fill="none" stroke="#34D399" stroke-width="4.5"><line x1="64" y1="34" x2="38" y2="74"/><line x1="64" y1="34" x2="90" y2="74"/><line x1="38" y1="74" x2="26" y2="98"/><line x1="38" y1="74" x2="50" y2="98"/><circle cx="64" cy="30" r="10" fill="#0B0E17"/><circle cx="38" cy="74" r="9" fill="#0B0E17"/><circle cx="90" cy="74" r="9" fill="#0B0E17"/><circle cx="26" cy="98" r="7" fill="#34D399"/><circle cx="50" cy="98" r="7" fill="#34D399"/></g>`,
-  },
-  {
-    name: 'Networks 6G',
-    color: '#C084FC',
-    svg: `<g fill="none" stroke="#C084FC" stroke-width="4.5"><line x1="34" y1="38" x2="94" y2="38"/><line x1="34" y1="38" x2="64" y2="92"/><line x1="94" y1="38" x2="64" y2="92"/><circle cx="34" cy="38" r="10" fill="#0B0E17"/><circle cx="94" cy="38" r="10" fill="#0B0E17"/><circle cx="64" cy="92" r="10" fill="#0B0E17"/><text x="64" y="64" text-anchor="middle" font-family="ui-monospace,monospace" font-size="16" font-weight="800" fill="#E9D5FF">6G</text></g>`,
   },
 ];
 
@@ -140,19 +135,37 @@ function makeTechCardWithSymbolDataUri(item) {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
-const SPEC_PILL_NAMES = [
-  'FastAPI',
-  'XGBoost',
-  'ESP32',
-  'OSRM',
-  'React',
-  'C++',
-  'Python',
-  'MQTT',
-  'Linux',
-  'SQL & DBMS',
-  'Google Cloud',
-  'Networks 6G',
+const STACK_GROUPS = [
+  {
+    index: '01',
+    title: 'Languages',
+    accent: '#EAAA00',
+    items: ['C', 'C++', 'Python', 'Java', 'JavaScript', 'SQL'],
+  },
+  {
+    index: '02',
+    title: 'Web, APIs & Routing',
+    accent: '#61DAFB',
+    items: ['HTML & CSS', 'React', 'FastAPI', 'Leaflet', 'OSRM'],
+  },
+  {
+    index: '03',
+    title: 'ML & Data Science',
+    accent: '#34D399',
+    items: ['XGBoost', 'pandas', 'NumPy', 'Matplotlib'],
+  },
+  {
+    index: '04',
+    title: 'CS Fundamentals & Design',
+    accent: '#C084FC',
+    items: ['DSA & OOP', 'DBMS', 'Operating Systems', 'Computer Networks', 'UML & GoF'],
+  },
+  {
+    index: '05',
+    title: 'Cloud, IoT & Dev Tools',
+    accent: '#4285F4',
+    items: ['Google Cloud (GCP)', 'Linux', 'Git & GitHub', 'VS Code', 'ESP32'],
+  },
 ];
 
 function StackSpiralSection() {
@@ -163,31 +176,39 @@ function StackSpiralSection() {
 
   return (
     <div className="stack-spiral-wrapper">
-      <div className="stack-spiral-stage" aria-label="Interactive 2D spiral of technical skill cards">
-        <SpiralImages
-          images={spiralImages}
-          turns={3.3}
-          speed={2.1}
-          spacing={5.0}
-          spread={5.6}
-          sizeAttenuation={1.45}
-          imageSize={126}
-          fadeIn={16}
-          fadeOut={12}
-          cornerRadius={7}
-        />
+      <div className="stack-categories-grid" aria-label="Verified technical skills by domain">
+        {STACK_GROUPS.map((group) => (
+          <div
+            key={group.title}
+            className="stack-cat-card"
+            style={{ '--stack-cat-accent': group.accent }}
+          >
+            <div className="stack-cat-card__head">
+              <span className="stack-cat-card__idx">{group.index}</span>
+              <h3 className="stack-cat-card__title">{group.title}</h3>
+            </div>
+            <div className="stack-cat-card__pills">
+              {group.items.map((name) => (
+                <TechSpecBadge key={name} label={name} compact />
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
 
-      <div className="stack-spec-rail" aria-label="Interactive technology specifications">
-        <div className="stack-spec-rail__head">
-          <span className="stack-spec-rail__kicker">$ stack --inspect</span>
-          <span className="stack-spec-rail__hint">Hover or focus any module for architecture specs</span>
-        </div>
-        <div className="stack-spec-rail__pills">
-          {SPEC_PILL_NAMES.map((name) => (
-            <TechSpecBadge key={name} label={name} />
-          ))}
-        </div>
+      <div className="stack-spiral-stage" aria-label="Interactive orbital showcase of technical stack cards">
+        <SpiralImages
+          images={spiralImages}
+          turns={2.8}
+          speed={1.25}
+          spacing={5.8}
+          spread={5.2}
+          sizeAttenuation={1.35}
+          imageSize={114}
+          fadeIn={18}
+          fadeOut={14}
+          cornerRadius={7}
+        />
       </div>
     </div>
   );

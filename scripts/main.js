@@ -293,7 +293,7 @@
         var rectTop = s.el.getBoundingClientRect().top;
         s.e.t = clamp((vh * 1.12 - rectTop) / (vh * 0.24) - s.stagger * 0.1, 0, 1);
         /* At the very bottom nothing can scroll further, so let it finish */
-        if (maxScroll > 0 && sy >= maxScroll - 60) s.e.t = 1;
+        if (maxScroll > 0 && sy >= maxScroll - 220) s.e.t = 1;
       });
 
       /* ── Phase 2: ease + writes ── */
@@ -304,12 +304,11 @@
           heroContent.style.opacity = '1';
         }
         if (heroHeadline) {
-          heroHeadline.style.transform = 'translate3d(0,' + (-hp * 36).toFixed(2) + 'px,0)';
+          heroHeadline.style.transform = 'translate3d(0,' + (-hp * 24).toFixed(2) + 'px,0)';
         }
         if (heroPortrait) {
-          heroPortrait.style.transform =
-            'translate3d(0,' + (hp * 54).toFixed(2) + 'px,0) scale(' + (1 - hp * 0.14).toFixed(4) + ') rotate(' + (-hp * 4).toFixed(2) + 'deg)';
-          heroPortrait.style.opacity = (1 - hp * 0.55).toFixed(3);
+          heroPortrait.style.transform = '';
+          heroPortrait.style.opacity = '1';
         }
         if (heroCue) {
           heroCue.style.opacity = clamp(1 - hp * 8, 0, 1).toFixed(3);

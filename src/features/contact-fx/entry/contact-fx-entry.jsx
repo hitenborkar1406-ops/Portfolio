@@ -2,30 +2,9 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import TextMorph from '../components/TextMorph';
 import EmojiBurst from '../components/EmojiBurst';
-import BlackHole from '../components/BlackHole';
 import ContactFormCard from '../components/ContactFormCard';
 
 function mountContactFx() {
-  const bhMount = document.getElementById('contactBlackHoleMount');
-  if (bhMount && !bhMount.dataset.mounted) {
-    bhMount.dataset.mounted = 'true';
-    createRoot(bhMount).render(
-      <BlackHole
-        showCenter={true}
-        centre={{ voidRadius: 34, voidX: 50, voidY: 50 }}
-        particleCount={680}
-        particleSize={6}
-        colors={['#F5C36C', '#38BDF8', '#FFFFFF']}
-        outerRadius={68}
-        tilt={22}
-        tiltSideway={165}
-        trail={40}
-        orbitSpeed={4}
-        pullSpeed={1}
-      />
-    );
-  }
-
   const tmMount = document.getElementById('contactTextMorphMount');
   if (tmMount && !tmMount.dataset.mounted) {
     tmMount.dataset.mounted = 'true';
@@ -37,11 +16,11 @@ function mountContactFx() {
           fontFamily: '"Playfair Display", "Cinzel", Georgia, serif',
           fontSize: 'var(--text-section, clamp(2.1rem, 1.6rem + 1.8vw, 3.4rem))',
           fontWeight: 700,
-          lineHeight: '1.1em',
+          lineHeight: '1.24em',
           letterSpacing: '-0.02em',
           textAlign: 'center',
         }}
-        transition={{ type: 'tween', duration: 0.9, delay: 2.2, ease: 'easeInOut' }}
+        transition={{ type: 'tween', duration: 0.45, delay: 2.8, ease: 'easeOut' }}
       />
     );
   }
