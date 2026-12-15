@@ -24,6 +24,7 @@ export function TracingBeam({ children, className = "" }: TracingBeamProps) {
   }, []);
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const onScroll = () => {
       const el = containerRef.current;
       if (!el) return;

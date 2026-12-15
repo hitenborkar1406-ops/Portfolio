@@ -68,6 +68,7 @@ type WindOpts = typeof DEFAULT_WIND
 type AdvancedOpts = typeof DEFAULT_ADVANCED
 
 export interface MeadowSundownProps {
+	onUnavailable?: () => void
 	meadow?: Partial<MeadowParts>
 	background?: string
 	season?: SeasonName
@@ -4074,7 +4075,9 @@ export default function MeadowSundown(props: MeadowSundownProps) {
 	useEffect(() => {
 		const host = hostRef.current, vn = canvasRef.current
 		if (!host || !vn) return
-		return runMeadow(host, vn, propsRef, () => setEpoch((v) => v + 1))
+		const dispose = runMeadow(host, vn, propsRef, () => setEpoch((v) => v + 1))
+		if (!dispose) props.onUnavailable?.()
+		return dispose
 	}, [epoch])
 
 	return (

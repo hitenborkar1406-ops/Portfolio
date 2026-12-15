@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="color-scheme" content="light dark">
@@ -20,12 +20,13 @@
     } catch (e) {}
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hiten Borkar — Developer</title>
-  <meta name="description" content="CSE undergraduate at Ramdeobaba University. Software, web, databases, and machine learning. Seeking an SDE internship.">
+  <title>Hiten Borkar — Software Developer</title>
+  <meta name="description" content="Hiten Borkar is a computer science student in Nagpur building GIS routing tools and IoT prototypes and researching 6G network security.">
 
   <!-- Open Graph -->
-  <meta property="og:title" content="Hiten Borkar — Developer">
-  <meta property="og:description" content="CSE undergraduate at Ramdeobaba University seeking an SDE internship. Software, web, databases, and machine learning.">
+  <meta property="og:title" content="Hiten Borkar — Software Developer">
+  <meta property="og:description" content="Hiten Borkar is a computer science student in Nagpur building GIS routing tools and IoT prototypes and researching 6G network security.">
+  <meta property="og:image:alt" content="Hiten Borkar overlooking the city">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://hitenborkar1406-ops.github.io/Portfolio/">
   <meta property="og:image" content="https://hitenborkar1406-ops.github.io/Portfolio/assets/avatar.jpg?v=20261203b">
@@ -34,202 +35,168 @@
   <link rel="shortcut icon" href="favicon.ico?v=20261114">
   <link rel="apple-touch-icon" href="favicon.png?v=20261114">
 
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <meta http-equiv="Pragma" content="no-cache">
-  <meta http-equiv="Expires" content="0">
-
-  <!-- Editorial Serif and Sans Fonts -->
-  <link rel="preload" href="assets/fonts.css" as="style">
+  <link rel="canonical" href="https://hitenborkar1406-ops.github.io/Portfolio/">
+  <link rel="preload" href="assets/fonts/48d1e9cdfb.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/a68a20012d.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/fonts.css">
 
-  <!-- Enables scroll-motion initial states only when motion is allowed -->
-  <script>try{if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("js")}catch(e){}</script>
-
-  <link rel="stylesheet" href="styles/tokens.css?v=3.0.0">
-  <link rel="stylesheet" href="styles/base.css?v=2.3.4">
-  <link rel="stylesheet" href="styles/style.css?v=5.1.0">
-  <link rel="stylesheet" href="assets/bundles/portfolio-intro.bundle.css?v=3.2.0">
+  <link rel="stylesheet" href="styles/tokens.css?v=6.0.0">
+  <link rel="stylesheet" href="styles/base.css?v=6.0.0">
+  <link rel="stylesheet" href="styles/style.css?v=6.0.1">
+  <link rel="stylesheet" href="styles/portfolio.css?v=6.0.1">
 </head>
-<body>
-  <div id="scrollProgressBeam" class="scroll-progress-beam" aria-hidden="true"></div>
+<body class="portfolio">
   <a href="#mainContent" class="skip-link">Skip to main content</a>
-
-  <!-- Portfolio Ambient Background System -->
-  <div class="portfolio-ambient-bg" id="portfolioAmbientBg" aria-hidden="true">
-    <div class="portfolio-ambient-bg__aurora-top"></div>
-    <div class="portfolio-ambient-bg__aurora-side"></div>
-    <div class="portfolio-ambient-bg__spotlight" id="ambientSpotlight"></div>
-    <div class="portfolio-ambient-bg__grid"></div>
-    <div class="portfolio-ambient-bg__noise"></div>
-  </div>
-
-  <!-- Sunset Velocity Start-up Intro Overlay -->
-  <div id="portfolioIntroMount"></div>
-
-  <!-- Traffic Wave Neon Cyber Highway (Active after Car Start-up) -->
-  <div id="trafficWaveMount" class="traffic-wave-stage" aria-hidden="true"></div>
-
-  <!-- Full-bleed Architectural Column Lines -->
-  <div class="architectural-grid" aria-hidden="true">
-    <div class="grid-col"></div>
-    <div class="grid-col"></div>
-    <div class="grid-col"></div>
-    <div class="grid-col"></div>
-    <div class="grid-col"></div>
-    <div class="grid-col"></div>
-    <div class="grid-col"></div>
-    <div class="grid-col"></div>
-    <div class="grid-col"></div>
-    <div class="grid-col"></div>
-    <div class="grid-col"></div>
-    <div class="grid-col"></div>
-  </div>
-
-  <!-- ── Nav ──────────────────────────────────────── -->
-  <nav class="nav" role="navigation" aria-label="Main">
+  <div id="scrollProgressBeam" class="scroll-progress-beam" aria-hidden="true"></div>
+  <nav class="nav" aria-label="Main">
     <div class="container nav__inner">
-      <a href="#" class="nav__wordmark nav__wordmark--monogram" aria-label="Hiten Borkar - Home">
-        <span class="brand-monogram">HB</span>
-        <span class="brand-dot"></span>
-      </a>
-
-      <!-- Tubelight Navbar + Command Menu + Floating Dock -->
-      <div id="tubelightNavMount" class="tubelight-nav-mount"></div>
+      <a href="#hero" class="wordmark" aria-label="Hiten Borkar home">HB<span>.</span></a>
+      <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="siteLinks">Menu <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
+      <div class="site-links" id="siteLinks">
+        <a href="#projects">Projects</a>
+        <a href="#my-stack">Stack</a>
+        <a href="#profiles">Profiles</a>
+        <a href="#achievements">Awards</a>
+        <a href="#about">About</a>
+      </div>
+      <div class="nav-tools">
+        <div id="commandMount"></div>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false">
+          <svg class="theme-toggle__icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path class="theme-toggle__body" d="M12 7a5 5 0 1 1 0 10a5 5 0 1 1 0-10z" />
+            <path class="theme-toggle__moon" fill="currentColor" d="M20.8 14.2A9.1 9.1 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z"/>
+            <g class="theme-toggle__rays">
+              <line x1="12" y1="1.5" x2="12" y2="3.5" />
+              <line x1="12" y1="20.5" x2="12" y2="22.5" />
+              <line x1="1.5" y1="12" x2="3.5" y2="12" />
+              <line x1="20.5" y1="12" x2="22.5" y2="12" />
+              <line x1="4.58" y1="4.58" x2="6" y2="6" />
+              <line x1="18" y1="18" x2="19.42" y2="19.42" />
+              <line x1="4.58" y1="19.42" x2="6" y2="18" />
+              <line x1="18" y1="6" x2="19.42" y2="4.58" />
+            </g>
+          </svg>
+        </button>
+        <a href="#contact" class="contact-link">Get in touch <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+      </div>
     </div>
   </nav>
 
   <main id="mainContent" tabindex="-1">
-
-    <!-- ── Hero (Hallmark Stage Posture) ─────────────── -->
-    <section class="hero" id="hero">
-      <div class="container hero__inner">
-        <div class="hero__content">
-          <div class="hero__status-badge">
-            <span class="hero__status-dot"></span>
-            <span class="hero__status-text">HYPERDRIVE ACTIVE • 2026</span>
-            <span class="hero__status-hint">Click & hold highway to boost</span>
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <div class="contours" aria-hidden="true"></div>
+      <div class="container hero-layout">
+        <div class="intro">
+          <p class="availability">Open to SDE internships</p>
+          <h1 id="hero-title">Hiten <em>Borkar</em></h1>
+          <p class="intro-role">Software developer <span aria-hidden="true">/</span> 6G researcher</p>
+          <p class="intro-bio">I study computer science at Ramdeobaba University. I build routing tools for Nagpur, prototype IoT devices and research security in 6G networks.</p>
+          <div class="intro-actions">
+            <a href="#projects" class="action action-primary">View projects <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+            <a href="assets/downloads/HITEN_RESUME.pdf?v=20261124" target="_blank" rel="noopener" class="action" id="resumeReadBtn" aria-label="Resume (PDF, opens in a new tab)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l5 5v15H5V2h1m7 0v6h6M9 12h6M9 16h6"/></svg> Resume</a>
           </div>
-          <div class="hero__name-container">
-            <h1 class="sr-only">Hiten Borkar</h1>
-            <div id="heroSmokyNameMount" class="hero-smoky-name-mount" aria-label="Hiten Borkar"></div>
+          <div class="social-links">
+            <a href="https://github.com/hitenborkar1406-ops" aria-label="GitHub" title="GitHub" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg></a>
+            <a href="https://www.linkedin.com/in/hiten-borkar-153a29326" aria-label="LinkedIn" title="LinkedIn" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.2V10.9H6.46M7.83 6.3a1.6 1.6 0 1 0 1.6 1.6 1.6 1.6 0 0 0-1.6-1.6z"/></svg></a>
+            <a href="https://leetcode.com/u/Hiten-1406/" aria-label="LeetCode" title="LeetCode" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.483 0a1.374 1.374 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 1.271 1.818l4.277 4.193.039.038c2.248 2.165 5.852 2.133 8.063-.074l2.396-2.392c.54-.54.54-1.414.003-1.955a1.378 1.378 0 0 0-1.951-.003l-2.396 2.392a3.021 3.021 0 0 1-4.205.038l-.02-.019-4.276-4.193c-.652-.64-.972-1.469-.948-2.263a2.68 2.68 0 0 1 .066-.523 2.545 2.545 0 0 1 .619-1.164L9.13 8.114c1.058-1.134 3.204-1.27 4.43-.278l3.501 2.831c.593.48 1.461.387 1.94-.207a1.384 1.384 0 0 0-.207-1.943l-3.5-2.831c-.8-.647-1.766-1.045-2.774-1.202l2.015-2.158A1.384 1.384 0 0 0 13.483 0zm-2.866 12.815a1.38 1.38 0 0 0-1.38 1.382 1.38 1.38 0 0 0 1.38 1.382H20.79a1.38 1.38 0 0 0 1.38-1.382 1.38 1.38 0 0 0-1.38-1.382z"/></svg></a>
+            <a href="mailto:hitenborkar1406@gmail.com" aria-label="Email" title="Email"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg></a>
+            <button type="button" id="shareSheetTrigger" aria-haspopup="dialog" aria-label="Share this portfolio" title="Share this portfolio"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M5 10H3v11h18V10h-2"/></svg></button>
           </div>
-
-          <div class="hero__personality-box">
-            <p class="hero__personality-lead">
-              CSE undergraduate building resilient distributed backends, 6G network security systems, and real-time WebGL &amp; IoT prototypes.
-            </p>
-            <div id="heroProofStripMount" class="hero-proof-strip-mount"></div>
-          </div>
-          <div class="hero__actions">
-            <a href="#contact" class="creepy-btn" id="heroCreepyBtn" role="button" aria-label="Get in Touch">
-              <span class="creepy-btn__eyes" aria-hidden="true">
-                <span class="creepy-btn__eye"><span class="creepy-btn__pupil"></span></span>
-                <span class="creepy-btn__eye"><span class="creepy-btn__pupil"></span></span>
-              </span>
-              <span class="creepy-btn__cover">Get in Touch</span>
-              <span class="creepy-btn__placeholder" aria-hidden="true">Get in Touch</span>
-            </a>
-            <div class="resume-cta-wrap">
-              <a href="assets/downloads/HITEN_RESUME.pdf?v=20261124" target="_blank" rel="noopener" class="key key--resume" id="resumeReadBtn" aria-label="Read Resume in new tab">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                  <polyline points="14 2 14 8 20 8"/>
-                  <line x1="16" y1="13" x2="8" y2="13"/>
-                  <line x1="16" y1="17" x2="8" y2="17"/>
-                </svg>
-                <span>Resume</span>
-              </a>
-              <a href="assets/downloads/HITEN_RESUME.pdf?v=20261124" download="HITEN_RESUME.pdf" class="key key--resume-dl" id="resumeDlBtn" aria-label="Download Resume PDF" title="Download Resume (PDF)">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                  <polyline points="7 10 12 15 17 10"/>
-                  <line x1="12" y1="15" x2="12" y2="3"/>
-                </svg>
-              </a>
+        </div>
+        <figure class="portrait">
+          <div class="portrait-frame">
+            <img src="assets/avatar.jpg?v=20261203b" width="720" height="750" alt="Hiten Borkar overlooking the city" fetchpriority="high">
+            <div id="terminal" hidden>
+              <p><span>$</span> whoami</p>
+              <strong>Hiten Borkar</strong>
+              <p><span>$</span> cat profile.txt</p>
+              <dl>
+                <dt>OS</dt><dd>Arch Linux</dd>
+                <dt>Degree</dt><dd>B.Tech CSE ’28</dd>
+                <dt>CGPA</dt><dd>8.53 / 10</dd>
+                <dt>Stack</dt><dd>Python, C++, React</dd>
+                <dt>Focus</dt><dd>GIS, IoT, 6G</dd>
+              </dl>
             </div>
-            <a href="#projects" class="key">View Projects</a>
-            <button type="button" class="key key--share" id="shareSheetTrigger" aria-haspopup="dialog" aria-label="Share this portfolio">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
-                <polyline points="16 6 12 2 8 6"/>
-                <line x1="12" y1="2" x2="12" y2="15"/>
-              </svg>
-              <span>Share</span>
-            </button>
           </div>
-          <div class="hero__cue" aria-hidden="true">
-            <span class="hero__cue-text">Scroll</span>
-            <span class="hero__cue-track"><span class="hero__cue-beam"></span></span>
-          </div>
-        </div>
-        <div class="hero__visual hero__visual--portrait" id="heroPortraitVisual" aria-label="Hiten Borkar Builder Profile">
-          <div id="heroRightCardMount" class="hero-right-card-mount"></div>
-        </div>
+          <figcaption>
+            <span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg> Nagpur, India</span>
+            <button type="button" aria-expanded="false" aria-controls="terminal" id="terminalToggle" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 5 7 7-7 7m9-1h7"/></svg> <span>Terminal</span></button>
+          </figcaption>
+        </figure>
+      </div>
+      <div class="container hero-foot">
+        <a href="#projects"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18m-7-7 7 7 7-7"/></svg> Scroll to explore</a>
+        <a href="scene.html"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16l14-8Z"/></svg> View 3D scene</a>
       </div>
     </section>
 
-    <!-- ── Featured Projects & Systems ────────────── -->
-    <section class="projects-section" id="projects">
+    <section id="projects">
       <div class="container">
-        <div class="section__head" data-rv="fade">
+        <div class="section__head">
           <span class="section__eyebrow">01 · Portfolio Work · 2 Systems</span>
-          <h2>
-            <span class="mask-line"><span>Featured Projects &amp; Systems</span></span>
-          </h2>
-          <p class="lead" data-rv="up">
-            Full-stack platforms, GIS routing systems, and IoT prototypes built for reliability and real civic utility.
-          </p>
+          <h2>Featured Projects &amp; Systems</h2>
+          <p class="lead">Full-stack platforms, GIS routing systems, and IoT prototypes built for reliability and real civic utility.</p>
         </div>
-
-        <!-- ── Interactive Bookshelf Cover Flip Projects ── -->
-        <div id="projectsBookshelfMount" class="projects-bookshelf-mount"></div>
+        <div class="work-grid">
+          <article class="work">
+            <div class="work-art map-art" aria-hidden="true"></div>
+            <div class="work-body">
+              <span class="work-label">GIS &amp; machine learning</span>
+              <h3>Smart City Traffic Management</h3>
+              <p>I built a route planner for Nagpur that compares alternate routes on a map and predicts congestion 15 minutes ahead with XGBoost.</p>
+              <ul><li>React</li><li>FastAPI</li><li>Leaflet</li><li>XGBoost</li><li>OSRM</li></ul>
+              <div class="work-links">
+                <a aria-label="View source for Smart City Traffic Management" href="https://github.com/hitenborkar1406-ops/SMART_TRAFFIC_MANAGEMENT_SYSTEM" target="_blank" rel="noopener">View source ↗</a>
+              </div>
+            </div>
+          </article>
+          <article class="work">
+            <div class="work-art drip-art" aria-hidden="true"></div>
+            <div class="work-body">
+              <span class="work-label">Healthcare IoT · 2nd at Hacksagon 2026</span>
+              <h3>Smart IV Drip Monitoring</h3>
+              <p>Our prototype tracks IV fluid levels and alerts the nursing station. I worked on the sensors, automatic valve control and live telemetry.</p>
+              <ul><li>ESP32</li><li>C++</li><li>MQTT</li><li>IoT</li></ul>
+              <div class="work-links">
+                <a href="https://clever-halva-75f827.netlify.app/" target="_blank" rel="noopener">Open demo ↗</a>
+                <a aria-label="View source for Smart IV Drip Monitoring" href="https://github.com/hitenborkar1406-ops/hexagon-new" target="_blank" rel="noopener">View source ↗</a>
+              </div>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
 
-    <!-- ── My Stack (Continuous Flowing Marquee) ──── -->
-    <div id="skills" style="position: relative; top: -80px; visibility: hidden;"></div>
-    <section class="stack-marquee-section" id="my-stack">
+    <section id="my-stack">
       <div class="container">
-        <div class="section__head" data-rv="fade">
-          <span class="section__eyebrow">02 · Technical Arsenal</span>
-          <h2 class="stack-marquee__title">
-            <span class="mask-line"><span>My Stack</span></span>
-          </h2>
-          <p class="lead" data-rv="up">Core tools, frameworks, protocols, and infrastructure powering my systems.</p>
+        <div class="section__head">
+          <span class="section__eyebrow" id="skills">02 · Technical Arsenal</span>
+          <h2>My Stack</h2>
         </div>
-      </div>
-
-      <!-- Interactive Stack Spiral Vortex -->
-      <div class="container">
         <div id="stackSpiralMount" class="stack-spiral-mount"></div>
       </div>
     </section>
 
     <!-- ── Profiles & Contributions ─────────────────── -->
     <section class="profiles" id="profiles">
-      <div id="profilesFormulaStreamMount" class="profiles__formula-bg" aria-hidden="true"></div>
       <div class="container">
-        <div class="section__head" data-rv="fade">
+        <div class="section__head">
           <span class="section__eyebrow">03 · Coding Activity</span>
-          <h2>
-            <span class="mask-line"><span>Profiles</span></span>
-          </h2>
-          <p class="lead" data-rv="up">Where I practice, ship code, and compete.</p>
+          <h2>Profiles</h2>
+          <p class="lead">Where I practice, ship code, and compete.</p>
         </div>
-
         <div id="profilesStaggeredMount"></div>
 
-        <!-- Interactive Heatmap / Activity Matrix (GitHub & LeetCode) with TapReveal -->
-        <div id="activityTapRevealMount" class="activity-tap-reveal-mount"></div>
         <div class="activity-matrix-container" id="activityMatrixSection">
           <div class="activity-matrix-header">
-            <div class="activity-matrix-tabs" role="tablist">
-              <button type="button" class="activity-matrix-tab is-active" id="tabGithub" role="tab" aria-selected="true" data-tab="github">
+            <div class="activity-matrix-tabs" role="group" aria-label="Activity platform">
+              <button type="button" class="activity-matrix-tab is-active" id="tabGithub" aria-pressed="true" data-tab="github">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
                 <span>GitHub</span>
-                <span class="activity-matrix-badge">492 Activity</span>
+                <span class="activity-matrix-badge">492 contributions</span>
               </button>
-              <button type="button" class="activity-matrix-tab" id="tabLeetcode" role="tab" aria-selected="false" data-tab="leetcode">
+              <button type="button" class="activity-matrix-tab" id="tabLeetcode" aria-pressed="false" data-tab="leetcode">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M13.483 0a1.374 1.374 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 4.818 3.655c.299.034.6.051.9.051.445 0 .89-.037 1.33-.111l4.05-1.018a1.378 1.378 0 0 0 .688-2.228 1.38 1.38 0 0 0-1.637-.215l-3.86 1.012c-.225.048-.456.072-.686.072-.154 0-.308-.011-.461-.033a3.195 3.195 0 0 1-2.583-1.956 3.14 3.14 0 0 1-.186-.543 2.784 2.784 0 0 1-.033-1.267 2.827 2.827 0 0 1 .65-1.127l3.85-4.12 5.4-5.787a1.376 1.376 0 0 0-.25-2.073A1.374 1.374 0 0 0 13.483 0zm-2.88 5.39a1.376 1.376 0 0 0-.99.414l-3.666 3.92a1.38 1.38 0 0 0 .034 1.95 1.378 1.378 0 0 0 1.95-.034l3.667-3.92a1.377 1.377 0 0 0-.995-2.33zm7.098 7.411a1.374 1.374 0 0 0-.987.416l-3.854 4.126-1.04 1.114a1.38 1.38 0 0 0 2.012 1.88l1.04-1.114 3.854-4.126a1.378 1.378 0 0 0-1.025-2.416z"/></svg>
                 <span>LeetCode</span>
                 <span class="activity-matrix-badge">144 Solved</span>
@@ -248,15 +215,14 @@
           </div>
 
           <!-- Heatmap Matrix Grid (52 weeks x 7 days) -->
-          <div class="activity-matrix-scroll">
-            <div class="activity-matrix-grid" id="activityMatrixGrid" role="grid" aria-label="Contribution Activity Matrix">
+          <div class="activity-matrix-scroll" tabindex="0" role="region" aria-label="Daily activity, scroll horizontally">
+            <div class="activity-matrix-grid" id="activityMatrixGrid" role="img" aria-labelledby="activityMatrixCaption">
               <!-- Rendered via JS -->
             </div>
           </div>
 
-          <!-- Monospace Caption matching user attachment 1 -->
-          <div class="activity-matrix-caption" id="activityMatrixCaption">
-            492 CONTRIBUTIONS IN THE LAST YEAR
+          <div class="activity-matrix-caption" id="activityMatrixCaption" aria-live="polite">
+            492 contributions · Nov 2025 – Nov 2026
           </div>
 
           <!-- Quick Metrics Bar -->
@@ -267,7 +233,7 @@
             </div>
             <div class="matrix-metric">
               <span class="matrix-metric__val" id="metricStreak">48 Days</span>
-              <span class="matrix-metric__lbl" id="metricStreakLbl">Current Streak</span>
+              <span class="matrix-metric__lbl" id="metricStreakLbl">Streak at snapshot</span>
             </div>
             <div class="matrix-metric">
               <span class="matrix-metric__val" id="metricBestStreak">52 Days</span>
@@ -285,37 +251,28 @@
       </div>
     </section>
 
-    <!-- ── Achievements (Interactive 3D Books Showcase) ── -->
+    <!-- Awards -->
     <section class="achievements" id="achievements">
-      <div id="achievementsGlitterMount" class="achievements__glitter-bg" aria-hidden="true"></div>
       <div class="container">
-        <div class="section__head" data-rv="fade">
+        <div class="section__head">
           <span class="section__eyebrow">04 · Honors &amp; Podiums</span>
-          <h2>
-            <span class="sr-only">Achievements</span>
-            <span id="achievementsWeightHoverMount" aria-hidden="true"></span>
-          </h2>
-          <p class="lead" data-rv="up">Honors &amp; hackathon victories — Hacksagon 2026 and RCOEM TBI Ideathon.</p>
+          <h2>Achievements</h2>
+          <p class="lead">Honors &amp; hackathon victories — Hacksagon 2026 and RCOEM TBI Ideathon.</p>
         </div>
-
         <div id="achievementsShowcaseMount" class="achievements-showcase-mount"></div>
       </div>
     </section>
 
     <!-- ── About ───────────────────────────────────── -->
     <section class="about" id="about">
-      <div id="aboutKineticGridMount" class="about__kinetic-bg" aria-hidden="true"></div>
       <div class="container">
-        <div class="section__head" data-rv="fade">
+        <div class="section__head">
           <span class="section__eyebrow">05 · Credentials &amp; Research</span>
-          <h2>
-            <span class="mask-line"><span>About</span></span>
-          </h2>
-          <p class="lead" data-rv="up">Education, 6G research, and verified technical credentials.</p>
+          <h2>About</h2>
+          <p class="lead">Education, 6G research, and verified technical credentials.</p>
         </div>
-
         <div class="about__grid about__grid--interactive">
-          <div class="about__education about__timeline-card" data-scrub="left">
+          <div class="about__education about__timeline-card">
             <div class="about__sub-label">Education Timeline</div>
 
             <div id="aboutTimelineMount"></div>
@@ -341,7 +298,7 @@
             </div>
           </div>
 
-          <div class="about__stack-col" data-scrub="right">
+          <div class="about__stack-col">
             <div class="about__sub-label">Research, Chapters &amp; Certifications</div>
             <div id="aboutSwipeStackMount"></div>
           </div>
@@ -351,130 +308,20 @@
 
     <!-- ── Contact ─────────────────────────────────── -->
     <section class="contact" id="contact">
-      <div id="contactBlackHoleMount" class="contact__blackhole-bg" aria-hidden="true"></div>
-      <div class="container">
-        <div class="contact__text" data-rv="fade">
-          <span class="section__eyebrow section__eyebrow--center">06 · Get in Touch</span>
-          <h2 aria-label="Let's Talk">
-            <span class="sr-only">Let's Talk</span>
-            <div id="contactTextMorphMount" class="contact__textmorph-mount"></div>
-          </h2>
-          <p class="lead" data-rv="up">Seeking an SDE internship, and open to collaborations.</p>
-
-          <!-- ── 3D Social Flip Button (C-O-N-T-A-C-T) ── -->
-          <div class="social-flip-wrapper" data-scrub="scale">
-            <div class="social-flip" id="social-flip" role="group" aria-label="Interactive contact links">
-              <!-- Animated Top & Bottom Border Beams -->
-              <div class="social-flip__borders" aria-hidden="true">
-                <div class="social-flip__border-line social-flip__border-line--top"></div>
-                <div class="social-flip__border-line social-flip__border-line--bottom"></div>
-              </div>
-
-              <!-- C: GitHub -->
-              <a href="https://github.com/hitenborkar1406-ops" target="_blank" rel="noopener noreferrer" class="social-flip__node" style="--node-idx: 0;" aria-label="GitHub">
-                <span class="social-flip__tooltip" role="tooltip">GitHub</span>
-                <div class="social-flip__card">
-                  <div class="social-flip__face social-flip__face--front">C</div>
-                  <div class="social-flip__face social-flip__face--back">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
-                    </svg>
-                  </div>
-                </div>
-              </a>
-
-              <!-- O: LeetCode -->
-              <a href="https://leetcode.com/u/Hiten-1406/" target="_blank" rel="noopener noreferrer" class="social-flip__node" style="--node-idx: 1;" aria-label="LeetCode">
-                <span class="social-flip__tooltip" role="tooltip">LeetCode</span>
-                <div class="social-flip__card">
-                  <div class="social-flip__face social-flip__face--front">O</div>
-                  <div class="social-flip__face social-flip__face--back">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path d="M13.483 0a1.374 1.374 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 1.271 1.818l4.277 4.193.039.038c2.248 2.165 5.852 2.133 8.063-.074l2.396-2.392c.54-.54.54-1.414.003-1.955a1.378 1.378 0 0 0-1.951-.003l-2.396 2.392a3.021 3.021 0 0 1-4.205.038l-.02-.019-4.276-4.193c-.652-.64-.972-1.469-.948-2.263a2.68 2.68 0 0 1 .066-.523 2.545 2.545 0 0 1 .619-1.164L9.13 8.114c1.058-1.134 3.204-1.27 4.43-.278l3.501 2.831c.593.48 1.461.387 1.94-.207a1.384 1.384 0 0 0-.207-1.943l-3.5-2.831c-.8-.647-1.766-1.045-2.774-1.202l2.015-2.158A1.384 1.384 0 0 0 13.483 0zm-2.866 12.815a1.38 1.38 0 0 0-1.38 1.382 1.38 1.38 0 0 0 1.38 1.382H20.79a1.38 1.38 0 0 0 1.38-1.382 1.38 1.38 0 0 0-1.38-1.382z"/>
-                    </svg>
-                  </div>
-                </div>
-              </a>
-
-              <!-- N: LinkedIn -->
-              <a href="https://www.linkedin.com/in/hiten-borkar-153a29326" target="_blank" rel="noopener noreferrer" class="social-flip__node" style="--node-idx: 2;" aria-label="LinkedIn">
-                <span class="social-flip__tooltip" role="tooltip">LinkedIn</span>
-                <div class="social-flip__card">
-                  <div class="social-flip__face social-flip__face--front">N</div>
-                  <div class="social-flip__face social-flip__face--back">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.2V10.9H6.46M7.83 6.3a1.6 1.6 0 1 0 1.6 1.6 1.6 1.6 0 0 0-1.6-1.6z"/>
-                    </svg>
-                  </div>
-                </div>
-              </a>
-
-              <!-- T: Codeforces -->
-              <a href="https://codeforces.com" target="_blank" rel="noopener noreferrer" class="social-flip__node" style="--node-idx: 3;" aria-label="Codeforces">
-                <span class="social-flip__tooltip" role="tooltip">Codeforces</span>
-                <div class="social-flip__card">
-                  <div class="social-flip__face social-flip__face--front">T</div>
-                  <div class="social-flip__face social-flip__face--back">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path d="M4.5 7.5a1.5 1.5 0 0 1 1.5 1.5v10.5a1.5 1.5 0 0 1-3 0V9a1.5 1.5 0 0 1 1.5-1.5zm7.5-4.5a1.5 1.5 0 0 1 1.5 1.5v15a1.5 1.5 0 0 1-3 0V4.5A1.5 1.5 0 0 1 12 3zm7.5 7.5a1.5 1.5 0 0 1 1.5 1.5v7.5a1.5 1.5 0 0 1-3 0V12a1.5 1.5 0 0 1 1.5-1.5z"/>
-                    </svg>
-                  </div>
-                </div>
-              </a>
-
-              <!-- A: Kaggle -->
-              <a href="https://www.kaggle.com" target="_blank" rel="noopener noreferrer" class="social-flip__node" style="--node-idx: 4;" aria-label="Kaggle">
-                <span class="social-flip__tooltip" role="tooltip">Kaggle</span>
-                <div class="social-flip__card">
-                  <div class="social-flip__face social-flip__face--front">A</div>
-                  <div class="social-flip__face social-flip__face--back">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path d="M18.825 21.842l-5.696-6.634 5.297-5.208H14.77l-4.708 4.757V2H6.942v19.842h3.12v-5.263l1.868-1.844 4.093 7.107h2.802z"/>
-                    </svg>
-                  </div>
-                </div>
-              </a>
-
-              <!-- C: Email -->
-              <a href="mailto:hitenborkar1406@gmail.com" class="social-flip__node" style="--node-idx: 5;" aria-label="Email">
-                <span class="social-flip__tooltip" role="tooltip">Email</span>
-                <div class="social-flip__card">
-                  <div class="social-flip__face social-flip__face--front">C</div>
-                  <div class="social-flip__face social-flip__face--back">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
-                    </svg>
-                  </div>
-                </div>
-              </a>
-
-              <!-- T: Phone -->
-              <a href="tel:+919356597783" class="social-flip__node" style="--node-idx: 6;" aria-label="Phone">
-                <span class="social-flip__tooltip" role="tooltip">+91 93565 97783</span>
-                <div class="social-flip__card">
-                  <div class="social-flip__face social-flip__face--front">T</div>
-                  <div class="social-flip__face social-flip__face--back">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1.02l-2.2 2.2z"/>
-                    </svg>
-                  </div>
-                </div>
-              </a>
-
-            </div>
+      <div class="container contact-layout">
+        <div class="contact__text">
+          <span class="section__eyebrow">06 · Get in Touch</span>
+          <h2>Let's Talk</h2>
+          <noscript><a href="assets/downloads/HITEN_RESUME.pdf" download>Download my résumé</a></noscript>
+          <p class="lead">I’m looking for a software development internship. Have a role in mind or a project you’d like to work on together?</p>
+          <div id="contactEmojiBurstMount"><a href="mailto:hitenborkar1406@gmail.com">hitenborkar1406@gmail.com</a></div>
+          <div class="work-links">
+            <a href="mailto:hitenborkar1406@gmail.com">Email me ↗</a>
+            <a href="tel:+919356597783">Call me ↗</a>
+            <a href="https://www.linkedin.com/in/hiten-borkar-153a29326" target="_blank" rel="noopener">LinkedIn ↗</a>
           </div>
-
-          <div class="contact__direct-bar">
-            <div id="contactEmojiBurstMount" class="contact__emojiburst-mount"></div>
-            <a href="assets/downloads/HITEN_RESUME.pdf?v=20261124" target="_blank" rel="noopener noreferrer" class="contact__resume-btn">
-              <span>Resume (PDF)</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-            <span class="contact__loc-tag">Nagpur, India &bull; B.Tech CSE &apos;28</span>
-          </div>
-
-          <div id="contactFormMount" class="contact__form-mount"></div>
         </div>
+        <div id="contactFormMount" class="contact__form-mount"></div>
       </div>
     </section>
 
@@ -492,10 +339,9 @@
   </nav>
 
   <!-- ── ShareSheet Dialog ─────────────────────────── -->
-  <div class="kss-root" id="shareSheetRoot" role="region" aria-label="Share modal" style="display: none;">
-    <div class="kss-backdrop" id="shareSheetBackdrop" aria-hidden="true"></div>
+  <dialog class="kss-root" id="shareSheetRoot" aria-labelledby="shareSheetTitle">
 
-    <div class="kss-sheet" id="shareSheetDialog" role="dialog" aria-modal="true" aria-labelledby="shareSheetTitle">
+    <div class="kss-sheet" id="shareSheetDialog">
       <div class="kss-handle" aria-hidden="true"></div>
 
       <!-- Heading -->
@@ -618,60 +464,18 @@
 
       <p class="kss-feedback" id="shareSheetFeedback" role="status" style="display: none;"></p>
     </div>
-  </div>
-
-  <!-- Offline / No-Internet Screen -->
-  <aside class="offline-overlay" id="offlineOverlay" aria-live="assertive" role="alert" aria-hidden="true">
-    <div class="offline-overlay__card">
-      <div class="loader" aria-hidden="true"></div>
-      <h2 class="offline-overlay__title">Connection Lost</h2>
-      <p class="offline-overlay__desc">Waiting for your internet connection to resume...</p>
-      <div class="offline-overlay__status">
-        <span class="offline-overlay__pulse"></span>
-        <span class="offline-overlay__status-text" id="offlineStatusText">Attempting to reconnect...</span>
-      </div>
-</div>
-  </aside>
+  </dialog>
 
   <!-- Back to top -->
-  <a href="#" class="back-to-top" aria-label="Back to top" id="backToTop">
+  <a href="#hero" class="back-to-top" aria-label="Back to top" id="backToTop">
     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <polyline points="5 12 10 7 15 12"/>
     </svg>
   </a>
 
-  <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" data-ink-live>
-    <svg class="theme-toggle__icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-      <path class="theme-toggle__body" d="M12 7a5 5 0 1 1 0 10a5 5 0 1 1 0-10z" />
-      <g class="theme-toggle__rays">
-        <line x1="12" y1="1.5" x2="12" y2="3.5" />
-        <line x1="12" y1="20.5" x2="12" y2="22.5" />
-        <line x1="1.5" y1="12" x2="3.5" y2="12" />
-        <line x1="20.5" y1="12" x2="22.5" y2="12" />
-        <line x1="4.58" y1="4.58" x2="6" y2="6" />
-        <line x1="18" y1="18" x2="19.42" y2="19.42" />
-        <line x1="4.58" y1="19.42" x2="6" y2="18" />
-        <line x1="18" y1="6" x2="19.42" y2="4.58" />
-      </g>
-    </svg>
-  </button>
-
-  <script src="assets/vendor/ink-theme.js?v=5" defer></script>
   <script src="assets/vendor/qrcode.min.js" defer></script>
-  <script src="scripts/main.js?v=3.5.0" defer></script>
-  <script src="assets/bundles/portfolio-intro.bundle.js?v=3.2.0" defer></script>
-  <script src="assets/bundles/projects-bookshelf.bundle.js?v=1.0.4" defer></script>
-  <script src="assets/bundles/stack-spiral.bundle.js?v=1.0.2" defer></script>
-  <script src="assets/bundles/activity-reveal.bundle.js?v=1.0.0" defer></script>
-  <script src="assets/bundles/traffic-wave.bundle.js?v=1.0.0" defer></script>
-  <script src="assets/bundles/profiles-grid.bundle.js?v=1.0.2" defer></script>
-  <script src="assets/bundles/hero-showcase.bundle.js?v=1.0.5" defer></script>
-  <script src="assets/bundles/formula-stream.bundle.js?v=1.0.0" defer></script>
-  <script src="assets/bundles/about-interactive.bundle.js?v=1.0.1" defer></script>
-  <script src="assets/bundles/contact-fx.bundle.js?v=1.0.5" defer></script>
-  <script src="assets/bundles/achievements-fx.bundle.js?v=1.1.3" defer></script>
-  <script src="assets/bundles/navigation-ui.bundle.js?v=1.0.2" defer></script>
-  <script src="assets/vendor/ribbon-cursor.js?v=2.1.0" defer></script>
+  <script src="scripts/main.js?v=6.0.0" defer></script>
+  <script src="assets/bundles/portfolio.bundle.js?v=2" defer></script>
   <script>
     (function () {
       var bar = document.getElementById('scrollProgressBeam');

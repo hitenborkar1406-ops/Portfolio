@@ -64,7 +64,7 @@ const HONORS: HonorSpec[] = [
     project: "Smart IV Drip Monitoring System",
     accentColor: "#38BDF8",
     summary:
-      "Awarded 2nd Runner-up and a ₹5,000 prize at the RCOEM Technology Business Incubator for the hospital-ready IV safety controller.",
+      "Awarded 2nd Runner-up and a ₹5,000 prize at the RCOEM Technology Business Incubator for the IV monitoring prototype.",
     contributions: [
       "Contributed to the automated IV safety prototype covering fluid-level sensing, backflow detection, valve cutoff, and vitals.",
       "Pitched the clinical safety architecture and auto-cutoff controller workflow to the RCOEM TBI jury.",
@@ -119,62 +119,36 @@ export function AchievementsShowcase() {
   const [hoveredId, setHoveredId] = React.useState<string | null>(null);
 
   const tabRefs = React.useRef<Record<string, HTMLButtonElement | null>>({});
-  const openerRef = React.useRef<HTMLElement | null>(null);
-  const closeBtnRef = React.useRef<HTMLButtonElement | null>(null);
-  const lightboxPanelRef = React.useRef<HTMLDivElement | null>(null);
-  const wasLightboxOpenRef = React.useRef(false);
+  const dialogRef = React.useRef<HTMLDialogElement>(null);
 
   const activeHonor = HONORS.find((h) => h.id === activeHonorId) || HONORS[0];
   const visiblePhotos = PHOTOS.filter((p) => p.honorId === activeHonorId);
   const isLightboxOpen = lightboxIdx !== null;
 
   const closeLightbox = React.useCallback(() => {
+    dialogRef.current?.close();
     setLightboxIdx(null);
   }, []);
 
-  React.useEffect(() => {
-    if (isLightboxOpen) {
-      wasLightboxOpenRef.current = true;
-      closeBtnRef.current?.focus();
-    } else if (wasLightboxOpenRef.current) {
-      wasLightboxOpenRef.current = false;
-      openerRef.current?.focus();
-    }
-  }, [isLightboxOpen]);
-
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     if (!isLightboxOpen) return;
+    const dialog = dialogRef.current!;
+    dialog.showModal();
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        closeLightbox();
-      } else if (e.key === "ArrowRight") {
+      if (e.key === "ArrowRight") {
         e.preventDefault();
         setLightboxIdx((p) => (p === null ? null : (p + 1) % PHOTOS.length));
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
         setLightboxIdx((p) => (p === null ? null : (p - 1 + PHOTOS.length) % PHOTOS.length));
-      } else if (e.key === "Tab" && lightboxPanelRef.current) {
-        const focusables = Array.from(
-          lightboxPanelRef.current.querySelectorAll<HTMLElement>(
-            'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
-          )
-        );
-        if (!focusables.length) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
       }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isLightboxOpen, closeLightbox]);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      dialog.close();
+    };
+  }, [isLightboxOpen]);
 
   const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
     let nextIdx: number | null = null;
@@ -189,13 +163,9 @@ export function AchievementsShowcase() {
     tabRefs.current[nextHonor.id]?.focus();
   };
 
-  const openPhotoLightbox = (photoId: string, triggerEl?: HTMLElement | null) => {
+  const openPhotoLightbox = (photoId: string) => {
     const idx = PHOTOS.findIndex((p) => p.id === photoId);
-    if (idx !== -1) {
-      openerRef.current =
-        triggerEl || (typeof document !== "undefined" ? (document.activeElement as HTMLElement | null) : null);
-      setLightboxIdx(idx);
-    }
+    if (idx !== -1) setLightboxIdx(idx);
   };
 
   const activeLightbox = lightboxIdx !== null ? PHOTOS[lightboxIdx] : null;
@@ -302,7 +272,7 @@ export function AchievementsShowcase() {
                   <button
                     type="button"
                     className="ach-gallery-cta"
-                    onClick={(e) => openPhotoLightbox(visiblePhotos[0].id, e.currentTarget)}
+                    onClick={() => openPhotoLightbox(visiblePhotos[0].id)}
                   >
                     View Photos ({visiblePhotos.length}) ↗
                   </button>
@@ -330,17 +300,18 @@ export function AchievementsShowcase() {
                 style={{ "--frame-accent": photoHonor.accentColor } as React.CSSProperties}
                 onMouseEnter={() => setHoveredId(photo.id)}
                 onMouseLeave={() => setHoveredId(null)}
-                onClick={(e) => openPhotoLightbox(photo.id, e.currentTarget)}
+                onClick={() => openPhotoLightbox(photo.id)}
                 aria-label={`Open fullscreen gallery for ${photo.caption}`}
               >
                 <div className="ach-frame-card__head">
-                  <span className="ach-frame-card__code">EVD // {photo.code}</span>
+                  <span className="ach-frame-card__code">Photo {photo.code}</span>
                   <span className="ach-frame-card__tag">{photo.tagLabel}</span>
                 </div>
 
                 <div className={`ach-frame-card__media ach-frame-card__media--${photo.orientation}`}>
                   <img
                     src={photo.src}
+                    loading="lazy" decoding="async"
                     alt={photo.caption}
                     style={{ objectPosition: photo.objectPosition }}
                     draggable={false}
@@ -360,7 +331,9 @@ export function AchievementsShowcase() {
 
       {/* Keyboard-Accessible Lightbox Modal */}
       {activeLightbox && activeLightboxHonor && (
-        <div
+        <dialog
+          ref={dialogRef}
+          onCancel={closeLightbox}
           className="ach-lightbox"
           role="dialog"
           aria-modal="true"
@@ -368,7 +341,6 @@ export function AchievementsShowcase() {
           onClick={closeLightbox}
         >
           <div
-            ref={lightboxPanelRef}
             className="ach-lightbox__panel"
             onClick={(e) => e.stopPropagation()}
           >
@@ -386,7 +358,6 @@ export function AchievementsShowcase() {
                 </h3>
               </div>
               <button
-                ref={closeBtnRef}
                 type="button"
                 className="ach-lightbox__close"
                 onClick={closeLightbox}
@@ -413,7 +384,6 @@ export function AchievementsShowcase() {
                   className={`ach-plaque__switch-btn${lightboxIdx === idx ? " is-active" : ""}`}
                   onClick={() => {
                     setLightboxIdx(idx);
-                    setActiveHonorId(photo.honorId);
                   }}
                 >
                   {photo.code} · {photo.shortLabel}
@@ -421,7 +391,7 @@ export function AchievementsShowcase() {
               ))}
             </div>
           </div>
-        </div>
+        </dialog>
       )}
     </div>
   );

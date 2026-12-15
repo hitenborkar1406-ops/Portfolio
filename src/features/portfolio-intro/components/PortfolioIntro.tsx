@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import MeadowSundown from './meadow-sundown';
@@ -23,33 +23,33 @@ interface NarrativeLine {
 
 const NARRATIVE: NarrativeLine[] = [
   {
-    eyebrow: '01 · GOLDEN HOUR OVERLOOK',
-    text: 'Crafted for Velocity.',
-    sub: 'Where calm architectural thinking meets performance engineering.',
+    eyebrow: 'HITEN BORKAR · WEBGL',
+    text: 'Meadow at dusk',
+    sub: 'Scroll to watch the sun set over the valley.',
     from: 0.00,
     to: 0.25,
     style: 'quiet',
   },
   {
-    eyebrow: 'HITEN BORKAR · SYSTEMS & WEBGL',
-    text: 'Precision Under the Hood.',
-    sub: 'Distributed backends · 6G security · real-time graphics & IoT.',
+    eyebrow: 'GOLDEN HOUR',
+    text: 'The light shifts.',
+    sub: 'Move across the meadow to brush the grass.',
     from: 0.23,
     to: 0.51,
     style: 'hero',
   },
   {
-    eyebrow: '03 · DUSK IGNITION',
-    text: 'When Dusk Falls, Systems Light Up.',
-    sub: 'Laser beams cut the valley as twilight hands off to overdrive.',
+    eyebrow: 'TWILIGHT',
+    text: 'Headlights on.',
+    sub: 'Select the car to switch the lights.',
     from: 0.49,
     to: 0.76,
     style: 'accent',
   },
   {
-    eyebrow: 'HYPERDRIVE STANDBY',
-    text: 'Entering the Workspace.',
-    sub: 'Explore projects, architecture & production code below.',
+    eyebrow: 'AFTER DARK',
+    text: 'Nightfall.',
+    sub: 'Scroll down for a link back to my projects.',
     from: 0.73,
     to: 0.96,
     style: 'quiet',
@@ -68,17 +68,11 @@ function narrativeOpacity(prog: number, from: number, to: number): number {
 export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
   children,
 }) => {
+  const [unavailable, setUnavailable] = useState(false);
   const [scrollProgress, setScrollProgress] = useState<number>(0);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const barFillRef = useRef<HTMLDivElement | null>(null);
-
-  const handleSkip = useCallback(() => {
-    if (!trackRef.current) return;
-    const rect = trackRef.current.getBoundingClientRect();
-    const targetY = window.pageYOffset + rect.bottom;
-    window.scrollTo({ top: targetY, behavior: 'smooth' });
-  }, []);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -114,7 +108,11 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
     return () => {
       trigger.kill();
     };
-  }, []);
+  }, [unavailable]);
+
+  if (unavailable) {
+    return <p className="scene-unavailable" role="status">This scene needs WebGL 2. <a href="index.html#projects">Explore the projects instead</a></p>;
+  }
 
   const percentage = Math.min(100, Math.round(scrollProgress * 100));
 
@@ -125,17 +123,9 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
     <div className="portfolio-intro__track-wrapper" ref={trackRef}>
       {children}
       <div className="portfolio-intro__pinned-stage" ref={stageRef}>
-        <button
-          type="button"
-          className="portfolio-intro__skip"
-          onClick={handleSkip}
-          aria-label="Skip to portfolio content"
-        >
-          Skip to Content ↓
-        </button>
-
         <div className="portfolio-intro__canvas-wrap">
           <MeadowSundown
+            onUnavailable={() => setUnavailable(true)}
             season="summer"
             meadow={{ birds: 18, swallows: true, wildflowers: 135, dandelions: 120, motes: true, squirrel: true }}
             grass={{ height: 86, density: 108 }}
@@ -197,7 +187,7 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
         >
           <div className="portfolio-intro__hud-row">
             <span className="portfolio-intro__hud-text">
-              {scrollProgress >= 0.72 ? 'Ignition Complete · Entering...' : 'Scroll to shift into dusk'}
+              {scrollProgress >= 0.72 ? 'Dusk' : 'Scroll to shift into dusk'}
             </span>
             <span className="portfolio-intro__hud-percent">{percentage}%</span>
           </div>

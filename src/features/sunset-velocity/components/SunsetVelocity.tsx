@@ -33,7 +33,11 @@ export default function SunsetVelocity() {
     };
 
     resize();
-    const ro = new ResizeObserver(resize);
+    const ro = new ResizeObserver(() => {
+      resize();
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(render);
+    });
     if (canvas.parentElement) ro.observe(canvas.parentElement);
 
     const onMouseMove = (e: MouseEvent) => {
@@ -41,7 +45,11 @@ export default function SunsetVelocity() {
       const nx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
       targetTilt = nx;
     };
-    const onMouseEnter = () => { boost = 1; };
+    const onMouseEnter = () => {
+      boost = 1;
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(render);
+    };
     const onMouseLeave = () => { boost = 0; targetTilt = 0; };
 
     canvas.addEventListener('mousemove', onMouseMove);
@@ -76,6 +84,7 @@ export default function SunsetVelocity() {
     }));
 
     let last = performance.now();
+    const stopAt = last + 4500;
 
     // ── Draw a detailed BMW M4 GT silhouette (facing right) ──
     const drawCar = (cx: number, cy: number, scale: number, t: number, speedMul: number) => {
@@ -525,9 +534,10 @@ export default function SunsetVelocity() {
       ctx.fillStyle = fogGrad;
       ctx.fillRect(0, horizonY - height * 0.08, width, height * 0.08 + roadH * 0.15);
 
-      rafId = requestAnimationFrame(render);
+      if (!reduceMotion.matches && (now < stopAt || boost)) rafId = requestAnimationFrame(render);
     };
 
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     rafId = requestAnimationFrame(render);
 
     return () => {

@@ -1,11 +1,5 @@
 /* eslint-disable */
-import React, { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import StarBurst from "./StarBurst";
-
-gsap.registerPlugin(ScrollTrigger);
-
+import React, { useEffect, useRef } from "react";
 export interface BentoItem {
   id: number | string;
   title: string;
@@ -21,52 +15,7 @@ export interface BentoItem {
 
 export interface StaggeredGridProps {
   bentoItems: BentoItem[];
-  centerText?: string;
-  tileIcons?: { label: string; icon: React.ReactNode; color: string }[];
   className?: string;
-}
-
-function ProfileCardVisual({ id, accent }: { id: string | number; accent: string }) {
-  if (id === "github") {
-    const bars = [38, 62, 48, 84, 70, 95, 78];
-    return (
-      <div className="profile-card-meter" aria-hidden="true">
-        <span className="profile-card-meter__lbl">7d commit pulse</span>
-        <div className="profile-card-spark">
-          {bars.map((h, i) => (
-            <span
-              key={i}
-              style={{
-                height: `${h}%`,
-                background: accent,
-                opacity: 0.45 + (h / 100) * 0.55,
-              }}
-            />
-          ))}
-        </div>
-      </div>
-    );
-  }
-  if (id === "leetcode") {
-    return (
-      <div className="profile-card-meter" aria-hidden="true">
-        <span className="profile-card-meter__lbl">144 solved · E / M / H</span>
-        <div className="profile-card-split">
-          <span style={{ width: "42%", background: "#34D399" }} />
-          <span style={{ width: "44%", background: "#FFA116" }} />
-          <span style={{ width: "14%", background: "#F43F5E" }} />
-        </div>
-      </div>
-    );
-  }
-  return (
-    <div className="profile-card-meter" aria-hidden="true">
-      <span className="profile-card-meter__lbl">RBU CSE &apos;28 · 8.53 CGPA</span>
-      <div className="profile-card-split">
-        <span style={{ width: "78%", background: accent }} />
-      </div>
-    </div>
-  );
 }
 
 export function StaggeredGrid({
@@ -74,8 +23,6 @@ export function StaggeredGrid({
   className = "",
 }: StaggeredGridProps) {
   const gridRef = useRef<HTMLDivElement>(null);
-  const [hoveredId, setHoveredId] = useState<string | number | null>(null);
-
   useEffect(() => {
     const el = gridRef.current;
     if (!el) return;
@@ -126,7 +73,6 @@ export function StaggeredGrid({
   return (
     <div ref={gridRef} className={`profiles-spotlight-grid ${className}`}>
       {bentoItems.map((item) => {
-        const isHovered = hoveredId === item.id;
         return (
           <a
             key={item.id}
@@ -135,24 +81,9 @@ export function StaggeredGrid({
             rel="noopener noreferrer"
             className="profile-spotlight-card"
             style={{ "--card-accent": item.accent } as React.CSSProperties}
-            onPointerEnter={() => setHoveredId(item.id)}
-            onPointerLeave={() => setHoveredId(null)}
             onPointerMove={handlePointerMove}
             aria-label={`Visit ${item.title} Profile`}
           >
-            <div className="profile-spotlight-card__starburst" aria-hidden="true">
-              <StarBurst
-                color={item.accent}
-                starCount={40}
-                speed={isHovered ? 14 : 7}
-                centerX={50}
-                centerY={10}
-                starSize={10}
-                opacity={isHovered ? 56 : 18}
-                flowerIntensity={isHovered ? 12 : 5}
-                twinkleSpeed={5}
-              />
-            </div>
             <div className="profile-spotlight-card__top-bar" aria-hidden="true" />
             <div className="profile-spotlight-card__glow" aria-hidden="true" />
 
@@ -170,7 +101,6 @@ export function StaggeredGrid({
               <p className="profile-spotlight-card__desc">{item.description}</p>
             </div>
 
-            <ProfileCardVisual id={item.id} accent={item.accent} />
 
             <div className="profile-spotlight-card__chips">
               {item.chips.map((chip) => (

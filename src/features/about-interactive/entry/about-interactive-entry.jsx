@@ -1,6 +1,5 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import KineticGrid from '../components/KineticGrid';
 import SwipeStack from '../components/SwipeStack';
 import { TracingBeam } from '../components/TracingBeam';
 
@@ -22,7 +21,7 @@ const CREDENTIAL_CARDS = [
     subtitle: 'Ramdeobaba University, Nagpur',
     detail:
       'Active member collaborating on decentralized systems, smart contract security, and peer engineering workshops.',
-    accent: '#A855F7',
+    accent: '#C49AFF',
     tag: 'Member',
   },
   {
@@ -42,7 +41,7 @@ const CREDENTIAL_CARDS = [
     subtitle: 'Google Cloud',
     detail:
       'Cloud infrastructure, distributed networking, IAM, storage services, and scalable deployment pipelines.',
-    accent: '#4285F4',
+    accent: '#74AAFF',
     tag: 'Google Cloud',
   },
   {
@@ -68,23 +67,6 @@ const CREDENTIAL_CARDS = [
 ];
 
 function mountAboutInteractive() {
-  const gridMount = document.getElementById('aboutKineticGridMount');
-  if (gridMount && !gridMount.dataset.mounted) {
-    gridMount.dataset.mounted = 'true';
-    createRoot(gridMount).render(
-      <KineticGrid
-        background="transparent"
-        dotColor="#F5C36C"
-        lineColor="#38BDF8"
-        trailColor="#F5C36C"
-        spacing={38}
-        radius={250}
-        strength={4}
-        trail={true}
-      />
-    );
-  }
-
   const stackMount = document.getElementById('aboutSwipeStackMount');
   if (stackMount && !stackMount.dataset.mounted) {
     stackMount.dataset.mounted = 'true';

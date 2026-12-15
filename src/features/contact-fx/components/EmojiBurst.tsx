@@ -127,6 +127,7 @@ export default function EmojiBurst(props: EmojiBurstProps) {
             })
         }
 
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
         const list = cfg.emojis
             .split(/[,\s]+/)
             .map((s) => s.trim())

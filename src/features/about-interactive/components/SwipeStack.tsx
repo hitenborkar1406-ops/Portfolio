@@ -75,17 +75,16 @@ export default function SwipeStack({
             // Ignore pointer capture release errors on detached pointers
         }
         const dx = e.clientX - dragStartRef.current.x
-        const dy = e.clientY - dragStartRef.current.y
         dragStartRef.current = null
         setIsDragging(false)
         setDragOffset({ x: 0, y: 0 })
 
-        const dist = Math.sqrt(dx * dx + dy * dy)
+        if (e.type === "pointercancel") return
         if (!movedRef.current) {
             cycleNext()
         } else if (dx > swipeThreshold) {
             cyclePrev()
-        } else if (dx < -swipeThreshold || dist > swipeThreshold) {
+        } else if (dx < -swipeThreshold) {
             cycleNext()
         }
     }
@@ -98,6 +97,7 @@ export default function SwipeStack({
                 className="swipe-stack-stage"
                 tabIndex={0}
                 role="region"
+                aria-live="polite"
                 aria-roledescription="carousel"
                 aria-label="Credentials card deck"
                 onKeyDown={(e) => {
@@ -120,12 +120,12 @@ export default function SwipeStack({
                         ? isDragging
                             ? dragOffset.x * 0.06
                             : 0
-                        : stackPos * 3.8
+                        : stackPos * 2.6
                     const fanX = isTop
                         ? isDragging
                             ? dragOffset.x
                             : 0
-                        : stackPos * 12
+                        : stackPos * 6
                     const fanY = isTop
                         ? isDragging
                             ? dragOffset.y
@@ -141,6 +141,7 @@ export default function SwipeStack({
                     return (
                         <div
                             key={item.id}
+                            aria-hidden={!isTop}
                             className={`swipe-stack-card ${isTop ? "is-top" : ""}`}
                             style={
                                 {
