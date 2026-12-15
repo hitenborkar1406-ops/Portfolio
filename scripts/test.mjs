@@ -257,16 +257,17 @@ async function runReactComponentChecks() {
   await flushMicrotasks(60);
   const { document } = dom.window;
 
-  // 1. TechSpecBadge click toggle in fallback/JSDOM environment
-  const specTriggers = document.querySelectorAll(".tech-spec-trigger");
-  assert.ok(specTriggers.length >= 2, `Expected rendered TechSpecBadge triggers, found ${specTriggers.length}`);
-  specTriggers[0].click();
-  await flushMicrotasks(20);
-  assert.equal(specTriggers[0].getAttribute("aria-expanded"), "true", "TechSpecBadge should expand on click");
-  await new Promise((r) => setTimeout(r, 240));
-  specTriggers[0].click();
-  await flushMicrotasks(20);
-  assert.equal(specTriggers[0].getAttribute("aria-expanded"), "false", "TechSpecBadge should collapse on second click");
+  // 1. My Stack contains only the animated cards and their playback control.
+  const stack = document.querySelector('#stackSpiralMount');
+  assert.ok(stack.querySelector('.stack-spiral-stage canvas'));
+  assert.equal(stack.textContent.trim(), "");
+  const toggle = stack.querySelector('button[aria-label="Pause stack animation"]');
+  toggle.click();
+  await flushMicrotasks();
+  assert.equal(toggle.getAttribute("aria-label"), "Play stack animation");
+  toggle.click();
+  await flushMicrotasks();
+  assert.equal(toggle.getAttribute("aria-label"), "Pause stack animation");
 
   // 2. ContactFormCard validation + clipboard fallback
   const form = document.querySelector(".contact-form-card");

@@ -228,6 +228,8 @@
 
 /* Masked typography lines (legacy fallback rendered visible, motion driven by spring-text-engine) */
 .mask-line {
+  /* A transformed child shifts the gradient text mask in Chromium. */
+  transform: none;
   display: block;
   line-height: 1.24;
   padding-block: 0.08em;
@@ -1340,8 +1342,7 @@ html.theme-fade *::after {
 .stack-marquee-section {
   position: relative;
   z-index: 2;
-  padding-block: var(--space-3xl) var(--space-2xl);
-  overflow: hidden;
+  padding-block: var(--space-3xl) 0;
 }
 
 .stack-marquee__title {
@@ -3622,115 +3623,41 @@ html.js .section__head {
 }
 
 /* ── Stack Spiral Vortex Integration ─────────────── */
-.stack-spiral-mount {
-  width: 100%;
-  margin-top: var(--space-lg);
-}
-
-.stack-spiral-wrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  align-items: stretch;
-}
-
-.stack-categories-grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 16px;
-  width: 100%;
-}
-
-.stack-cat-card {
-  grid-column: span 2;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 18px 20px;
-  border-radius: 16px;
-  background: linear-gradient(155deg, rgba(11, 15, 26, 0.92) 0%, rgba(7, 10, 18, 0.96) 100%);
-  border: 1px solid color-mix(in srgb, var(--stack-cat-accent, #eaaa00) 26%, rgba(255, 255, 255, 0.12));
-  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.72);
-}
-
-.stack-cat-card:nth-child(4),
-.stack-cat-card:nth-child(5) {
-  grid-column: span 3;
-}
-
-@media (max-width: 980px) {
-  .stack-categories-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .stack-cat-card,
-  .stack-cat-card:nth-child(4),
-  .stack-cat-card:nth-child(5) {
-    grid-column: auto;
-  }
-
-  .stack-cat-card:last-child {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (max-width: 620px) {
-  .stack-categories-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .stack-cat-card:last-child {
-    grid-column: auto;
-  }
-}
-
-.stack-cat-card__head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.stack-cat-card__idx {
-  font-family: var(--font-outlier);
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--stack-cat-accent, #eaaa00);
-}
-
-.stack-cat-card__title {
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: 0.88rem;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  color: #f8fafc;
-}
-
-.stack-cat-card__pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-
-html[data-theme="light"] .stack-cat-card {
-  background: rgba(255, 255, 255, 0.94);
-  border-color: rgba(15, 23, 42, 0.12);
-  box-shadow: 0 14px 32px -18px rgba(15, 23, 42, 0.14);
-}
-
-html[data-theme="light"] .stack-cat-card__title {
-  color: #0f172a;
+.stack-marquee-section .section__head {
+  margin-bottom: var(--space-lg);
 }
 
 .stack-spiral-stage {
-  width: 100%;
-  height: clamp(280px, 38vh, 360px);
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  overflow: hidden;
   position: relative;
+  /* The card paths occupy about 88% of the square. Keep their full orbit visible. */
+  width: min(100%, 94svh, 1040px);
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+
+@media (max-width: 900px) {
+  .stack-spiral-mount {
+    margin-inline: calc(10px - var(--gutter));
+  }
+}
+
+.stack-spiral-toggle {
+  position: absolute;
+  right: 0;
+  top: 2%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: 50%;
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.stack-spiral-toggle:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
 }
 
 /* ── TapReveal (VengeanceUI Pixel Dissolve) ─────── */
