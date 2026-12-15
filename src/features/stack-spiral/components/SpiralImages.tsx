@@ -1,134 +1,289 @@
-// Spiral Images — adapted from Originkit for the portfolio's SVG cards.
+/* eslint-disable */
+// Spiral Images — Originkit
+
 import React, { useEffect, useRef } from "react"
 
-const angleRange = 2.5 * Math.PI * 2
-const speed = 0.021 // fraction of the path travelled per second
+const TWO_PI = Math.PI * 2
 
-// Tabulate the arc length of the unit spiral once. Equal distances along
-// the curve keep neighbouring cards apart as the radius decreases.
-function makeArcTable() {
-    const samples = 1024
-    const lengths = new Float32Array(samples + 1)
-    for (let i = 1; i <= samples; i++) {
-        const radius = 1 - (i - 0.5) / samples
-        lengths[i] = lengths[i - 1] + Math.hypot(1, radius * angleRange) / samples
-    }
-    const table = new Float32Array(samples + 1)
-    let j = 1
-    for (let i = 0; i <= samples; i++) {
-        const target = lengths[samples] * i / samples
-        while (j < samples && lengths[j] < target) j++
-        const fraction = (target - lengths[j - 1]) / (lengths[j] - lengths[j - 1])
-        table[i] = (j - 1 + fraction) / samples
-    }
-    return table
+const DEFAULT_IMAGES = [
+    {
+        src: "https://imagedelivery.net/IEUjvl3YUlxY-MrTpOAWDQ/5f084e5a-2e3f-4239-be1a-5084a6dcef00/w=800",
+    },
+]
+
+const COMPONENT_DEFAULTS = {
+    images: DEFAULT_IMAGES,
+    turns: 3.5,
+    speed: 2,
+    spacing: 5,
+    spread: 6,
+    imageSize: 200,
+    sizeAttenuation: 2,
+    fadeIn: 20,
+    fadeOut: 0,
+    cornerRadius: 5,
 }
 
-const arcTable = makeArcTable()
+/**
+ * Spiral Images
+ * Images flow along an Archimedean spiral from the outer edge into the center
+ * (a "vortex" / whirl), rotating to follow the spiral's tangent and fading in
+ * and out at the ends. Reimplements the Cosmos vortex in self-contained
+ * Canvas2D — no workers, no WebGL, single file.
+ */
+export default function SpiralImages(props: any) {
+    props = { ...COMPONENT_DEFAULTS, ...props }
+    const {
+        images = DEFAULT_IMAGES,
+        turns = 3.5,
+        speed = 2,
+        spacing = 5,
+        spread = 6,
+        sizeAttenuation = 2,
+        imageSize = 200,
+        fadeIn = 20,
+        fadeOut = 0,
+        cornerRadius = 5,
+        style = {},
+    } = props
 
-function arcToPosition(distance: number) {
-    const x = distance * (arcTable.length - 1)
-    const i = Math.floor(x)
-    return arcTable[i] + (arcTable[i + 1] - arcTable[i]) * (x - i)
-}
-
-interface SpiralProps {
-    images: { src: string }[]
-    label: string
-    paused: boolean
-}
-
-export default function SpiralImages({ images, label, paused }: SpiralProps) {
+    const containerRef = useRef<HTMLDivElement>(null)
     const canvasRef = useRef<HTMLCanvasElement>(null)
-    const progress = useRef(0)
-    const hovered = useRef(false)
-    const cards = useRef<HTMLImageElement[]>([])
+    const rafRef = useRef(0)
+    const progressRef = useRef(0)
+    const lastRef = useRef(0)
+    const hoveredRef = useRef(false)
+    const imgsRef = useRef<(HTMLImageElement | null)[]>([])
 
+    const items: any[] = images.length > 0 ? images : DEFAULT_IMAGES
+
+    // Load images whenever the source list changes.
+    const srcKey = items.map((im: any) => im?.src || "").join("|")
     useEffect(() => {
-        cards.current = images.map(({ src }) => {
-            const image = new Image()
-            image.src = src
-            return image
+        imgsRef.current = items.map((im: any) => {
+            if (!im?.src) return null
+            const el = new Image()
+            if (!im.src.startsWith("data:")) el.crossOrigin = "anonymous"
+            el.src = im.src
+            return el
         })
-    }, [images])
+    }, [srcKey])
 
     useEffect(() => {
         const canvas = canvasRef.current
-        const ctx = canvas?.getContext("2d")
-        if (!canvas || !ctx) return
+        const container = containerRef.current
+        if (!canvas || !container) return
+        const ctx = canvas.getContext("2d")
+        if (!ctx) return
 
-        const items = cards.current
-        let visible = false
-        let frame = 0
-        let last = 0
+        const dpr = Math.min(
+            2,
+            typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1
+        )
+        let w = 0
+        let h = 0
 
-        function requestDraw() {
-            if (visible && !frame) frame = requestAnimationFrame(draw)
+        const resize = () => {
+            w = container.clientWidth || 600
+            h = container.clientHeight || 600
+            canvas.width = Math.floor(w * dpr)
+            canvas.height = Math.floor(h * dpr)
+            canvas.style.width = `${w}px`
+            canvas.style.height = `${h}px`
         }
+        resize()
+        const ro = new ResizeObserver(resize)
+        ro.observe(container)
+
+        const spiral = (n: number, R: number) => {
+            const ang = n * turns * TWO_PI
+            const rad = R * (1 - n)
+            return { x: rad * Math.cos(ang), y: -rad * Math.sin(ang) }
+        }
+
+        const M = 2000
+        const cum = new Float32Array(M + 1)
+        let prev = spiral(0, 1)
+        for (let k = 1; k <= M; k++) {
+            const pt = spiral(k / M, 1)
+            const dx = pt.x - prev.x
+            const dy = pt.y - prev.y
+            cum[k] = cum[k - 1] + Math.sqrt(dx * dx + dy * dy)
+            prev = pt
+        }
+        const total = cum[M] || 1
+        const K = 1024
+        const nForArc = new Float32Array(K + 1)
+        let j = 0
+        for (let a = 0; a <= K; a++) {
+            const target = (a / K) * total
+            while (j < M && cum[j + 1] < target) j++
+            const seg = cum[j + 1] - cum[j]
+            const f2 = seg > 0 ? (target - cum[j]) / seg : 0
+            nForArc[a] = (j + f2) / M
+        }
+        const arcToN = (s: number) => {
+            const x = Math.max(0, Math.min(K, s * K))
+            const i = Math.floor(x)
+            const a = nForArc[i]
+            const b = nForArc[Math.min(i + 1, K)]
+            return a + (b - a) * (x - i)
+        }
+
+        const roundRect = (
+            c: CanvasRenderingContext2D,
+            x: number,
+            y: number,
+            rw: number,
+            rh: number,
+            r: number
+        ) => {
+            const rr = Math.min(r, rw / 2, rh / 2)
+            c.beginPath()
+            c.moveTo(x + rr, y)
+            c.arcTo(x + rw, y, x + rw, y + rh, rr)
+            c.arcTo(x + rw, y + rh, x, y + rh, rr)
+            c.arcTo(x, y + rh, x, y, rr)
+            c.arcTo(x, y, x + rw, y, rr)
+            c.closePath()
+        }
+
+        let visible = true
+        const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
 
         const draw = (now: number) => {
-            frame = 0
-            if (!visible) return
-            const delta = last ? Math.min((now - last) / 1000, 0.1) : 0
-            last = now
-            if (!paused) {
-                progress.current = (progress.current + delta * speed * (hovered.current ? 0.35 : 1)) % 1
-                requestDraw()
+            if (!visible) {
+                rafRef.current = 0
+                return
             }
+            const dt = lastRef.current ? (now - lastRef.current) / 1000 : 0
+            lastRef.current = now
+            const f = Math.min(dt, 0.1)
 
-            const size = canvas.width
-            ctx.clearRect(0, 0, size, size)
-            for (let i = 0; i < items.length; i++) {
-                const image = items[i]
-                if (!image.complete || !image.naturalWidth) continue
+            const effSpeed = reduce ? 0 : hoveredRef.current ? speed * 0.35 : speed
+            progressRef.current = (progressRef.current + effSpeed * f) % 100
+            const L = progressRef.current
 
-                // Start halfway between slots so all tools appear in the still view.
-                const distance = (progress.current + (i + 0.5) / items.length) % 1
-                const t = arcToPosition(distance)
-                const angle = t * angleRange
-                const radius = (1 - t) * size * 0.45
-                const width = size * 0.165 * Math.pow(1 - t, 0.4)
-                const height = width * image.naturalHeight / image.naturalWidth
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+            ctx.clearRect(0, 0, w, h)
+
+            const cx = w / 2
+            const cy = h / 2
+            const R = 0.48 * Math.min(w, h) * (1 + (spread - 1) * 0.18)
+            const els = imgsRef.current
+            const nImgs = els.length || 1
+
+            const stepFrac = Math.max(0.005, (spacing * 0.5) / 100)
+            const slots = Math.min(400, Math.ceil(1 / stepFrac) + 2)
+            const base = L / 100
+
+            const cards: { tt: number; n: number; img: number }[] = []
+            for (let i = 0; i < slots; i++) {
+                const s = (((base + i * stepFrac) % 1) + 1) % 1
+                const n = arcToN(s)
+                cards.push({ tt: s * 100, n, img: i % nImgs })
+            }
+            cards.sort((a, b) => a.n - b.n)
+
+            for (let k = 0; k < cards.length; k++) {
+                const { tt, n, img: imgIdx } = cards[k]
+                const p = spiral(n, R)
+                const dist = Math.sqrt(p.x * p.x + p.y * p.y)
+
+                let opacity = 1
+                if (fadeIn > 0 && tt < fadeIn) opacity = tt / fadeIn
+                else if (fadeOut > 0 && tt > 100 - fadeOut) opacity = (100 - tt) / fadeOut
+                if (opacity < 0.01) continue
+
+                const scale =
+                    sizeAttenuation > 0
+                        ? Math.pow(Math.min(dist / R, 1), sizeAttenuation * 0.5)
+                        : 1
+
+                const p2 = spiral(Math.min(n + 0.001, 1), R)
+                const angle = Math.atan2(p2.y - p.y, p2.x - p.x)
+
+                const el = els[imgIdx]
+                const ready = el && el.complete && el.naturalWidth > 0
+                const aspect = ready ? el!.naturalWidth / el!.naturalHeight : 1.45
+                let cw = imageSize * scale
+                let ch = cw / aspect
+                if (aspect < 1) {
+                    ch = imageSize * scale
+                    cw = ch * aspect
+                }
+
+                const x = cx + p.x
+                const y = cy + p.y
+                const rad = (cornerRadius / 20) * (Math.min(cw, ch) / 2)
 
                 ctx.save()
-                // The widest turn starts on the right, so offset the origin to centre the full path.
-                ctx.translate(size * 0.46 + radius * Math.cos(angle), size / 2 - radius * Math.sin(angle))
-                ctx.rotate(-angle - Math.atan2((1 - t) * angleRange, -1))
-                ctx.globalAlpha = Math.min(1, Math.min(distance, 1 - distance) * items.length * 2)
-                ctx.drawImage(image, -width / 2, -height / 2, width, height)
+                ctx.translate(x, y)
+                ctx.rotate(angle)
+                ctx.globalAlpha = opacity
+                roundRect(ctx, -cw / 2, -ch / 2, cw, ch, rad)
+                ctx.clip()
+                if (ready) {
+                    ctx.drawImage(el!, -cw / 2, -ch / 2, cw, ch)
+                } else {
+                    ctx.fillStyle = `hsl(${(imgIdx * 360) / nImgs}, 65%, 55%)`
+                    ctx.fillRect(-cw / 2, -ch / 2, cw, ch)
+                }
                 ctx.restore()
             }
+
+            rafRef.current = requestAnimationFrame(draw)
         }
 
-        const resize = new ResizeObserver(() => {
-            const size = Math.round(canvas.clientWidth * Math.min(window.devicePixelRatio || 1, 2))
-            if (canvas.width !== size || canvas.height !== size) canvas.width = canvas.height = size
-            requestDraw()
-        })
-        const visibility = new IntersectionObserver(([entry]) => {
-            visible = entry.isIntersecting
-            last = 0
-            requestDraw()
-        })
-        resize.observe(canvas)
-        visibility.observe(canvas)
-        for (const image of items) image.addEventListener("load", requestDraw)
+        const io =
+            typeof IntersectionObserver !== "undefined"
+                ? new IntersectionObserver(([entry]) => {
+                      visible = entry.isIntersecting
+                      if (visible && !rafRef.current) {
+                          lastRef.current = 0
+                          rafRef.current = requestAnimationFrame(draw)
+                      }
+                  })
+                : null
+        io?.observe(container)
+
+        lastRef.current = 0
+        rafRef.current = requestAnimationFrame(draw)
         return () => {
-            cancelAnimationFrame(frame)
-            visibility.disconnect()
-            resize.disconnect()
-            for (const image of items) image.removeEventListener("load", requestDraw)
+            cancelAnimationFrame(rafRef.current)
+            io?.disconnect()
+            ro.disconnect()
         }
-    }, [images, paused])
+    }, [
+        srcKey,
+        turns,
+        speed,
+        spacing,
+        spread,
+        sizeAttenuation,
+        imageSize,
+        fadeIn,
+        fadeOut,
+        cornerRadius,
+    ])
 
     return (
-        <canvas
-            ref={canvasRef}
-            role="img"
-            aria-label={label}
-            onPointerEnter={() => { hovered.current = true }}
-            onPointerLeave={() => { hovered.current = false }}
-            style={{ display: "block", width: "100%", height: "100%" }}
-        />
+        <div
+            ref={containerRef}
+            onPointerEnter={() => { hoveredRef.current = true }}
+            onPointerLeave={() => { hoveredRef.current = false }}
+            style={{
+                ...style,
+                width: "100%",
+                height: "100%",
+                overflow: "hidden",
+                position: "relative",
+            }}
+        >
+            <canvas ref={canvasRef} style={{ display: "block" }} />
+        </div>
     )
 }
+
+SpiralImages.displayName = "Spiral Images"
+

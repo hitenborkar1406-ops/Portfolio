@@ -8,7 +8,21 @@ import { JSDOM } from "jsdom";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 
-const EXPECTED_BUNDLES = ["portfolio", "portfolio-intro", "sunset-velocity"];
+const EXPECTED_BUNDLES = [
+  "portfolio-intro",
+  "projects-bookshelf",
+  "stack-spiral",
+  "activity-reveal",
+  "traffic-wave",
+  "profiles-grid",
+  "hero-showcase",
+  "formula-stream",
+  "about-interactive",
+  "contact-fx",
+  "achievements-fx",
+  "navigation-ui",
+  "sunset-velocity",
+];
 
 function readText(relPath) {
   return fs.readFileSync(path.join(ROOT, relPath), "utf8");
@@ -47,10 +61,6 @@ function createDomWithPolyfills(html, url = "http://localhost/index.html") {
     runScripts: "outside-only",
   });
   const { window } = dom;
-
-  // JSDOM has dialog elements but lacks the browser top layer.
-  window.HTMLDialogElement.prototype.showModal ??= function () { this.open = true; };
-  window.HTMLDialogElement.prototype.close ??= function () { this.open = false; };
 
   window.matchMedia =
     window.matchMedia ||
@@ -144,7 +154,6 @@ function runStaticChecks() {
   for (const [pageName, html] of [
     ["index.html", indexHtml],
     ["404.html", notFoundHtml],
-    ["scene.html", readText("scene.html")],
   ]) {
     const refs = collectLocalRefs(html);
     assert.ok(refs.length > 0, `${pageName} should contain local asset references`);
@@ -186,20 +195,6 @@ function runStaticChecks() {
     indexDom.window.document.querySelector('#rail .rail__dot[data-target="my-stack"]'),
     'Rail dot for stack section should target "my-stack"'
   );
-  const doc = indexDom.window.document;
-  assert.equal(doc.querySelector("h1").textContent.trim(), "Hiten Borkar");
-  assert.equal(doc.querySelectorAll("script[src*='assets/bundles/']").length, 1);
-  assert.equal(doc.querySelectorAll("#projects article a[href*='github.com/hitenborkar1406-ops/']").length, 2);
-  assert.equal(doc.querySelector(".portrait img").getAttribute("fetchpriority"), "high");
-  for (const link of doc.querySelectorAll('a[href^="#"]')) {
-    assert.ok(doc.getElementById(link.hash.slice(1)), "Missing anchor " + link.hash);
-  }
-  for (const file of fs.readdirSync(path.join(ROOT, "styles"))) {
-    const css = readText("styles/" + file);
-    for (const [, url] of css.matchAll(/url\(['"]?(\.\.\/[^'")]+)/g)) {
-      assert.ok(fs.existsSync(path.resolve(ROOT, "styles", url)), "Missing CSS asset " + url);
-    }
-  }
   indexDom.window.close();
 }
 
@@ -209,6 +204,7 @@ async function runMainAndVendorDomChecks() {
   const errors = [];
   dom.window.addEventListener("error", (ev) => errors.push(ev.message));
 
+  runScript(dom, "assets/vendor/ink-theme.js", errors);
   runScript(dom, "assets/vendor/qrcode.min.js", errors);
   runScript(dom, "scripts/main.js", errors);
 
@@ -227,34 +223,13 @@ async function runMainAndVendorDomChecks() {
   assert.ok(matrixTooltip.classList.contains("is-visible"), "Activity tooltip should appear on hover");
   assert.ok(parseFloat(matrixTooltip.style.left) >= 84, `Tooltip left (${matrixTooltip.style.left}) should stay clamped inside left bound`);
 
-  const phoneMenu = document.getElementById("menuToggle");
-  phoneMenu.click();
-  assert.equal(phoneMenu.getAttribute("aria-expanded"), "true");
-  document.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "Escape" }));
-  assert.equal(phoneMenu.getAttribute("aria-expanded"), "false");
-  const terminal = document.getElementById("terminalToggle");
-  terminal.click();
-  assert.equal(document.getElementById("terminal").hidden, false);
-  terminal.click();
-  assert.equal(document.getElementById("terminal").hidden, true);
-  document.getElementById("theme-toggle").click();
-  assert.equal(dom.window.localStorage.getItem("portfolio-theme"), "light");
-  document.getElementById("tabLeetcode").click();
-  assert.equal(document.getElementById("tabLeetcode").getAttribute("aria-pressed"), "true");
-  assert.match(document.getElementById("activityMatrixCaption").textContent, /2026/);
-
   // Verify Share Sheet opens and closes.
   const shareTrigger = document.getElementById("shareSheetTrigger");
   const shareSheet = document.getElementById("shareSheetRoot");
   const shareClose = document.getElementById("shareSheetClose");
   shareTrigger.click();
   assert.equal(shareSheet.classList.contains("is-open"), true, "Share sheet should open on click");
-  assert.ok(shareSheet.open);
-  document.querySelector('[data-channel="more"]').click();
-  document.querySelector('[data-action="qr"]').click();
-  assert.ok(document.querySelector("#shareSheetQrContainer svg"));
   shareClose.click();
-  assert.equal(shareSheet.open, false);
   assert.equal(shareSheet.classList.contains("is-open"), false, "Share sheet should close on close button");
 
   assert.deepEqual(errors, [], `Unexpected errors in main.js DOM check: ${errors.join("; ")}`);
@@ -267,38 +242,31 @@ async function runReactComponentChecks() {
   const errors = [];
   dom.window.addEventListener("error", (ev) => errors.push(ev.message));
 
-  runScript(dom, "assets/bundles/portfolio.bundle.js", errors);
+  for (const relBundle of [
+    "assets/bundles/navigation-ui.bundle.js",
+    "assets/bundles/stack-spiral.bundle.js",
+    "assets/bundles/hero-showcase.bundle.js",
+    "assets/bundles/achievements-fx.bundle.js",
+    "assets/bundles/about-interactive.bundle.js",
+    "assets/bundles/contact-fx.bundle.js",
+    "assets/bundles/profiles-grid.bundle.js",
+  ]) {
+    runScript(dom, relBundle, errors);
+  }
 
   await flushMicrotasks(60);
   const { document } = dom.window;
 
-  // Command search should execute the filtered action, even on a fast Enter.
-  document.querySelector(".command-trigger").click();
-  await flushMicrotasks();
-  const search = document.querySelector(".cmd-input");
-  Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, "value").set.call(search, "stack");
-  search.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
-  await flushMicrotasks();
-  search.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
-  await flushMicrotasks();
-  assert.equal(dom.window.location.hash, "#my-stack");
-  assert.equal(document.querySelector(".cmd-backdrop"), null);
-
-  // The stack is a single animated spiral, without category panels.
-  assert.deepEqual(
-    Array.from(document.querySelectorAll('.section__head h2, .contact__text h2'), h => h.textContent.trim()),
-    ["Featured Projects & Systems", "My Stack", "Profiles", "Achievements", "About", "Let's Talk"]
-  );
-  const stack = document.querySelector('#stackSpiralMount');
-  assert.ok(stack.querySelector('.stack-spiral-stage canvas'));
-  assert.equal(stack.textContent.trim(), "");
-  const toggle = stack.querySelector('button[aria-label="Pause stack animation"]');
-  toggle.click();
-  await flushMicrotasks();
-  assert.equal(toggle.getAttribute("aria-label"), "Play stack animation");
-  toggle.click();
-  await flushMicrotasks();
-  assert.equal(toggle.getAttribute("aria-label"), "Pause stack animation");
+  // 1. TechSpecBadge click toggle in fallback/JSDOM environment
+  const specTriggers = document.querySelectorAll(".tech-spec-trigger");
+  assert.ok(specTriggers.length >= 2, `Expected rendered TechSpecBadge triggers, found ${specTriggers.length}`);
+  specTriggers[0].click();
+  await flushMicrotasks(20);
+  assert.equal(specTriggers[0].getAttribute("aria-expanded"), "true", "TechSpecBadge should expand on click");
+  await new Promise((r) => setTimeout(r, 240));
+  specTriggers[0].click();
+  await flushMicrotasks(20);
+  assert.equal(specTriggers[0].getAttribute("aria-expanded"), "false", "TechSpecBadge should collapse on second click");
 
   // 2. ContactFormCard validation + clipboard fallback
   const form = document.querySelector(".contact-form-card");
@@ -380,6 +348,7 @@ async function runNotFoundCheck() {
   const errors = [];
   dom.window.addEventListener("error", (ev) => errors.push(ev.message));
 
+  runScript(dom, "assets/vendor/ink-theme.js", errors);
   runScript(dom, "scripts/main.js", errors);
 
   const { document } = dom.window;

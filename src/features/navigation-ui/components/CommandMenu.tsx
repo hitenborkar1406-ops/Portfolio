@@ -22,7 +22,6 @@ interface CommandMenuProps {
 export function CommandMenu({ open, onClose, actions }: CommandMenuProps) {
   const [query, setQuery] = useState("");
   const [selectedIdx, setSelectedIdx] = useState(0);
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const filtered = useMemo(() => {
@@ -45,52 +44,54 @@ export function CommandMenu({ open, onClose, actions }: CommandMenuProps) {
     return Array.from(map.entries());
   }, [filtered]);
 
-  React.useLayoutEffect(() => {
+  useEffect(() => {
     if (open) {
       setQuery("");
       setSelectedIdx(0);
-      const dialog = dialogRef.current!;
-      dialog.showModal();
-      inputRef.current?.focus();
-      return () => dialog.close();
+      setTimeout(() => inputRef.current?.focus(), 20);
     }
   }, [open]);
 
-  // Close while the dialog is still connected so the browser restores focus.
-  const dismiss = () => {
-    dialogRef.current?.close();
-    onClose();
-  };
-
-  const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (!filtered.length || event.nativeEvent.isComposing) return;
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      const step = event.key === "ArrowDown" ? 1 : -1;
-      setSelectedIdx(i => (i + step + filtered.length) % filtered.length);
-    } else if (event.key === "Enter" && filtered[selectedIdx]) {
-      event.preventDefault();
-      dismiss();
-      filtered[selectedIdx].run();
-    }
-  };
+  useEffect(() => {
+    setSelectedIdx(0);
+  }, [query]);
 
   useEffect(() => {
-    if (open && document.activeElement === inputRef.current) document.getElementById('cmd-' + filtered[selectedIdx]?.id)?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-  }, [open, selectedIdx, filtered]);
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose();
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setSelectedIdx((i) => (filtered.length ? (i + 1) % filtered.length : 0));
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setSelectedIdx((i) =>
+          filtered.length ? (i - 1 + filtered.length) % filtered.length : 0
+        );
+      } else if (e.key === "Enter" && filtered[selectedIdx]) {
+        e.preventDefault();
+        filtered[selectedIdx].run();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, filtered, selectedIdx, onClose]);
 
   if (!open) return null;
 
   let flatCounter = -1;
 
   return (
-    <dialog
-      ref={dialogRef}
+    <div
       className="cmd-backdrop"
-      onCancel={dismiss}
+      role="dialog"
+      aria-modal="true"
       aria-label="Command Menu"
       onClick={(e) => {
-        if (e.target === e.currentTarget) dismiss();
+        if (e.target === e.currentTarget) onClose();
       }}
     >
       <div className="cmd-card">
@@ -114,20 +115,15 @@ export function CommandMenu({ open, onClose, actions }: CommandMenuProps) {
             ref={inputRef}
             type="text"
             className="cmd-input"
-            role="combobox"
-            aria-expanded="true"
-            aria-controls="command-list"
-            aria-activedescendant={filtered[selectedIdx] ? 'cmd-' + filtered[selectedIdx].id : undefined}
-            placeholder="Find a section or action"
+            placeholder="Jump to section, copy email, or open project..."
             value={query}
-            onKeyDown={onKeyDown}
-            onChange={(e) => { setQuery(e.target.value); setSelectedIdx(0); }}
+            onChange={(e) => setQuery(e.target.value)}
             aria-label="Search commands"
           />
-          <button type="button" className="cmd-kbd" onClick={dismiss} aria-label="Close command menu">Esc</button>
+          <kbd className="cmd-kbd">ESC</kbd>
         </div>
 
-        <div className="cmd-list" id="command-list" role="listbox" aria-label="Commands">
+        <div className="cmd-list" role="listbox">
           {grouped.length === 0 ? (
             <div className="cmd-empty">No matching commands for &ldquo;{query}&rdquo;</div>
           ) : (
@@ -143,14 +139,12 @@ export function CommandMenu({ open, onClose, actions }: CommandMenuProps) {
                       key={item.id}
                       type="button"
                       role="option"
-                      id={'cmd-' + item.id}
-                      tabIndex={-1}
                       aria-selected={isSelected}
                       className={`cmd-item ${isSelected ? "is-selected" : ""}`}
-                      onMouseMove={() => setSelectedIdx(idx)}
+                      onMouseEnter={() => setSelectedIdx(idx)}
                       onClick={() => {
-                        dismiss();
                         item.run();
+                        onClose();
                       }}
                     >
                       <span className="cmd-item-icon" aria-hidden="true">
@@ -175,7 +169,7 @@ export function CommandMenu({ open, onClose, actions }: CommandMenuProps) {
           <span>ESC Close</span>
         </div>
       </div>
-    </dialog>
+    </div>
   );
 }
 

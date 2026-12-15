@@ -6,7 +6,7 @@ export default function ContactFormCard() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
-  const [status, setStatus] = useState<"idle" | "draft" | "copied" | "copy-failed">("idle");
+  const [status, setStatus] = useState<"idle" | "sent" | "copied" | "copy-failed">("idle");
   const [error, setError] = useState("");
   const copyTimerRef = useRef<number | null>(null);
 
@@ -35,7 +35,7 @@ export default function ContactFormCard() {
     const subject = encodeURIComponent(`Portfolio Inquiry from ${n}`);
     const body = encodeURIComponent(`Name: ${n}\nEmail: ${em}\n\n${msg}`);
     window.location.href = `mailto:hitenborkar1406@gmail.com?subject=${subject}&body=${body}`;
-    setStatus("draft");
+    setStatus("sent");
   };
 
   const handleCopyMessage = async () => {
@@ -52,16 +52,20 @@ export default function ContactFormCard() {
         <form className="contact-form-card" onSubmit={handleSubmit} noValidate>
           <div className="contact-form-card__head">
             <div>
-              <span className="contact-form-card__eyebrow">EMAIL DRAFT</span>
-              <h3 className="contact-form-card__title">Write a message</h3>
+              <span className="contact-form-card__eyebrow">DIRECT MESSAGE</span>
+              <h3 className="contact-form-card__title">Send a quick note</h3>
             </div>
+            <span className="contact-form-card__badge">
+              <span className="contact-form-card__dot" aria-hidden="true" />
+              <span>Replies &lt; 24h</span>
+            </span>
           </div>
 
           <div className="contact-form-row">
             <label className="contact-form-field">
               <span>Name</span>
               <input
-                type="text" name="name" autoComplete="name"
+                type="text"
                 placeholder="Recruiter / Collaborator"
                 value={name}
                 onChange={(e) => {
@@ -74,7 +78,7 @@ export default function ContactFormCard() {
             <label className="contact-form-field">
               <span>Email</span>
               <input
-                type="email" name="email" autoComplete="email"
+                type="email"
                 placeholder="you@company.com"
                 value={email}
                 onChange={(e) => {
@@ -89,7 +93,7 @@ export default function ContactFormCard() {
           <label className="contact-form-field">
             <span>Message</span>
             <textarea
-              rows={4} name="message"
+              rows={3}
               placeholder="Role details, project idea, or collaboration..."
               value={message}
               onChange={(e) => {
@@ -100,17 +104,17 @@ export default function ContactFormCard() {
             />
           </label>
 
-          {error && <p role="alert" className="contact-form-error">{error}</p>}
+          {error && <p className="contact-form-error">{error}</p>}
 
           <div className="contact-form-actions">
             <button type="submit" className="contact-form-submit">
-              <span>Open email app</span>
+              <span>Send Message</span>
               <span aria-hidden="true">→</span>
             </button>
 
             <button
               type="button"
-              className="contact-form-copy" aria-live="polite"
+              className="contact-form-copy"
               onClick={handleCopyMessage}
             >
               {status === "copied"
@@ -121,9 +125,9 @@ export default function ContactFormCard() {
             </button>
           </div>
 
-          {status === "draft" && (
-            <p role="status" className="contact-form-status">
-              Send the draft in your email app. If it didn’t open, copy the draft and email <strong>hitenborkar1406@gmail.com</strong>.
+          {status === "sent" && (
+            <p className="contact-form-status">
+              Mail draft opened for <strong>hitenborkar1406@gmail.com</strong> — or click Copy Draft above.
             </p>
           )}
           {status === "copy-failed" && (

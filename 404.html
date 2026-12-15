@@ -1,13 +1,23 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="color-scheme" content="light dark">
   <script>
-    // GitHub Pages also serves this document at nested, missing paths.
-    const base = document.createElement('base');
-    base.href = location.pathname.startsWith('/Portfolio/') ? '/Portfolio/' : '/';
-    if (location.protocol !== 'file:') document.head.append(base);
+    try {
+      var storedTheme = localStorage.getItem('portfolio-theme');
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      if (storedTheme === 'dark' || storedTheme === 'light') {
+        document.documentElement.dataset.theme = storedTheme;
+        if (meta) meta.content = storedTheme;
+      }
+      if (window.MutationObserver) {
+        new MutationObserver(function() {
+          var m = document.querySelector('meta[name="color-scheme"]');
+          if (m) m.content = document.documentElement.dataset.theme || 'light dark';
+        }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      }
+    } catch (e) {}
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>404 — Lost on the Open Road | Hiten Borkar</title>
@@ -23,10 +33,9 @@
   <link rel="stylesheet" href="assets/fonts.css">
 
   <link rel="stylesheet" href="styles/tokens.css?v=3.0.0">
-  <link rel="stylesheet" href="styles/base.css?v=6.0.0">
-  <link rel="stylesheet" href="styles/style.css?v=6.0.0">
+  <link rel="stylesheet" href="styles/base.css?v=2.3.3">
+  <link rel="stylesheet" href="styles/style.css?v=5.0.0">
 
-  <link rel="stylesheet" href="styles/portfolio.css?v=1">
   <style>
     /* ── Hero 57 (Sunset Velocity) 404 Section ─────────── */
     .hero-57 {
@@ -107,7 +116,7 @@
       background: rgba(234, 170, 0, 0.16);
       border: 1px solid rgba(234, 170, 0, 0.4);
       color: var(--color-accent);
-      font-family: var(--font-body);
+      font-family: var(--font-sans);
       font-size: 0.7rem;
       font-weight: 700;
       letter-spacing: 0.12em;
@@ -124,7 +133,7 @@
       border-radius: 50%;
       background: var(--color-accent);
       box-shadow: 0 0 8px var(--color-accent);
-
+      animation: pulse-dot 1.5s infinite ease-in-out;
     }
 
     .hero-57__headline {
@@ -144,7 +153,7 @@
     }
 
     .hero-57__desc {
-      font-family: var(--font-body);
+      font-family: var(--font-sans);
       font-size: clamp(0.85rem, 1.2vw, 0.96rem);
       line-height: 1.5;
       color: rgba(255, 255, 255, 0.88);
@@ -167,7 +176,7 @@
       gap: 0.5rem;
       background: var(--color-accent);
       color: var(--color-accent-ink);
-      font-family: var(--font-body);
+      font-family: var(--font-sans);
       font-size: 0.82rem;
       font-weight: 700;
       padding: 0.65rem 1.35rem;
@@ -194,7 +203,7 @@
       border: 1px solid rgba(255, 255, 255, 0.22);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      font-family: var(--font-body);
+      font-family: var(--font-sans);
       font-size: 0.82rem;
       font-weight: 600;
       padding: 0.65rem 1.35rem;
@@ -218,14 +227,88 @@
     }
   </style>
 </head>
-<body class="portfolio">
-  <nav class="nav" aria-label="Main">
+<body>
+  <a href="#mainContent" class="skip-link">Skip to main content</a>
+
+  <!-- Full-bleed Architectural Column Lines -->
+  <div class="architectural-grid" aria-hidden="true">
+    <div class="grid-col"></div>
+    <div class="grid-col"></div>
+    <div class="grid-col"></div>
+    <div class="grid-col"></div>
+    <div class="grid-col"></div>
+    <div class="grid-col"></div>
+    <div class="grid-col"></div>
+    <div class="grid-col"></div>
+    <div class="grid-col"></div>
+    <div class="grid-col"></div>
+    <div class="grid-col"></div>
+    <div class="grid-col"></div>
+  </div>
+
+  <!-- ── Navigation ──────────────────────────────────── -->
+  <nav class="nav" role="navigation" aria-label="Main">
     <div class="container nav__inner">
-      <a href="index.html" class="wordmark" aria-label="Hiten Borkar home">HB<span>.</span></a>
-      <a href="index.html#my-stack">Stack</a>
-      <a href="index.html#contact" class="contact-link">Get in touch ↗</a>
+      <a href="index.html" class="nav__wordmark nav__wordmark--monogram" aria-label="Hiten Borkar - Home">
+        <span class="brand-monogram">HB</span>
+        <span class="brand-dot"></span>
+      </a>
+
+      <!-- GlassDock Navigation Component -->
+      <div class="glass-dock" id="glassDock" role="toolbar" aria-label="Main Navigation">
+        <div class="glass-dock__items" id="dockItems">
+          <a href="index.html" class="glass-dock__item" data-title="Home" title="Home" aria-label="Home">
+            <svg class="glass-dock__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+            <span class="glass-dock__label">Home</span>
+          </a>
+
+          <a href="index.html#projects" class="glass-dock__item" data-title="Projects" title="Projects" aria-label="Projects">
+            <svg class="glass-dock__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 18 22 12 16 6"/>
+              <polyline points="8 6 2 12 8 18"/>
+              <line x1="10" y1="19" x2="14" y2="5"/>
+            </svg>
+            <span class="glass-dock__label">Projects</span>
+          </a>
+
+          <a href="index.html#my-stack" class="glass-dock__item" data-title="My Stack" title="My Stack" aria-label="My Stack">
+            <svg class="glass-dock__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+              <polyline points="2 17 12 22 22 17"/>
+              <polyline points="2 12 12 17 22 12"/>
+            </svg>
+            <span class="glass-dock__label">Skills</span>
+          </a>
+
+          <a href="assets/downloads/HITEN_RESUME.pdf?v=20261124" target="_blank" rel="noopener" class="glass-dock__item" data-title="Resume" title="Resume" aria-label="Resume">
+            <svg class="glass-dock__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+            <span class="glass-dock__label">Resume</span>
+          </a>
+
+          <span class="glass-dock__divider" aria-hidden="true"></span>
+
+          <a href="index.html#contact" class="glass-dock__item glass-dock__item--cta creepy-btn creepy-btn--sm" role="button" aria-label="Get in Touch" data-title="Get in Touch" title="Get in Touch">
+            <span class="creepy-btn__eyes" aria-hidden="true">
+              <span class="creepy-btn__eye"><span class="creepy-btn__pupil"></span></span>
+              <span class="creepy-btn__eye"><span class="creepy-btn__pupil"></span></span>
+            </span>
+            <span class="creepy-btn__cover">Get in Touch</span>
+            <span class="creepy-btn__placeholder" aria-hidden="true">Get in Touch</span>
+          </a>
+        </div>
+      </div>
     </div>
   </nav>
+
+  <!-- ── Main Hero-57 Section ────────────────────────── -->
   <main id="mainContent" tabindex="-1">
     <section class="hero-57">
       <div class="hero-57__frame">
@@ -247,7 +330,7 @@
           </h1>
 
           <p class="hero-57__desc">
-            This page doesn’t exist. Head back to my portfolio or explore my projects.
+            The destination you're driving towards has taken an unexpected turn or the highway has ended. Let's get you steered back in the right direction.
           </p>
 
           <div class="hero-57__actions">
@@ -271,6 +354,68 @@
     </section>
   </main>
 
-  <script src="assets/bundles/sunset-velocity.bundle.js?v=2" defer></script>
+  <!-- Offline / No-Internet Screen -->
+  <aside class="offline-overlay" id="offlineOverlay" aria-live="assertive" role="alert" aria-hidden="true">
+    <div class="offline-overlay__card">
+      <div class="loader" aria-hidden="true"></div>
+      <h2 class="offline-overlay__title">Connection Lost</h2>
+      <p class="offline-overlay__desc">Waiting for your internet connection to resume...</p>
+      <div class="offline-overlay__status">
+        <span class="offline-overlay__pulse"></span>
+        <span class="offline-overlay__status-text" id="offlineStatusText">Attempting to reconnect...</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Theme Toggle -->
+  <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" data-ink-live>
+    <svg class="theme-toggle__icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <path class="theme-toggle__body" d="M12 7a5 5 0 1 1 0 10a5 5 0 1 1 0-10z" />
+      <g class="theme-toggle__rays">
+        <line x1="12" y1="1.5" x2="12" y2="3.5" />
+        <line x1="12" y1="20.5" x2="12" y2="22.5" />
+        <line x1="1.5" y1="12" x2="3.5" y2="12" />
+        <line x1="20.5" y1="12" x2="22.5" y2="12" />
+        <line x1="4.58" y1="4.58" x2="6" y2="6" />
+        <line x1="18" y1="18" x2="19.42" y2="19.42" />
+        <line x1="4.58" y1="19.42" x2="6" y2="18" />
+        <line x1="18" y1="6" x2="19.42" y2="4.58" />
+      </g>
+    </svg>
+  </button>
+
+  <script src="assets/vendor/ink-theme.js?v=5" defer></script>
+  <script src="scripts/main.js?v=3.4.0" defer></script>
+  <script src="assets/bundles/sunset-velocity.bundle.js?v=1.0.0" defer></script>
+  <script src="assets/vendor/ribbon-cursor.js?v=2.1.0" defer></script>
+  <script>
+    // Offline detection
+    (function () {
+      var overlay = document.getElementById('offlineOverlay');
+      var statusText = document.getElementById('offlineStatusText');
+      if (!overlay) return;
+
+      function setOffline() {
+        overlay.classList.add('offline-overlay--active');
+        overlay.setAttribute('aria-hidden', 'false');
+        if (statusText) statusText.textContent = 'Attempting to reconnect...';
+      }
+
+      function setOnline() {
+        if (statusText) statusText.textContent = 'Connection restored!';
+        setTimeout(function () {
+          overlay.classList.remove('offline-overlay--active');
+          overlay.setAttribute('aria-hidden', 'true');
+        }, 700);
+      }
+
+      window.addEventListener('offline', setOffline);
+      window.addEventListener('online', setOnline);
+
+      if (typeof navigator.onLine === 'boolean' && !navigator.onLine) {
+        setOffline();
+      }
+    })();
+  </script>
 </body>
 </html>

@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 import SpiralImages from '../components/SpiralImages';
+import TechSpecBadge from '../../../shared/TechSpecBadge';
 
 const REAL_STACK = [
   {
@@ -134,29 +135,81 @@ function makeTechCardWithSymbolDataUri(item) {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
-const spiralImages = REAL_STACK.map(item => ({ src: makeTechCardWithSymbolDataUri(item) }));
-const stackLabel = REAL_STACK.map(item => item.name).join(', ');
+const STACK_GROUPS = [
+  {
+    index: '01',
+    title: 'Languages',
+    accent: '#EAAA00',
+    items: ['C', 'C++', 'Python', 'Java', 'JavaScript', 'SQL'],
+  },
+  {
+    index: '02',
+    title: 'Web, APIs & Routing',
+    accent: '#61DAFB',
+    items: ['HTML & CSS', 'React', 'FastAPI', 'Leaflet', 'OSRM'],
+  },
+  {
+    index: '03',
+    title: 'ML & Data Science',
+    accent: '#34D399',
+    items: ['XGBoost', 'pandas', 'NumPy', 'Matplotlib'],
+  },
+  {
+    index: '04',
+    title: 'CS Fundamentals & Design',
+    accent: '#C084FC',
+    items: ['DSA & OOP', 'DBMS', 'Operating Systems', 'Computer Networks', 'UML & GoF'],
+  },
+  {
+    index: '05',
+    title: 'Cloud, IoT & Dev Tools',
+    accent: '#4285F4',
+    items: ['Google Cloud (GCP)', 'Linux', 'Git & GitHub', 'VS Code', 'ESP32'],
+  },
+];
 
 function StackSpiralSection() {
-  const [paused, setPaused] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const spiralImages = useMemo(
+    () => REAL_STACK.map((item) => ({ src: makeTechCardWithSymbolDataUri(item) })),
+    []
+  );
 
-  useEffect(() => {
-    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const handleChange = () => setPaused(preference.matches);
-    preference.addEventListener('change', handleChange);
-    return () => preference.removeEventListener('change', handleChange);
-  }, []);
-
-  const action = paused ? 'Play stack animation' : 'Pause stack animation';
   return (
-    <div className="stack-spiral-stage">
-      <SpiralImages images={spiralImages} label={stackLabel} paused={paused} />
-      <button className="stack-spiral-toggle" type="button" aria-label={action} title={action}
-        onClick={() => setPaused(value => !value)}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d={paused ? 'M6 3v18l15-9z' : 'M5 4h5v16H5zM14 4h5v16h-5z'} />
-        </svg>
-      </button>
+    <div className="stack-spiral-wrapper">
+      <div className="stack-categories-grid" aria-label="Verified technical skills by domain">
+        {STACK_GROUPS.map((group) => (
+          <div
+            key={group.title}
+            className="stack-cat-card"
+            style={{ '--stack-cat-accent': group.accent }}
+          >
+            <div className="stack-cat-card__head">
+              <span className="stack-cat-card__idx">{group.index}</span>
+              <h3 className="stack-cat-card__title">{group.title}</h3>
+            </div>
+            <div className="stack-cat-card__pills">
+              {group.items.map((name) => (
+                <TechSpecBadge key={name} label={name} compact />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="stack-spiral-stage" aria-label="Interactive orbital showcase of technical stack cards">
+        <SpiralImages
+          images={spiralImages}
+          turns={2.8}
+          speed={1.25}
+          spacing={5.8}
+          spread={5.2}
+          sizeAttenuation={1.35}
+          imageSize={114}
+          fadeIn={18}
+          fadeOut={14}
+          cornerRadius={7}
+        />
+      </div>
     </div>
   );
 }
