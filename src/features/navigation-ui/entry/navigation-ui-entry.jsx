@@ -1,3 +1,4 @@
+import { leetcode } from '../../../shared/activity';
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
@@ -86,7 +87,7 @@ function NavigationShell() {
       id: 'ext-leetcode',
       group: 'Links',
       label: 'LeetCode',
-      description: '@Hiten-1406 · 144 Solved',
+      description: `@Hiten-1406 · ${leetcode.solved} Solved`,
       icon: <Icon d="M16 18l6-6-6-6M8 6l-6 6 6 6" />,
       run: () => window.open('https://leetcode.com/u/Hiten-1406/', '_blank', 'noopener'),
     },

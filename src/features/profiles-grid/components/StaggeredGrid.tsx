@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { github, leetcode } from "../../../shared/activity";
 import StarBurst from "./StarBurst";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -22,16 +23,17 @@ export interface BentoItem {
 export interface StaggeredGridProps {
   bentoItems: BentoItem[];
   centerText?: string;
-  tileIcons?: { label: string; icon: React.ReactNode; color: string }[];
   className?: string;
 }
 
 function ProfileCardVisual({ id, accent }: { id: string | number; accent: string }) {
   if (id === "github") {
-    const bars = [38, 62, 48, 84, 70, 95, 78];
+    const week = github.counts.slice(-7);
+    const peak = Math.max(1, ...week);
+    const bars = week.map((n: number) => 100 * n / peak);
     return (
       <div className="profile-card-meter" aria-hidden="true">
-        <span className="profile-card-meter__lbl">7d commit pulse</span>
+        <span className="profile-card-meter__lbl">7d contributions</span>
         <div className="profile-card-spark">
           {bars.map((h, i) => (
             <span
@@ -50,11 +52,11 @@ function ProfileCardVisual({ id, accent }: { id: string | number; accent: string
   if (id === "leetcode") {
     return (
       <div className="profile-card-meter" aria-hidden="true">
-        <span className="profile-card-meter__lbl">144 solved · E / M / H</span>
+        <span className="profile-card-meter__lbl">{leetcode.solved} solved · E / M / H</span>
         <div className="profile-card-split">
-          <span style={{ width: "42%", background: "#34D399" }} />
-          <span style={{ width: "44%", background: "#FFA116" }} />
-          <span style={{ width: "14%", background: "#F43F5E" }} />
+          <span style={{ flex: leetcode.easy, background: "#34D399" }} />
+          <span style={{ flex: leetcode.medium, background: "#FFA116" }} />
+          <span style={{ flex: leetcode.hard, background: "#F43F5E" }} />
         </div>
       </div>
     );

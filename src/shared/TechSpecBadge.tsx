@@ -113,7 +113,7 @@ const TECH_SPECS: Record<string, TechSpecInfo> = {
   "DSA & OOP": {
     category: "CS CORE",
     role: "Algorithms & Abstraction",
-    summary: "Trees, graphs, dynamic programming (144+ LeetCode), and modular object design.",
+    summary: "Trees, graphs, dynamic programming on LeetCode, and modular object design.",
     accent: "#34D399",
   },
   DBMS: {

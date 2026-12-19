@@ -1,3 +1,4 @@
+import { github, leetcode } from '../../../shared/activity';
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import SmokyText from '../components/SmokyText';
@@ -88,10 +89,10 @@ function HeroProofStrip() {
       <span className="hero-proof-item">
         🐧{' '}
         <LinkPreview
-          title="144+ LeetCode · Arch Linux"
+          title={`${leetcode.solved} LeetCode · Arch Linux`}
           link="https://leetcode.com/u/Hiten-1406/"
           previewTitle="LeetCode @Hiten-1406"
-          previewSub="144 Solved · 61-Day Streak · 76.4% Acc"
+          previewSub={`${leetcode.solved} Solved · ${leetcode.streak}-Day Streak · ${leetcode.acceptance}% Acc`}
           accent="#FFA116"
         />
       </span>
@@ -163,7 +164,7 @@ function HeroRightCard() {
             <span>stack</span><strong>FastAPI · React · C++ · ESP32</strong>
             <span>shipped</span><strong>Traffic ML (Nagpur) · IV IoT</strong>
             <span>rank</span><strong>2nd @ Hacksagon (2.1k+)</strong>
-            <span>practice</span><strong>144+ LeetCode · 492 Contribs</strong>
+            <span>practice</span><strong>{leetcode.solved} LeetCode · {github.total} Contribs</strong>
           </div>
           <div className="hero-term-foot">
             <span className="hero-term-live">● telemetry online</span>

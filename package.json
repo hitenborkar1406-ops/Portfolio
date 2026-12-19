@@ -5,6 +5,7 @@
   "main": "scripts/main.js",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "refresh:activity": "node scripts/refresh-activity.mjs",
     "dev": "node scripts/build.mjs --watch",
     "test": "node scripts/test.mjs"
   },

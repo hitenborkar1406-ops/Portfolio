@@ -212,7 +212,19 @@ async function runMainAndVendorDomChecks() {
 
   // Verify Activity Matrix rendered cells & tooltip clamping.
   const cells = document.querySelectorAll("#activityMatrixGrid .activity-matrix-cell");
-  assert.ok(cells.length > 50, `Expected matrix cells to render, got ${cells.length}`);
+  const { start, end, github, leetcode } = JSON.parse(document.getElementById("activityData").textContent);
+  const days = (Date.parse(end) - Date.parse(start)) / 86400000 + 1;
+  const lastDate = new Date(end).toLocaleDateString("en-US", {
+    timeZone: "UTC", year: "numeric", month: "short", day: "numeric",
+  });
+  assert.equal(new Date(start).getUTCDay(), 0, "Calendar should start on a Sunday");
+  assert.ok(days >= 365 && days <= 372);
+  assert.equal(cells.length, days);
+  assert.equal(cells[days - 1].dataset.date, lastDate);
+  assert.deepEqual(Array.from(cells, cell => Number(cell.dataset.count)), github.counts);
+  assert.equal(github.counts.reduce((a, b) => a + b, 0), github.total);
+  assert.equal(document.getElementById("metricTotal").textContent, String(github.total));
+  assert.ok(document.getElementById("activityMatrixCaption").textContent.includes(lastDate));
 
   const matrixContainer = document.getElementById("activityMatrixSection");
   const matrixTooltip = document.getElementById("activityTooltip");
@@ -222,6 +234,20 @@ async function runMainAndVendorDomChecks() {
   firstCell.dispatchEvent(new dom.window.MouseEvent("pointerover", { bubbles: true }));
   assert.ok(matrixTooltip.classList.contains("is-visible"), "Activity tooltip should appear on hover");
   assert.ok(parseFloat(matrixTooltip.style.left) >= 84, `Tooltip left (${matrixTooltip.style.left}) should stay clamped inside left bound`);
+
+  document.getElementById("tabLeetcode").click();
+  const submissions = document.querySelectorAll("#activityMatrixGrid .activity-matrix-cell");
+  assert.equal(submissions.length, days);
+  assert.deepEqual(Array.from(submissions, cell => Number(cell.dataset.count)), leetcode.counts);
+  assert.equal(document.getElementById("metricTotal").textContent, String(leetcode.solved));
+  assert.equal(leetcode.solved, leetcode.easy + leetcode.medium + leetcode.hard);
+  assert.equal(leetcode.active, leetcode.counts.filter(Boolean).length);
+  const latest = submissions[days - 1];
+  latest.dispatchEvent(new dom.window.MouseEvent("pointerover", { bubbles: true }));
+  assert.ok(matrixTooltip.textContent.includes("submission"));
+  assert.ok(matrixTooltip.textContent.endsWith(lastDate));
+  document.getElementById("tabGithub").click();
+  assert.equal(document.getElementById("metricTotal").textContent, String(github.total));
 
   // Verify Share Sheet opens and closes.
   const shareTrigger = document.getElementById("shareSheetTrigger");
@@ -256,6 +282,11 @@ async function runReactComponentChecks() {
 
   await flushMicrotasks(60);
   const { document } = dom.window;
+
+  const { github, leetcode } = JSON.parse(document.getElementById("activityData").textContent);
+  const profiles = document.getElementById("profilesStaggeredMount").textContent;
+  assert.ok(profiles.includes(`${github.total} Contribs`));
+  assert.ok(profiles.includes(`${leetcode.solved} Solved`));
 
   // 1. My Stack contains only the animated cards and their playback control.
   const stack = document.querySelector('#stackSpiralMount');
