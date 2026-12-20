@@ -150,7 +150,7 @@ function HeroRightCard() {
               <strong>Hiten Borkar</strong>
               <span>Nagpur, IN · B.Tech CSE &apos;28</span>
             </div>
-            <span className="hero-auth-cgpa">8.53 CGPA</span>
+            <span className="hero-auth-cgpa">8.57 CGPA</span>
           </div>
         </div>
       ) : (

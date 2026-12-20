@@ -18,7 +18,7 @@ const NAV_ITEMS = [
   { name: 'Profiles', url: '#profiles', sectionId: 'profiles', icon: <Icon d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" /> },
   { name: 'Awards', url: '#achievements', sectionId: 'achievements', icon: <Icon d="M12 15a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM8.21 13.89L7 23l5-3 5 3-1.21-9.12" /> },
   { name: 'About', url: '#about', sectionId: 'about', icon: <Icon d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" /> },
-  { name: 'Resume', url: 'assets/downloads/HITEN_RESUME.pdf?v=20261124', external: true, icon: <Icon d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8" /> },
+  { name: 'Resume', url: 'assets/downloads/HITEN_RESUME.pdf?v=20261220', external: true, icon: <Icon d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8" /> },
 ];
 
 function scrollToId(id) {
@@ -65,7 +65,7 @@ function NavigationShell() {
       description: 'HITEN_RESUME.pdf',
       shortcut: 'R',
       icon: <Icon d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />,
-      run: () => window.open('assets/downloads/HITEN_RESUME.pdf?v=20261124', '_blank', 'noopener'),
+      run: () => window.open('assets/downloads/HITEN_RESUME.pdf?v=20261220', '_blank', 'noopener'),
     },
     {
       id: 'ext-github',

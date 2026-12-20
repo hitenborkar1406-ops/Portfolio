@@ -106,7 +106,7 @@ function mountAboutInteractive() {
             <p className="about__item-detail">
               Bachelor of Technology in Computer Science and Engineering
               <br />
-              <strong>CGPA: 8.53 / 10</strong>
+              <strong>CGPA: 8.57 / 10</strong>
             </p>
           </div>
 

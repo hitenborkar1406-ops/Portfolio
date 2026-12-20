@@ -63,7 +63,7 @@ function ProfileCardVisual({ id, accent }: { id: string | number; accent: string
   }
   return (
     <div className="profile-card-meter" aria-hidden="true">
-      <span className="profile-card-meter__lbl">RBU CSE &apos;28 · 8.53 CGPA</span>
+      <span className="profile-card-meter__lbl">RBU CSE &apos;28 · 8.57 CGPA</span>
       <div className="profile-card-split">
         <span style={{ width: "78%", background: accent }} />
       </div>
