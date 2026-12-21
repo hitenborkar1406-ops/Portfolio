@@ -17,6 +17,7 @@ interface TubelightNavbarProps {
 }
 
 export function TubelightNavbar({ items, onOpenCommandMenu }: TubelightNavbarProps) {
+  const shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
   const [activeTab, setActiveTab] = useState(items[0]?.name ?? "Projects");
   const [lampRect, setLampRect] = useState<{ left: number; width: number } | null>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -129,9 +130,16 @@ export function TubelightNavbar({ items, onOpenCommandMenu }: TubelightNavbarPro
           className="tubelight-nav__cmd"
           onClick={onOpenCommandMenu}
           aria-label="Open Command Menu (Ctrl+K or Cmd+K)"
-          title="Command Menu (⌘K)"
+          aria-keyshortcuts="Control+k Meta+k"
+          title={`Command Menu (${shortcut} K)`}
+          onPointerMove={e => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width;
+            e.currentTarget.style.setProperty("--shine", x * 100 + "%");
+            e.currentTarget.style.setProperty("--tilt", (x - .5) * 14 + "deg");
+          }}
         >
-          <span>⌘K</span>
+          <kbd aria-hidden="true"><span>{shortcut}</span>K</kbd>
         </button>
 
         <a
@@ -141,6 +149,10 @@ export function TubelightNavbar({ items, onOpenCommandMenu }: TubelightNavbarPro
           role="button"
           aria-label="Get in Touch"
         >
+          <svg className="tubelight-nav__mail" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="3" />
+            <path d="m3 6 9 7 9-7" />
+          </svg>
           <span className="creepy-btn__eyes" aria-hidden="true">
             <span className="creepy-btn__eye"><span className="creepy-btn__pupil" /></span>
             <span className="creepy-btn__eye"><span className="creepy-btn__pupil" /></span>

@@ -19,7 +19,8 @@ function ActivityTapReveal() {
       cellSize={9}
       duration={700}
       shimmer={true}
-      hideable={true}
+      defaultRevealed
+      hideable
       className="activity-tap-reveal"
       contentClassName="activity-tap-reveal__inner"
     >

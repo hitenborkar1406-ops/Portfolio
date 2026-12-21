@@ -18,7 +18,7 @@ Developer portfolio featuring distributed systems, GIS routing, 6G network secur
 │   ├── build.mjs               # esbuild pipeline -> assets/bundles/
 │   └── test.mjs                # JSDOM & static integrity test suite
 ├── src/
-│   ├── shared/                 # TechSpecBadge & clipboard utility
+│   ├── shared/                 # Shared activity data, clipboard and animation helpers
 │   └── features/               # 13 React feature modules (12 main + 404 sunset)
 └── assets/
     ├── bundles/                # Built IIFE bundles + intro stylesheet
@@ -45,3 +45,9 @@ Deploy anywhere static HTML is served (`GitHub Pages` or `Vercel` via `vercel.js
 Run `npm run refresh:activity` with internet access, then `npm test`. The refresh script reads the public GitHub contribution calendar and repository count, plus LeetCode's submission calendar and solved totals. It checks both sources before updating the `activityData` snapshot in `index.html`. Commit the updated HTML to publish a new snapshot. The normal build works offline.
 
 The charts use the same Sunday-aligned weeks as GitHub. LeetCode cells count submissions, including retries. Its solved total counts distinct problems across all time. The caption shows the dates covered by each chart.
+
+## Interactive components
+
+The hero uses Originkit Wire Terrain in the existing `traffic-wave` bundle. A static horizon appears without WebGL. The About section uses Originkit Plexus Network Spin and a CSS adaptation of Hover Image Reveal with original course diagrams. Both animated scenes pause offscreen and start paused when visitors request reduced motion.
+
+The glass shortcut opens the command menu with a click, Ctrl+K or ⌘K. The profile dashboard uses panel styling and keyboard tabs adapted from [Tallyfold by Illos](THIRD_PARTY/Tallyfold.md). Its seven bars show daily counts for the final week of the current snapshot, from oldest to newest.

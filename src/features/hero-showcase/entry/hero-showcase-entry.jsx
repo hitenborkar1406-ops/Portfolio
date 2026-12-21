@@ -12,7 +12,7 @@ function HeroNameShowcase() {
     <div className="hero-smoky-name">
       <SmokyText
         text="HITEN"
-        color="#F8F5EF"
+        color="var(--hero-first)"
         intensity={9}
         position="bottomLeft"
         animationMode="singleLine"
@@ -20,7 +20,7 @@ function HeroNameShowcase() {
         appearTransition={{ type: 'tween', ease: 'easeOut', duration: 1.15, delay: 0 }}
         font={{
           fontFamily: '"Playfair Display", "Cinzel", Georgia, serif',
-          fontSize: 'clamp(3.6rem, 6.8vw, 5.8rem)',
+          fontSize: 'clamp(min(14vw, 3.6rem), 6.8vw, 5.8rem)',
           fontWeight: 700,
           lineHeight: 1.08,
           letterSpacing: '0.02em',
@@ -29,7 +29,7 @@ function HeroNameShowcase() {
       />
       <SmokyText
         text="BORKAR"
-        color="#F5C36C"
+        color="var(--hero-gold)"
         intensity={10}
         position="bottomLeft"
         animationMode="singleLine"
@@ -37,7 +37,7 @@ function HeroNameShowcase() {
         appearTransition={{ type: 'tween', ease: 'easeOut', duration: 1.25, delay: 0.14 }}
         font={{
           fontFamily: '"Playfair Display", "Cinzel", Georgia, serif',
-          fontSize: 'clamp(3.6rem, 6.8vw, 5.8rem)',
+          fontSize: 'clamp(min(14vw, 3.6rem), 6.8vw, 5.8rem)',
           fontWeight: 700,
           lineHeight: 1.1,
           letterSpacing: '0.02em',
@@ -47,7 +47,7 @@ function HeroNameShowcase() {
       <div className="hero-scramble-roles">
         <ScrambleText
           words="SYSTEMS ARCHITECT  /  6G RESEARCHER  /  HACKATHON FINALIST"
-          color="#F5C36C"
+          color="var(--hero-gold)"
           font={{
             fontFamily: '"JetBrains Mono", ui-monospace, monospace',
             fontSize: '0.76rem',

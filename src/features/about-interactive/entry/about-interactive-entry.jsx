@@ -1,33 +1,13 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import KineticGrid from '../components/KineticGrid';
-import SwipeStack from '../components/SwipeStack';
+import HoverImageReveal from '../components/HoverImageReveal';
+import PlexusNetworkSpin from '../components/PlexusNetworkSpin';
 import { TracingBeam } from '../components/TracingBeam';
 
-const CREDENTIAL_CARDS = [
-  {
-    id: '6g-research',
-    eyebrow: 'RESEARCH · IN PROGRESS',
-    title: '6G Network Security',
-    subtitle: 'Co-Authoring Research Paper',
-    detail:
-      'Investigating zero-trust architectures, AI-driven intrusion detection, and emerging threat vectors in next-generation 6G wireless networks.',
-    accent: '#38BDF8',
-    tag: '6G / Security',
-  },
-  {
-    id: 'blockchain-chapter',
-    eyebrow: 'CAMPUS ACTIVITY',
-    title: 'Blockchain Students Chapter',
-    subtitle: 'Ramdeobaba University, Nagpur',
-    detail:
-      'Active member collaborating on decentralized systems, smart contract security, and peer engineering workshops.',
-    accent: '#A855F7',
-    tag: 'Member',
-  },
+const CREDENTIALS = [
   {
     id: 'nvidia-dl',
-    eyebrow: 'CERTIFICATION',
     title: 'Fundamentals of Deep Learning',
     subtitle: 'NVIDIA Deep Learning Institute',
     detail:
@@ -37,7 +17,6 @@ const CREDENTIAL_CARDS = [
   },
   {
     id: 'gcp-track',
-    eyebrow: 'CERTIFICATION',
     title: 'Computing Foundations Track',
     subtitle: 'Google Cloud',
     detail:
@@ -47,7 +26,6 @@ const CREDENTIAL_CARDS = [
   },
   {
     id: 'kaggle-ml',
-    eyebrow: 'CERTIFICATION',
     title: 'Intermediate Machine Learning',
     subtitle: 'Kaggle',
     detail:
@@ -57,7 +35,6 @@ const CREDENTIAL_CARDS = [
   },
   {
     id: 'umich-python',
-    eyebrow: 'CERTIFICATION',
     title: 'Programming for Everybody',
     subtitle: 'University of Michigan',
     detail:
@@ -85,13 +62,17 @@ function mountAboutInteractive() {
     );
   }
 
-  const stackMount = document.getElementById('aboutSwipeStackMount');
-  if (stackMount && !stackMount.dataset.mounted) {
-    stackMount.dataset.mounted = 'true';
-    createRoot(stackMount).render(
-      <SwipeStack items={CREDENTIAL_CARDS} swipeThreshold={50} />
+  const network = document.getElementById('plexusMount');
+  if (network) {
+    createRoot(network).render(
+      <PlexusNetworkSpin background="transparent" baseColor="#628dff" nodeColor="#76e6ff"
+        density={620} linkDistance={24} speed={34} depth={60} scale={119}
+        advanced={{ turnRate: 6, coreBreath: 45, whiteColor: '#ffd689', nodeAlpha: 78, hover: 46 }} />
     );
   }
+
+  const reveal = document.getElementById('credentialRevealMount');
+  if (reveal) createRoot(reveal).render(<HoverImageReveal items={CREDENTIALS} />);
 
   const timelineMount = document.getElementById('aboutTimelineMount');
   if (timelineMount && !timelineMount.dataset.mounted) {
@@ -107,6 +88,10 @@ function mountAboutInteractive() {
               Bachelor of Technology in Computer Science and Engineering
               <br />
               <strong>CGPA: 8.57 / 10</strong>
+            </p>
+            <p className="about__item-detail">
+              Blockchain Students Chapter member working on decentralized systems,
+              smart contract security and peer workshops.
             </p>
           </div>
 

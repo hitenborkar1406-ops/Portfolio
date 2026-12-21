@@ -235,7 +235,16 @@ async function runMainAndVendorDomChecks() {
   assert.ok(matrixTooltip.classList.contains("is-visible"), "Activity tooltip should appear on hover");
   assert.ok(parseFloat(matrixTooltip.style.left) >= 84, `Tooltip left (${matrixTooltip.style.left}) should stay clamped inside left bound`);
 
-  document.getElementById("tabLeetcode").click();
+  const tabGithub = document.getElementById("tabGithub");
+  const tabLeetcode = document.getElementById("tabLeetcode");
+  const weekly = counts => counts.slice(-7).reduce((sum, n) => sum + n, 0);
+  assert.equal(document.querySelectorAll("#activityBars i").length, 7);
+  assert.ok(document.getElementById("activityWeekTotal").textContent.startsWith(weekly(github.counts) + " "));
+  tabGithub.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "ArrowRight" }));
+  assert.equal(document.activeElement, tabLeetcode);
+  assert.equal(tabGithub.tabIndex, -1);
+  assert.equal(document.getElementById("activityPanel").getAttribute("aria-labelledby"), "tabLeetcode");
+  assert.ok(document.getElementById("activityWeekTotal").textContent.startsWith(weekly(leetcode.counts) + " "));
   const submissions = document.querySelectorAll("#activityMatrixGrid .activity-matrix-cell");
   assert.equal(submissions.length, days);
   assert.deepEqual(Array.from(submissions, cell => Number(cell.dataset.count)), leetcode.counts);
@@ -270,6 +279,8 @@ async function runReactComponentChecks() {
 
   for (const relBundle of [
     "assets/bundles/navigation-ui.bundle.js",
+    "assets/bundles/traffic-wave.bundle.js",
+    "assets/bundles/activity-reveal.bundle.js",
     "assets/bundles/stack-spiral.bundle.js",
     "assets/bundles/hero-showcase.bundle.js",
     "assets/bundles/achievements-fx.bundle.js",
@@ -353,22 +364,40 @@ async function runReactComponentChecks() {
   await flushMicrotasks(20);
   assert.equal(document.querySelector('.ach-lightbox[role="dialog"]'), null, "Lightbox should close cleanly");
 
-  // 4. SwipeStack next, prev, and dot selection
-  const countEl = () => document.querySelector(".swipe-stack-card.is-top .swipe-stack-card__count")?.textContent?.trim();
-  const initialCount = countEl();
-  const dots = document.querySelectorAll("button.swipe-stack-dot");
-  assert.ok(dots.length >= 4, `Expected clickable dot indicators, got ${dots.length}`);
-  const padTotal = String(dots.length).padStart(2, "0");
-  assert.equal(initialCount, `01 / ${padTotal}`, `SwipeStack should start on card 01 / ${padTotal}`);
-  document.querySelector('button[aria-label="Next credential card"]').click();
+  // 4. The certification list supports touch/click and keyboard focus.
+  const courses = document.querySelectorAll(".course-row");
+  assert.equal(courses.length, 4);
+  const visible = () => document.querySelector('.course-slide[aria-hidden="false"]')?.textContent;
+  assert.match(visible(), /NVIDIA/);
+  courses[2].click();
   await flushMicrotasks(20);
-  assert.equal(countEl(), `02 / ${padTotal}`, "Next button should advance SwipeStack to card 02");
-  document.querySelector('button[aria-label="Previous credential card"]').click();
+  assert.match(visible(), /Kaggle/);
+  courses[1].focus();
   await flushMicrotasks(20);
-  assert.equal(countEl(), `01 / ${padTotal}`, "Prev button should cycle back to card 01");
-  dots[2].click();
-  await flushMicrotasks(20);
-  assert.equal(countEl(), `03 / ${padTotal}`, "Clicking dot 3 should select card 03");
+  assert.match(visible(), /Google Cloud/);
+  assert.equal(document.querySelectorAll('.course-row[aria-pressed="true"]').length, 1);
+  assert.ok(document.querySelector("#aboutTimelineMount").textContent.includes("8.57"));
+  assert.ok(document.querySelector("#aboutTimelineMount").textContent.includes("Blockchain Students Chapter"));
+
+  // 5. Network playback and no-WebGL terrain fallback.
+  assert.ok(document.querySelector("#research #plexusMount canvas"));
+  const network = document.querySelector("#research [data-motion-toggle]");
+  assert.equal(network.dataset.paused, "false");
+  network.click();
+  assert.equal(network.dataset.paused, "true");
+  network.click();
+  assert.equal(network.dataset.paused, "false");
+  assert.ok(document.querySelector("#hero #wireTerrainMount canvas"));
+  assert.ok(document.querySelector("#hero [data-motion-toggle]").hidden);
+  assert.ok(document.querySelector('.activity-tap-reveal[data-state="revealed"] #activityMatrixSection'));
+
+  // 6. The glass key and Ctrl+K operate the same command palette.
+  document.querySelector(".tubelight-nav__cmd").click();
+  await flushMicrotasks(30);
+  assert.match(document.querySelector(".cmd-card").textContent, /6G Network Security/);
+  dom.window.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "k", ctrlKey: true }));
+  await flushMicrotasks(30);
+  assert.equal(document.querySelector(".cmd-card"), null);
 
   assert.deepEqual(errors, [], `Unexpected React runtime errors: ${errors.join("; ")}`);
   dom.window.close();

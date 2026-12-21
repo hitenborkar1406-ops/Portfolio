@@ -46,6 +46,8 @@ function NavigationShell() {
     { id: 'go-profiles', group: 'Navigate', label: 'Profiles & Activity', description: 'GitHub, LinkedIn, LeetCode heatmaps', icon: <Icon d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />, run: () => scrollToId('profiles') },
     { id: 'go-awards', group: 'Navigate', label: 'Achievements', description: 'Hacksagon 2026 & Ideathon', icon: <Icon d="M12 15a7 7 0 1 0 0-14 7 7 0 0 0 0 14z" />, run: () => scrollToId('achievements') },
     { id: 'go-about', group: 'Navigate', label: 'About & Credentials', description: 'Education, 6G Research & Certs', icon: <Icon d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />, run: () => scrollToId('about') },
+    { id: 'go-research', group: 'Navigate', label: '6G Network Security', description: 'Research in progress', icon: <Icon d="M4 6h16M4 12h10M4 18h13" />, run: () => scrollToId('research') },
+    { id: 'go-certifications', group: 'Navigate', label: 'Certifications', description: 'NVIDIA, Google Cloud, Kaggle & Michigan', icon: <Icon d="M3 4h18v16H3zM7 9h10M7 14h6" />, run: () => scrollToId('certifications') },
     { id: 'go-contact', group: 'Navigate', label: 'Contact', description: 'Email, social links & QR', icon: <Icon d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />, run: () => scrollToId('contact') },
     {
       id: 'act-email',

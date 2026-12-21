@@ -47,7 +47,7 @@
 
   <link rel="stylesheet" href="styles/tokens.css?v=3.0.0">
   <link rel="stylesheet" href="styles/base.css?v=2.3.4">
-  <link rel="stylesheet" href="styles/style.css?v=20261219">
+  <link rel="stylesheet" href="styles/style.css?v=20261221">
   <link rel="stylesheet" href="assets/bundles/portfolio-intro.bundle.css?v=3.2.0">
 </head>
 <body>
@@ -65,9 +65,6 @@
 
   <!-- Sunset Velocity Start-up Intro Overlay -->
   <div id="portfolioIntroMount"></div>
-
-  <!-- Traffic Wave Neon Cyber Highway (Active after Car Start-up) -->
-  <div id="trafficWaveMount" class="traffic-wave-stage" aria-hidden="true"></div>
 
   <!-- Full-bleed Architectural Column Lines -->
   <div class="architectural-grid" aria-hidden="true">
@@ -101,13 +98,14 @@
   <main id="mainContent" tabindex="-1">
 
     <!-- ── Hero (Hallmark Stage Posture) ─────────────── -->
-    <section class="hero" id="hero">
+    <section class="hero" id="hero" data-scene>
+      <div id="wireTerrainMount" class="wire-terrain" aria-hidden="true"></div>
+      <button type="button" class="scene-toggle" data-motion-toggle="terrain animation" hidden></button>
       <div class="container hero__inner">
         <div class="hero__content">
           <div class="hero__status-badge">
             <span class="hero__status-dot"></span>
-            <span class="hero__status-text">HYPERDRIVE ACTIVE • 2026</span>
-            <span class="hero__status-hint">Click & hold highway to boost</span>
+            <span class="hero__status-text">Open to SDE internships</span>
           </div>
           <div class="hero__name-container">
             <h1 class="sr-only">Hiten Borkar</h1>
@@ -219,17 +217,17 @@
         <div id="profilesStaggeredMount"></div>
 
         <!-- Interactive Heatmap / Activity Matrix (GitHub & LeetCode) with TapReveal -->
-        <script type="application/json" id="activityData">{"start":"2025-12-14","end":"2026-12-19","github":{"repos":12,"total":636,"current":77,"longest":77,"counts":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,9,2,7,5,0,0,0,0,0,0,1,5,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,0,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10,1,2,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,9,8,5,3,2,3,4,4,2,4,5,16,1,2,10,3,6,4,3,3,18,4,2,2,2,1,2,2,2,1,1,1,2,11,6,11,33,86,61,18,5,33,6,2,2,3,1,1,10,1,1,9,1,14,13,1,10,12,3,3,7,4,2,2,2,2,2,4,1,2,24,3,6,6,2,3,6],"levels":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,1,2,1,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,2,2,1,1,1,1,1,1,1,1,1,3,1,1,2,1,1,1,1,1,3,1,1,1,1,1,1,1,1,1,1,1,1,2,1,2,4,4,4,3,1,4,1,1,1,1,1,1,2,1,1,2,1,3,3,1,2,2,1,1,2,1,1,1,1,1,1,1,1,1,4,1,1,1,1,1,1]},"leetcode":{"solved":163,"easy":100,"medium":61,"hard":2,"acceptance":"83.6","streak":87,"active":108,"counts":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,6,0,2,3,5,5,6,9,6,3,2,4,5,0,5,1,4,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,2,4,2,1,2,2,3,3,1,11,19,2,13,4,3,3,3,7,1,1,3,2,1,10,8,3,8,1,1,1,5,2,4,6,1,1,1,2,2,1,1,14,9,10,14,8,7,2,2,1,2,1,1,1,1,1,2,1,1,1,2,1,1,2,2,1,1,1,1,1,1,1,1,1,2,2,2,1,2,1,1,3,1,1,1,3]}}</script>
+        <script type="application/json" id="activityData">{"start":"2025-12-21","end":"2026-12-21","github":{"repos":12,"total":644,"current":79,"longest":79,"counts":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,9,2,7,5,0,0,0,0,0,0,1,5,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,0,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10,1,2,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,9,8,5,3,2,3,4,4,2,4,5,16,1,2,10,3,6,4,3,3,18,4,2,2,2,1,2,2,2,1,1,1,2,11,6,11,33,86,61,18,5,33,6,2,2,3,1,1,10,1,1,9,1,14,13,1,10,12,3,3,7,4,2,2,2,2,2,4,1,2,24,3,6,6,2,3,7,5,2],"levels":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,1,2,1,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,2,2,1,1,1,1,1,1,1,1,1,3,1,1,2,1,1,1,1,1,3,1,1,1,1,1,1,1,1,1,1,1,1,2,1,2,4,4,4,3,1,4,1,1,1,1,1,1,2,1,1,2,1,3,3,1,2,2,1,1,2,1,1,1,1,1,1,1,1,1,4,1,1,1,1,1,2,1,1]},"leetcode":{"solved":169,"easy":106,"medium":61,"hard":2,"acceptance":"83.8","streak":89,"active":110,"counts":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,6,0,2,3,5,5,6,9,6,3,2,4,5,0,5,1,4,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,2,4,2,1,2,2,3,3,1,11,19,2,13,4,3,3,3,7,1,1,3,2,1,10,8,3,8,1,1,1,5,2,4,6,1,1,1,2,2,1,1,14,9,10,14,8,7,2,2,1,2,1,1,1,1,1,2,1,1,1,2,1,1,2,2,1,1,1,1,1,1,1,1,1,2,2,2,1,2,1,1,3,1,1,1,3,5,1]}}</script>
         <div id="activityTapRevealMount" class="activity-tap-reveal-mount"></div>
         <div class="activity-matrix-container" id="activityMatrixSection">
           <div class="activity-matrix-header">
-            <div class="activity-matrix-tabs" role="tablist">
-              <button type="button" class="activity-matrix-tab is-active" id="tabGithub" role="tab" aria-selected="true" data-tab="github">
+            <div class="activity-matrix-tabs" role="tablist" aria-label="Coding activity">
+              <button type="button" class="activity-matrix-tab is-active" id="tabGithub" role="tab" aria-controls="activityPanel" aria-selected="true" data-tab="github">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
                 <span>GitHub</span>
                 <span class="activity-matrix-badge"></span>
               </button>
-              <button type="button" class="activity-matrix-tab" id="tabLeetcode" role="tab" aria-selected="false" data-tab="leetcode">
+              <button type="button" class="activity-matrix-tab" id="tabLeetcode" role="tab" aria-controls="activityPanel" aria-selected="false" data-tab="leetcode">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M13.483 0a1.374 1.374 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 4.818 3.655c.299.034.6.051.9.051.445 0 .89-.037 1.33-.111l4.05-1.018a1.378 1.378 0 0 0 .688-2.228 1.38 1.38 0 0 0-1.637-.215l-3.86 1.012c-.225.048-.456.072-.686.072-.154 0-.308-.011-.461-.033a3.195 3.195 0 0 1-2.583-1.956 3.14 3.14 0 0 1-.186-.543 2.784 2.784 0 0 1-.033-1.267 2.827 2.827 0 0 1 .65-1.127l3.85-4.12 5.4-5.787a1.376 1.376 0 0 0-.25-2.073A1.374 1.374 0 0 0 13.483 0zm-2.88 5.39a1.376 1.376 0 0 0-.99.414l-3.666 3.92a1.38 1.38 0 0 0 .034 1.95 1.378 1.378 0 0 0 1.95-.034l3.667-3.92a1.377 1.377 0 0 0-.995-2.33zm7.098 7.411a1.374 1.374 0 0 0-.987.416l-3.854 4.126-1.04 1.114a1.38 1.38 0 0 0 2.012 1.88l1.04-1.114 3.854-4.126a1.378 1.378 0 0 0-1.025-2.416z"/></svg>
                 <span>LeetCode</span>
                 <span class="activity-matrix-badge"></span>
@@ -247,33 +245,39 @@
             </div>
           </div>
 
-          <!-- Heatmap with one column per week -->
-          <div class="activity-matrix-scroll">
-            <div class="activity-matrix-grid" id="activityMatrixGrid" role="img" aria-label="Contribution Activity Matrix">
-              <!-- Rendered via JS -->
+          <div id="activityPanel" role="tabpanel" aria-labelledby="tabGithub">
+            <div class="activity-summary">
+              <div class="activity-matrix-caption" id="activityMatrixCaption" aria-live="polite"></div>
+              <div class="activity-week">
+                <span id="activityWeekTotal"></span>
+                <span id="activityBars" class="activity-bars" aria-hidden="true"></span>
+              </div>
             </div>
-          </div>
+            <!-- Heatmap with one column per week -->
+            <div class="activity-matrix-scroll">
+              <div class="activity-matrix-grid" id="activityMatrixGrid" role="img" aria-label="Contribution Activity Matrix">
+                <!-- Rendered via JS -->
+              </div>
+            </div>
 
-          <!-- Monospace Caption matching user attachment 1 -->
-          <div class="activity-matrix-caption" id="activityMatrixCaption" aria-live="polite"></div>
-
-          <!-- Quick Metrics Bar -->
-          <div class="activity-matrix-metrics" id="activityMatrixMetrics">
-            <div class="matrix-metric">
-              <span class="matrix-metric__val" id="metricTotal"></span>
-              <span class="matrix-metric__lbl" id="metricTotalLbl">Total Contributions</span>
-            </div>
-            <div class="matrix-metric">
-              <span class="matrix-metric__val" id="metricStreak"></span>
-              <span class="matrix-metric__lbl" id="metricStreakLbl">Current Streak</span>
-            </div>
-            <div class="matrix-metric">
-              <span class="matrix-metric__val" id="metricBestStreak"></span>
-              <span class="matrix-metric__lbl" id="metricBestStreakLbl">Longest Streak</span>
-            </div>
-            <div class="matrix-metric">
-              <span class="matrix-metric__val" id="metricRate"></span>
-              <span class="matrix-metric__lbl" id="metricRateLbl">Public Repositories</span>
+            <!-- Quick Metrics Bar -->
+            <div class="activity-matrix-metrics" id="activityMatrixMetrics">
+              <div class="matrix-metric">
+                <span class="matrix-metric__val" id="metricTotal"></span>
+                <span class="matrix-metric__lbl" id="metricTotalLbl">Total Contributions</span>
+              </div>
+              <div class="matrix-metric">
+                <span class="matrix-metric__val" id="metricStreak"></span>
+                <span class="matrix-metric__lbl" id="metricStreakLbl">Current Streak</span>
+              </div>
+              <div class="matrix-metric">
+                <span class="matrix-metric__val" id="metricBestStreak"></span>
+                <span class="matrix-metric__lbl" id="metricBestStreakLbl">Longest Streak</span>
+              </div>
+              <div class="matrix-metric">
+                <span class="matrix-metric__val" id="metricRate"></span>
+                <span class="matrix-metric__lbl" id="metricRateLbl">Public Repositories</span>
+              </div>
             </div>
           </div>
 
@@ -339,11 +343,21 @@
             </div>
           </div>
 
-          <div class="about__stack-col" data-scrub="right">
-            <div class="about__sub-label">Research, Chapters &amp; Certifications</div>
-            <div id="aboutSwipeStackMount"></div>
-          </div>
+          <article class="research" id="research" data-scene aria-labelledby="researchTitle">
+            <div class="about__sub-label">Research · In progress</div>
+            <h3 id="researchTitle">6G Network Security</h3>
+            <p>I’m co-authoring a paper on how zero-trust architectures and AI-driven intrusion detection can protect 6G wireless networks against emerging threats.</p>
+            <div class="research__visual">
+              <div id="plexusMount" aria-hidden="true"></div>
+              <button type="button" class="scene-toggle" data-motion-toggle="network animation" hidden></button>
+              <span class="research__hint">Press and hold to spin</span>
+            </div>
+          </article>
         </div>
+        <section class="credentials" id="certifications" aria-labelledby="credentialsTitle">
+          <h3 id="credentialsTitle" class="about__sub-label">Certifications</h3>
+          <div id="credentialRevealMount"></div>
+        </section>
       </div>
     </section>
 
@@ -654,21 +668,21 @@
     </svg>
   </button>
 
-  <script src="assets/vendor/ink-theme.js?v=5" defer></script>
+  <script src="assets/vendor/ink-theme.js?v=6" defer></script>
   <script src="assets/vendor/qrcode.min.js" defer></script>
-  <script src="scripts/main.js?v=20261219" defer></script>
+  <script src="scripts/main.js?v=20261221" defer></script>
   <script src="assets/bundles/portfolio-intro.bundle.js?v=3.2.0" defer></script>
   <script src="assets/bundles/projects-bookshelf.bundle.js?v=20261219" defer></script>
   <script src="assets/bundles/stack-spiral.bundle.js?v=1.1.0" defer></script>
-  <script src="assets/bundles/activity-reveal.bundle.js?v=1.0.0" defer></script>
-  <script src="assets/bundles/traffic-wave.bundle.js?v=1.0.0" defer></script>
+  <script src="assets/bundles/activity-reveal.bundle.js?v=20261221" defer></script>
+  <script src="assets/bundles/traffic-wave.bundle.js?v=20261221" defer></script>
   <script src="assets/bundles/profiles-grid.bundle.js?v=20261220" defer></script>
-  <script src="assets/bundles/hero-showcase.bundle.js?v=20261220" defer></script>
+  <script src="assets/bundles/hero-showcase.bundle.js?v=20261221" defer></script>
   <script src="assets/bundles/formula-stream.bundle.js?v=1.0.0" defer></script>
-  <script src="assets/bundles/about-interactive.bundle.js?v=20261220" defer></script>
+  <script src="assets/bundles/about-interactive.bundle.js?v=20261221" defer></script>
   <script src="assets/bundles/contact-fx.bundle.js?v=1.0.5" defer></script>
   <script src="assets/bundles/achievements-fx.bundle.js?v=1.1.3" defer></script>
-  <script src="assets/bundles/navigation-ui.bundle.js?v=20261220" defer></script>
+  <script src="assets/bundles/navigation-ui.bundle.js?v=20261221" defer></script>
   <script src="assets/vendor/ribbon-cursor.js?v=2.1.0" defer></script>
   <script>
     (function () {

@@ -883,15 +883,36 @@
     grid.replaceChildren(frag);
   }
 
-  function setView(tab) {
-    var isLc = tab === "leetcode";
+  var tabs = [tabGh, tabLc];
+  var panel = document.getElementById("activityPanel");
+  var container = document.getElementById("activityMatrixSection");
 
-    if (tabGh && tabLc) {
-      tabGh.classList.toggle("is-active", !isLc);
-      tabGh.setAttribute("aria-selected", !isLc);
-      tabLc.classList.toggle("is-active", isLc);
-      tabLc.setAttribute("aria-selected", isLc);
-    }
+  function renderWeek(counts, unit) {
+    var week = counts.slice(-7);
+    var peak = Math.max(1, ...week);
+    var total = week.reduce(function (a, b) { return a + b; }, 0);
+    document.getElementById("activityWeekTotal").textContent =
+      total + " " + unit + (total === 1 ? "" : "s") + " · Last 7 days";
+    document.getElementById("activityBars").replaceChildren(...week.map(function (n) {
+      var bar = document.createElement("i");
+      bar.style.height = (n / peak * 100) + "%";
+      if (!n) bar.style.opacity = "0.32";
+      return bar;
+    }));
+  }
+
+  // Tallyfold desk tabs share one panel here, with totals from the same snapshot.
+  function setView(tab) {
+    var isLc = tab === tabLc;
+    tabs.forEach(function (item) {
+      var selected = item === tab;
+      item.classList.toggle("is-active", selected);
+      item.setAttribute("aria-selected", selected);
+      item.tabIndex = selected ? 0 : -1;
+    });
+    panel.setAttribute("aria-labelledby", tab.id);
+    container.dataset.source = tab.dataset.tab;
+    renderWeek(isLc ? leetcode.counts : github.counts, isLc ? "submission" : "contribution");
 
     if (tooltip) tooltip.classList.remove("is-visible");
     renderGrid(isLc);
@@ -909,15 +930,21 @@
     metricRateLbl.textContent = isLc ? "Easy / Medium / Hard" : "Public Repositories";
   }
 
-  // Initial render
-  setView("github");
-
-  if (tabGh) tabGh.addEventListener("click", function () { setView("github"); });
-  if (tabLc) tabLc.addEventListener("click", function () { setView("leetcode"); });
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener("click", function () { setView(tab); });
+    tab.addEventListener("keydown", function (e) {
+      var step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (!step && e.key !== "Home" && e.key !== "End") return;
+      e.preventDefault();
+      var next = e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : (i + step + tabs.length) % tabs.length;
+      setView(tabs[next]);
+      tabs[next].focus();
+    });
+  });
+  setView(tabGh);
 
   // Tooltip interaction
   if (tooltip) {
-    var container = document.getElementById("activityMatrixSection");
     grid.addEventListener("pointerover", function (e) {
       var cell = e.target.closest(".activity-matrix-cell");
       if (!cell || !container) return;
