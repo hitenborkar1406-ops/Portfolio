@@ -71,50 +71,30 @@
   }
 }
 
-/* Wire Terrain stays inside the hero. The gradients also work without WebGL. */
-.wire-terrain {
+/* Keep the hero on the same surface as the other sections.
+   Only the portrait gets a layer of map contours. */
+.hero__visual--portrait::before {
+  content: "";
   position: absolute;
-  inset: 28% 0 0;
-  overflow: hidden;
-  --landscape-width: 111%;
+  z-index: -1;
+  width: min(168%, 840px);
+  aspect-ratio: 21 / 20;
+  background: url("../assets/images/portrait-contours.svg") center / contain no-repeat,
+              radial-gradient(closest-side, #eaaa0080, transparent);
+  mask-image: radial-gradient(closest-side, #000 53%, transparent 99%);
+  opacity: .32;
   pointer-events: none;
-  background: radial-gradient(ellipse at 50% 46%, #754317, transparent 55%);
-  mask-image: linear-gradient(transparent, #000 28%, #000 77%, transparent);
 }
-/* A static horizon is visible while WebGL loads or when it is unavailable. */
-.wire-terrain::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  width: var(--landscape-width);
-  background:
-    linear-gradient(transparent 47%, #080a10 48%),
-    radial-gradient(circle at 50% 41%, #ffc15c 0 9%, transparent 9.2%);
+@media (max-width: 1050px) {
+  .hero__visual--portrait::before { width: 145%; }
 }
-.wire-terrain > div::before {
-  content: "";
-  position: absolute;
-  inset: 48% -25% 0;
-  background: linear-gradient(#ffac355c 1px, transparent 1px),
-              linear-gradient(90deg, #ffac355c 1px, transparent 1px);
-  background-size: 36px 18px;
-  transform-origin: top;
-  transform: perspective(130px) rotateX(72deg);
-}
-.wire-terrain::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(104deg, #080a10ca 10%, #080a1080 37%, transparent 54%);
-}
-[data-theme="light"] .wire-terrain {
-  filter: invert(1) hue-rotate(180deg);
-  opacity: .74;
+@media (max-width: 768px) {
+  .hero__visual--portrait::before { width: min(158%, 620px); }
 }
 .scene-toggle {
   position: absolute;
-  bottom: calc(var(--space-xl) + 4px);
-  right: calc(var(--space-xl) + 60px);
+  bottom: 0;
+  right: 12px;
   z-index: 3;
   width: 38px;
   height: 38px;
@@ -145,7 +125,7 @@
   align-items: center;
   gap: 10px;
   margin-bottom: var(--space-lg);
-  font: 500 .74rem/1.5 var(--font-outlier);
+  font: 500 var(--text-label)/1.5 var(--font-outlier);
   letter-spacing: .09em;
   text-transform: uppercase;
   color: #ffd27f;
@@ -158,27 +138,7 @@
   background: var(--color-accent);
   box-shadow: 0 0 12px #ffbf4ca8;
 }
-@media (min-width: 1025px) and (max-width: 1239px) {
-  .wire-terrain { inset: 43% 0 0; --landscape-width: 114%; }
-}
-@media (min-width: 769px) and (max-width: 1024px) {
-  .wire-terrain { inset: 62% 0 0; --landscape-width: 102%; }
-}
-@media (max-width: 768px) {
-  .wire-terrain {
-    --landscape-width: 166%;
-    inset: 25px 0 auto;
-    height: 360px;
-  }
-  .wire-terrain::after {
-    background: linear-gradient(90deg, #080a10ca, #080a10ad 55%, transparent 75%),
-                linear-gradient(transparent 44%, #080a10db 70%, #080a10);
-  }
-  .hero .scene-toggle { top: 14px; right: 15px; bottom: auto; }
-}
-@media (max-width: 360px) {
-  .wire-terrain { height: 295px; }
-}
+
 /* ── Full-bleed Architectural Column Lines ───────── */
 
 .architectural-grid {
@@ -255,25 +215,11 @@
   display: block !important;
 }
 
-/* Masked typography lines (legacy fallback rendered visible, motion driven by spring-text-engine) */
-.mask-line {
-  /* A transformed child shifts the gradient text mask in Chromium. */
-  transform: none;
+/* Leave room for the ascenders and descenders on every line. */
+.mask-line, .mask-line > span {
   display: block;
-  line-height: 1.24;
-  padding-block: 0.08em;
-}
-
-.mask-line > span {
-  display: inline-block;
-  padding-block: 0.04em;
-  transform: none;
-  opacity: 1;
-}
-
-.mask-line.rv-in > span {
-  transform: none;
-  opacity: 1;
+  line-height: inherit;
+  overflow: visible;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -785,15 +731,15 @@ html.theme-fade *::after {
 
 /* ── Hero Personality Box & Highlights Strip ──────── */
 .hero__personality-box {
-  margin-block: var(--space-md) var(--space-xl);
+  margin-block: 18px 28px;
 }
 
 .hero__personality-lead {
   font-family: var(--font-body);
-  font-size: clamp(0.98rem, 1.2vw, 1.08rem);
-  line-height: 1.65;
-  color: rgba(241, 245, 249, 0.92);
-  max-width: 56ch;
+  font-size: var(--text-lead);
+  line-height: var(--copy-leading);
+  color: var(--color-ink-2);
+  max-width: 51ch;
   margin-bottom: 16px;
   text-wrap: pretty;
 }
@@ -843,7 +789,7 @@ html.theme-fade *::after {
   display: inline-flex;
   align-items: center;
   gap: 14px;
-  margin-top: var(--space-2xl);
+  margin-top: var(--space-xl);
   font-family: var(--font-outlier);
   font-size: var(--text-xs);
   letter-spacing: 0.14em;
@@ -1317,12 +1263,13 @@ html.theme-fade *::after {
 .section__eyebrow {
   display: block;
   font-family: var(--font-outlier);
-  font-size: 0.74rem;
+  font-size: var(--text-label);
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: var(--label-tracking);
   text-transform: uppercase;
-  color: var(--color-accent);
-  margin-bottom: 8px;
+  color: var(--section-accent);
+  margin-bottom: 6px;
+  line-height: 1.5;
 }
 
 .section__eyebrow--center {
@@ -1333,18 +1280,21 @@ html.theme-fade *::after {
   font-family: var(--font-display);
   font-size: var(--text-section);
   font-weight: 700;
-  line-height: 1.24;
+  line-height: var(--heading-leading);
   letter-spacing: -0.02em;
   color: var(--color-ink-deep);
-  padding-block: 0.1em 0.08em;
-  margin-top: -0.08em;
-  margin-bottom: var(--space-xs);
+  padding-block: 0.06em;
+  margin-top: 0;
+  margin-bottom: 8px;
+  text-wrap: balance;
 }
 
 .section__head .lead {
   font-family: var(--font-body);
-  max-width: 52ch;
+  max-width: 62ch;
   color: var(--color-ink-2);
+  line-height: var(--copy-leading);
+  text-wrap: pretty;
 }
 
 /* ── Projects (Feature Ledger & Stacked Deck) ────── */
@@ -1372,15 +1322,6 @@ html.theme-fade *::after {
   position: relative;
   z-index: 2;
   padding-block: var(--space-3xl) 0;
-}
-
-.stack-marquee__title {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: var(--text-section);
-  line-height: 1.06;
-  letter-spacing: -0.02em;
-  color: var(--color-ink-deep);
 }
 
 .stack-marquee__wrapper {
@@ -2411,12 +2352,13 @@ html.theme-fade *::after {
 
 .about__sub-label {
   font-family: var(--font-outlier);
-  font-size: var(--text-xs);
+  font-size: var(--text-label);
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: var(--label-tracking);
   text-transform: uppercase;
-  color: var(--color-muted);
+  color: var(--section-accent);
   margin-bottom: var(--space-lg);
+  line-height: 1.5;
 }
 
 .about__item {
@@ -2426,9 +2368,9 @@ html.theme-fade *::after {
 
 .about__item-period {
   font-family: var(--font-outlier);
-  font-size: var(--text-xs);
-  letter-spacing: 0.08em;
-  color: var(--color-accent-warm);
+  font-size: var(--text-label);
+  letter-spacing: .05em;
+  color: var(--section-accent);
   margin-bottom: var(--space-xs);
   font-weight: 500;
 }
@@ -2436,16 +2378,20 @@ html.theme-fade *::after {
 .about__item-title {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: var(--text-title);
-  letter-spacing: -0.01em;
+  font-size: var(--text-card);
+  letter-spacing: -.015em;
   color: var(--color-ink-deep);
   margin-bottom: var(--space-xs);
+  line-height: var(--heading-leading);
+  text-wrap: pretty;
 }
 
 .about__item-detail {
-  font-size: var(--text-sm);
+  font-size: var(--text-copy);
   color: var(--color-ink-2);
-  line-height: 1.6;
+  line-height: var(--copy-leading);
+  font-family: var(--font-body);
+  text-wrap: pretty;
 }
 
 /* ── Contact ─────────────────────────────────────── */
@@ -2475,13 +2421,18 @@ html[data-theme="light"] .contact {
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--color-ink-deep);
-  margin-bottom: var(--space-md);
+  margin-bottom: 8px;
+  width: 100%;
+  line-height: var(--heading-leading);
+  padding-block: .06em;
 }
 
 .contact__text .lead {
   max-width: 48ch;
   margin-inline: auto;
   color: var(--color-ink-2);
+  line-height: var(--copy-leading);
+  text-wrap: balance;
 }
 
 /* ── 3D Social Flip Button (C-O-N-T-A-C-T) ────────── */
@@ -2975,7 +2926,7 @@ html[data-theme="light"] .social-flip {
   }
   .hero__visual {
     grid-column: 2;
-    justify-content: flex-end;
+    justify-content: center;
   }
   .hero__portrait {
     max-width: 320px;
@@ -2999,6 +2950,7 @@ html[data-theme="light"] .social-flip {
   }
   .hero__visual {
     grid-column: 1;
+    min-height: 0;
     justify-content: center;
   }
   .hero__portrait {
@@ -3084,7 +3036,7 @@ html[data-theme="light"] .social-flip {
   .profiles__grid { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 690px), (min-width: 769px) and (max-width: 1199px) {
   .hero__actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0,1fr));
@@ -3097,6 +3049,10 @@ html[data-theme="light"] .social-flip {
   .hero__actions .key { font-size: .81rem; }
   .hero__actions .key--resume svg { display: none; }
 }
+@media (min-width: 769px) and (max-width: 1199px) {
+  .hero__actions { max-width: 400px; }
+}
+
 
 /* ── ShareSheet Dialog ───────────────────────────── */
 
@@ -3589,7 +3545,7 @@ html.js .section__head {
 
 .projects-bookshelf-stage {
   width: 100%;
-  height: clamp(500px, 64vh, 640px);
+  height: clamp(568px, 66vh, 640px);
   border-radius: 22px;
   background: linear-gradient(165deg, rgba(10, 13, 22, 0.56) 0%, rgba(6, 8, 14, 0.42) 100%);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -3640,6 +3596,21 @@ html.js .section__head {
   color: #EAAA00;
 }
 
+html[data-theme="light"] .projects-bookshelf-tab {
+  color: var(--color-ink-2);
+  background: var(--color-paper-light);
+  border-color: var(--color-rule-strong);
+}
+html[data-theme="light"] .projects-bookshelf-tab:is(:hover, .is-active) {
+  color: var(--color-ink-deep);
+  background: var(--color-accent-wash);
+  border-color: var(--color-accent-edge);
+}
+html[data-theme="light"] .projects-bookshelf-tab__num,
+html[data-theme="light"] .ach-honor-tab__index {
+  color: var(--section-accent);
+}
+
 /* Inline open book right-side content spread */
 .book-spread-page {
   background: linear-gradient(155deg, rgba(13, 17, 28, 0.96) 0%, rgba(8, 11, 18, 0.98) 100%);
@@ -3648,7 +3619,7 @@ html.js .section__head {
   border-radius: 0 14px 14px 0;
   box-shadow: inset 18px 0 28px -14px rgba(0, 0, 0, 0.85),
               0 18px 40px -10px rgba(0, 0, 0, 0.75);
-  padding: clamp(16px, 1.8vw, 24px) clamp(18px, 2.2vw, 28px);
+  padding: clamp(14px, 1.35vw, 20px) clamp(16px, 1.55vw, 22px);
   box-sizing: border-box;
   overflow-y: auto;
 }
@@ -3674,19 +3645,22 @@ html.js .section__head {
 
 .book-spread__title {
   font-family: var(--font-display);
-  font-size: clamp(1.2rem, 1.75vw, 1.55rem);
+  font-size: var(--text-card);
   font-weight: 700;
-  line-height: 1.15;
-  color: #FFFFFF;
+  line-height: var(--heading-leading);
+  color: var(--panel-title);
   margin: 0 0 8px 0;
+  letter-spacing: -.015em;
+  text-wrap: pretty;
 }
 
 .book-spread__summary {
   font-family: var(--font-body);
-  font-size: clamp(0.82rem, 0.96vw, 0.92rem);
-  line-height: 1.48;
-  color: rgba(226, 232, 240, 0.86);
+  font-size: var(--text-copy);
+  line-height: var(--copy-leading);
+  color: var(--panel-text);
   margin: 0 0 10px 0;
+  text-wrap: pretty;
 }
 
 .book-spread__highlights {
@@ -3695,16 +3669,17 @@ html.js .section__head {
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .book-spread__highlights li {
   position: relative;
   padding-left: 16px;
   font-family: var(--font-body);
-  font-size: clamp(0.8rem, 0.92vw, 0.88rem);
-  line-height: 1.4;
-  color: rgba(203, 213, 225, 0.92);
+  font-size: var(--text-copy);
+  line-height: var(--copy-leading);
+  color: var(--panel-text);
+  text-wrap: pretty;
 }
 
 .book-spread__highlights li::before {
@@ -3721,7 +3696,7 @@ html.js .section__head {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 7px;
   padding-top: 10px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
@@ -3735,10 +3710,10 @@ html.js .section__head {
 .book-spread__tags .tag {
   display: inline-flex;
   align-items: center;
-  padding: 3px 9px;
+  padding: 2px 7px;
   border-radius: 999px;
   font-family: var(--font-outlier);
-  font-size: 0.7rem;
+  font-size: var(--text-label);
   letter-spacing: 0.02em;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -3749,17 +3724,17 @@ html.js .section__head {
   display: none;
 }
 
-@media (max-width: 719px) {
-  .projects-bookshelf-stage {
-    height: 360px;
-  }
-  .projects-bookshelf-mobile-detail {
-    display: block;
-  }
-  .book-spread-page--mobile {
-    border-left: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 14px;
-  }
+/* The book component decides whether the available width fits a spread.
+   Base the fallback on its actual layout, including the page gutters. */
+.projects-bookshelf-stage:not(:has(.book-spread-slot)) {
+  height: clamp(360px, 72vw, 500px);
+}
+.projects-bookshelf-stage:not(:has(.book-spread-slot)) + .projects-bookshelf-mobile-detail {
+  display: block;
+}
+.book-spread-page--mobile {
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
 }
 
 /* ── Stack Spiral Vortex Integration ─────────────── */
@@ -4064,6 +4039,10 @@ html.js .section__head {
   box-shadow: 0 0 8px var(--card-accent, #f5c36c);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .profile-spotlight-card { opacity: 1; transform: none; transition: none; }
+}
+
 .profile-spotlight-card__body {
   position: relative;
   display: flex;
@@ -4074,24 +4053,27 @@ html.js .section__head {
 .profile-spotlight-card__title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.48rem;
+  font-size: var(--text-card);
   font-weight: 700;
-  line-height: 1.15;
-  color: #f7f4ed;
-  letter-spacing: -0.015em;
+  line-height: var(--heading-leading);
+  color: var(--panel-title);
+  letter-spacing: -.015em;
+  text-wrap: pretty;
 }
 
 .profile-spotlight-card__handle {
-  font-family: var(--font-mono, monospace);
+  font-family: var(--font-outlier);
   font-size: 0.84rem;
-  color: var(--card-accent, #f5c36c);
+  color: color-mix(in srgb, var(--card-accent, #f5c36c) 72%, white);
 }
 
 .profile-spotlight-card__desc {
   margin: 6px 0 0;
-  font-size: 0.88rem;
-  line-height: 1.55;
-  color: rgba(214, 213, 209, 0.78);
+  font-size: var(--text-copy);
+  line-height: var(--copy-leading);
+  color: var(--panel-text);
+  font-family: var(--font-body);
+  text-wrap: pretty;
 }
 
 .profile-spotlight-card__chips {
@@ -4388,7 +4370,7 @@ html.js .section__head {
   bottom: 12px;
   right: 16px;
   font-size: 0.7rem;
-  font-family: var(--font-mono, monospace);
+  font-family: var(--font-outlier);
   color: rgba(220, 218, 212, 0.45);
 }
 
@@ -4456,7 +4438,7 @@ html.js .section__head {
 }
 
 .ibook-idx {
-  font-family: var(--font-mono, monospace);
+  font-family: var(--font-outlier);
   font-size: 0.72rem;
   color: #f5c36c;
 }
@@ -4598,7 +4580,7 @@ html.js .section__head {
 
 .ibook-page-indicator {
   font-size: 0.76rem;
-  font-family: var(--font-mono, monospace);
+  font-family: var(--font-outlier);
   color: rgba(226, 224, 218, 0.72);
   min-width: 90px;
   text-align: center;
@@ -4645,32 +4627,12 @@ html.js .section__head {
 
 .profiles__formula-bg {
   position: absolute;
+  opacity: .48;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
   mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
-}
-
-/* ==========================================================================
-   SECTION HEADINGS — COHESIVE IVORY-TO-GOLD ACCENT
-   ========================================================================== */
-.section__head h2,
-.projects-header h2,
-.stack-marquee-header h2,
-.contact__text h2 {
-  background: linear-gradient(135deg, #f8f5ef 32%, #f5c36c 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-html[data-theme="light"] .section__head h2,
-html[data-theme="light"] .contact__text h2 {
-  background: linear-gradient(135deg, #0f172a 32%, #b45309 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
 }
 
 html[data-theme="light"] .contact__loc-tag {
@@ -4698,26 +4660,23 @@ html[data-theme="light"] .contact__loc-tag {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin: 6px 0 12px;
+  margin: 0 0 12px;
 }
 
 .hero-scramble-roles {
-  margin-top: 10px;
-}
-
-.hero__personality-lead {
-  color: rgba(242, 239, 232, 0.92);
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75);
+  margin-top: 14px;
+  line-height: 1.55;
+  color: var(--section-accent);
 }
 
 .hero-proof-strip {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  margin-top: 14px;
-  font-size: 0.85rem;
-  color: rgba(232, 228, 220, 0.84);
+  gap: 10px clamp(16px, 1.7vw, 30px);
+  margin-top: 20px;
+  font-size: var(--text-action);
+  color: var(--color-ink);
 }
 
 .hero-proof-item {
@@ -4726,9 +4685,14 @@ html[data-theme="light"] .contact__loc-tag {
   gap: 5px;
 }
 
-.hero-proof-sep {
-  opacity: 0.4;
+.hero-proof-item svg { color: var(--section-accent); }
+.hero-proof-item .ok-link-preview-anchor {
+  color: var(--color-ink);
+  text-decoration: none;
+  font-weight: 500;
 }
+.hero-proof-item .ok-link-preview-anchor:hover { text-decoration: underline; }
+.hero__actions .key, .hero__actions .creepy-btn { font-size: var(--text-action); }
 
 .ok-link-preview-wrap {
   position: relative;
@@ -4799,7 +4763,7 @@ html[data-theme="light"] .contact__loc-tag {
 
 .hero-right-card-mount {
   width: 100%;
-  max-width: 340px;
+  max-width: 350px;
 }
 
 .hero-auth-card {
@@ -4831,8 +4795,8 @@ html[data-theme="light"] .contact__loc-tag {
   border: none;
   background: transparent;
   color: rgba(225, 222, 214, 0.65);
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.7rem;
+  font-family: var(--font-outlier);
+  font-size: var(--text-label);
   font-weight: 600;
   padding: 4px 9px;
   border-radius: 6px;
@@ -4849,8 +4813,8 @@ html[data-theme="light"] .contact__loc-tag {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.68rem;
+  font-family: var(--font-outlier);
+  font-size: var(--text-label);
   color: #34d399;
 }
 
@@ -4891,12 +4855,12 @@ html[data-theme="light"] .contact__loc-tag {
 }
 
 .hero-auth-caption span {
-  font-size: 0.72rem;
-  color: rgba(215, 214, 210, 0.7);
+  font-size: var(--text-label);
+  color: var(--panel-text);
 }
 
 .hero-auth-cgpa {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--font-outlier);
   font-weight: 700;
   color: #f5c36c !important;
   padding: 3px 8px;
@@ -4905,13 +4869,21 @@ html[data-theme="light"] .contact__loc-tag {
   border: 1px solid rgba(245, 195, 108, 0.28);
 }
 
+@media (max-width: 360px), (min-width: 769px) and (max-width: 840px) {
+  .hero-auth-card__bar { padding-inline: 8px; }
+  .hero-auth-tab { padding-inline: 6px; }
+  .hero-auth-status, .hero-auth-tab { white-space: nowrap; }
+  .hero-auth-caption { padding-inline: 10px; }
+  .hero-auth-cgpa { white-space: nowrap; }
+}
+
 .hero-auth-terminal {
   padding: 16px;
   min-height: 410px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--font-outlier);
   font-size: 0.76rem;
 }
 
@@ -4989,7 +4961,7 @@ html {
   gap: 8px;
   padding: 9px 16px;
   border-radius: 999px;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--font-outlier);
   font-size: 0.78rem;
   font-weight: 600;
   color: #f6f3ec;
@@ -5009,7 +4981,7 @@ html {
 }
 
 .contact__loc-tag {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--font-outlier);
   font-size: 0.74rem;
   color: rgba(226, 232, 240, 0.88);
   padding: 9px 15px;
@@ -5056,7 +5028,7 @@ html {
   background: color-mix(in srgb, var(--color-paper) 95%, #38547a);
   border: 1px solid var(--color-rule);
   border-radius: 18px;
-  padding: 26px 28px;
+  padding: clamp(20px, 2.5vw, 32px);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   box-shadow: 0 22px 50px -16px rgba(0, 0, 0, 0.78);
@@ -5116,17 +5088,24 @@ html {
 .research .about__sub-label, .credentials .about__sub-label {
   color: #f5c36c;
   margin: 0 0 14px;
-  font-size: .78rem;
 }
 .research h3 {
-  color: inherit;
+  color: var(--panel-title);
   margin: 0 0 12px;
-  font: 700 clamp(1.7rem, 3vw, 2.6rem)/1.2 var(--font-display);
+  font-family: var(--font-display);
+  font-size: var(--text-card);
+  line-height: var(--heading-leading);
+  font-weight: 700;
+  letter-spacing: -.015em;
+  text-wrap: pretty;
 }
 .research p, .course-slide p {
   margin: 0;
-  color: #c5cedd;
-  font: 400 1rem/1.55 var(--font-body);
+  color: var(--panel-text);
+  font-family: var(--font-body);
+  font-size: var(--text-copy);
+  line-height: var(--copy-leading);
+  text-wrap: pretty;
 }
 .research__visual {
   position: relative;
@@ -5145,7 +5124,6 @@ html {
   color: #b4c6ef;
   white-space: nowrap;
 }
-.research .scene-toggle { right: 12px; bottom: 0; }
 .research__visual:has([data-paused="true"]) .research__hint { visibility: hidden; }
 .credentials { margin-top: 28px; }
 .course-reveal {
@@ -5179,7 +5157,7 @@ html {
 .course-title {
   display: grid;
   overflow: hidden;
-  font: 600 clamp(1rem, 1.65vw, 1.4rem)/1.4 var(--font-body);
+  font: 600 clamp(1rem, 1.45vw, 1.25rem)/1.4 var(--font-body);
 }
 .course-title > span { grid-area: 1/1; transition: transform .45s var(--ease-out); }
 .course-title > span + span { transform: translateY(100%); }
@@ -5214,7 +5192,7 @@ html {
 }
 .course-slide > span { text-transform: uppercase; }
 .course-figure { flex: 1; min-height: 0; width: 100%; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--tint) 36%, transparent)); }
-.course-slide p { font-size: .95rem; padding-top: 10px; }
+.course-slide p { padding-top: 10px; }
 @media (max-width: 900px) {
   .course-reveal { grid-template-columns: minmax(0,1fr); gap: 20px; }
   .course-row { padding: 12px 0; }
@@ -5246,8 +5224,8 @@ html {
 }
 
 .profile-card-meter__lbl {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.68rem;
+  font-family: var(--font-outlier);
+  font-size: var(--text-label);
   color: rgba(215, 214, 210, 0.65);
   letter-spacing: 0.04em;
 }
@@ -5319,28 +5297,9 @@ html[data-theme="light"] .contact__blackhole-bg {
   background: radial-gradient(ellipse 52% 38% at 50% 48%, rgba(234, 170, 0, 0.1) 0%, rgba(15, 23, 42, 0.03) 48%, transparent 76%);
 }
 
-.contact__textmorph-mount {
-  width: 100%;
-  min-height: 76px;
-}
-
-.contact__text h2:has(.contact__textmorph-mount) {
-  background: none;
-  -webkit-background-clip: initial;
-  background-clip: initial;
-  -webkit-text-fill-color: initial;
-  width: 100%;
-}
-
-.achievements .section__head h2:has(#achievementsWeightHoverMount) {
-  background: none;
-  -webkit-background-clip: initial;
-  background-clip: initial;
-  -webkit-text-fill-color: initial;
-}
-
-#achievementsWeightHoverMount {
+.contact__textmorph-mount, #achievementsWeightHoverMount {
   display: block;
+  width: 100%;
 }
 
 .contact__emojiburst-mount {
@@ -5452,9 +5411,9 @@ html[data-theme="light"] .contact__blackhole-bg {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 14px;
+  padding: 7px 12px;
   border-radius: 999px;
-  font-size: 0.78rem;
+  font-size: var(--text-action);
   font-weight: 600;
   color: rgba(232, 228, 220, 0.78);
   text-decoration: none;
@@ -5614,7 +5573,7 @@ html[data-theme="light"] .contact__blackhole-bg {
 }
 
 .cmd-kbd {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--font-outlier);
   font-size: 0.66rem;
   font-weight: 600;
   padding: 2px 7px;
@@ -5640,7 +5599,7 @@ html[data-theme="light"] .contact__blackhole-bg {
 
 .cmd-group-label {
   padding: 4px 10px 6px;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--font-outlier);
   font-size: 0.66rem;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -5698,7 +5657,7 @@ html[data-theme="light"] .contact__blackhole-bg {
   padding: 10px 14px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(255, 255, 255, 0.02);
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--font-outlier);
   font-size: 0.68rem;
   color: rgba(215, 214, 210, 0.58);
 }
@@ -5734,11 +5693,12 @@ html[data-theme="light"] .contact__blackhole-bg {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
+  flex-wrap: wrap;
 }
 
 .contact-form-card__eyebrow {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.68rem;
+  font-family: var(--font-outlier);
+  font-size: var(--text-label);
   font-weight: 600;
   letter-spacing: 0.12em;
   color: #f5c36c;
@@ -5747,9 +5707,12 @@ html[data-theme="light"] .contact__blackhole-bg {
 .contact-form-card__title {
   margin: 4px 0 0;
   font-family: var(--font-display);
-  font-size: 1.55rem;
+  font-size: var(--text-card);
   font-weight: 700;
-  color: #f8f5ef;
+  color: var(--panel-title);
+  line-height: var(--heading-leading);
+  letter-spacing: -.015em;
+  text-wrap: pretty;
 }
 
 .contact-form-card__badge {
@@ -5758,7 +5721,7 @@ html[data-theme="light"] .contact__blackhole-bg {
   gap: 6px;
   padding: 4px 10px;
   border-radius: 999px;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--font-outlier);
   font-size: 0.68rem;
   color: #34d399;
   background: rgba(52, 211, 153, 0.1);
@@ -5787,8 +5750,8 @@ html[data-theme="light"] .contact__blackhole-bg {
 }
 
 .contact-form-field span {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.7rem;
+  font-family: var(--font-outlier);
+  font-size: var(--text-label);
   font-weight: 600;
   letter-spacing: 0.06em;
   color: rgba(232, 228, 220, 0.76);
@@ -5802,10 +5765,17 @@ html[data-theme="light"] .contact__blackhole-bg {
   background: rgba(5, 8, 15, 0.75);
   border: 1px solid rgba(255, 255, 255, 0.11);
   color: #f8f5ef;
-  font-size: 0.88rem;
+  font-size: 1rem;
   outline: none;
   resize: vertical;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  font-family: var(--font-body);
+  line-height: 1.5;
+}
+
+.contact-form-field :is(input, textarea)::placeholder {
+  color: #94a3b8;
+  opacity: 1;
 }
 
 .contact-form-field input:focus,
@@ -5830,10 +5800,11 @@ html[data-theme="light"] .contact__blackhole-bg {
   border: none;
   background: #f5c36c;
   color: #0b0e16;
-  font-size: 0.86rem;
-  font-weight: 700;
+  font-size: var(--text-action);
+  font-weight: 600;
   cursor: pointer;
   transition: transform 0.2s ease, filter 0.2s ease;
+  font-family: var(--font-body);
 }
 
 .contact-form-submit:hover {
@@ -5847,8 +5818,8 @@ html[data-theme="light"] .contact__blackhole-bg {
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.05);
   color: rgba(235, 232, 224, 0.85);
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.76rem;
+  font-family: var(--font-body);
+  font-size: var(--text-action);
   font-weight: 600;
   cursor: pointer;
   transition: border-color 0.2s ease, color 0.2s ease;
@@ -6071,7 +6042,7 @@ html[data-theme="light"] .contact__blackhole-bg {
 
 .ach-honor-tab__badge {
   font-family: var(--font-outlier);
-  font-size: 0.66rem;
+  font-size: var(--text-label);
   opacity: 0.82;
 }
 
@@ -6126,7 +6097,7 @@ html[data-theme="light"] .contact__blackhole-bg {
 .ach-rank-kicker {
   display: block;
   font-family: var(--font-outlier);
-  font-size: 0.68rem;
+  font-size: var(--text-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: rgba(148, 163, 184, 0.9);
@@ -6135,10 +6106,12 @@ html[data-theme="light"] .contact__blackhole-bg {
 .ach-rank-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.55rem, 2.3vw, 2.05rem);
+  font-size: var(--text-card);
   font-weight: 700;
-  line-height: 1.18;
-  color: #ffffff;
+  line-height: var(--heading-leading);
+  color: var(--panel-title);
+  letter-spacing: -.015em;
+  text-wrap: pretty;
 }
 
 .ach-rank-project {
@@ -6161,7 +6134,7 @@ html[data-theme="light"] .contact__blackhole-bg {
 
 .ach-contrib__label {
   font-family: var(--font-outlier);
-  font-size: 0.66rem;
+  font-size: var(--text-label);
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -6175,9 +6148,10 @@ html[data-theme="light"] .contact__blackhole-bg {
   flex-direction: column;
   gap: 8px;
   font-family: var(--font-body);
-  font-size: 0.89rem;
-  line-height: 1.56;
-  color: rgba(241, 245, 249, 0.92);
+  font-size: var(--text-copy);
+  line-height: var(--copy-leading);
+  color: var(--panel-text);
+  text-wrap: pretty;
 }
 
 .ach-contrib__list li::marker {
@@ -6704,7 +6678,7 @@ html[data-theme="light"] .tech-spec-trigger.is-open {
 }
 
 .stack-spec-rail__kicker {
-  font-family: var(--font-mono, monospace);
+  font-family: var(--font-outlier);
   font-size: 0.78rem;
   font-weight: 700;
   color: #eaaa00;

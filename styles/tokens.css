@@ -113,7 +113,17 @@
   --text-display-s: clamp(2.4rem, 1.8rem + 2.2vw, 4.2rem);
   --text-section: clamp(2.1rem, 1.6rem + 1.8vw, 3.4rem);
   --text-title: clamp(1.25rem, 1.1rem + 0.5vw, 1.5625rem);
-  --text-lead: clamp(1.125rem, 1rem + 0.3vw, 1.35rem);
+  --text-lead: clamp(1.0625rem, 1rem + 0.18vw, 1.1875rem);
+  --text-card: clamp(1.375rem, 1.18rem + .5vw, 1.625rem);
+  --text-copy: clamp(.9375rem, .86rem + .12vw, 1rem);
+  --text-label: .75rem;
+  --text-action: .875rem;
+  --heading-leading: 1.24;
+  --copy-leading: 1.58;
+  --label-tracking: .09em;
+  --section-accent: #f5c36c;
+  --panel-text: #cbd5e1;
+  --panel-title: #f8f5ef;
   --text-md: 1rem;
   --text-sm: 0.8125rem;
   --text-xs: 0.6875rem;
@@ -274,3 +284,5 @@ html {
     background: var(--color-scrollbar-track);
   }
 }
+
+html[data-theme="light"] { --section-accent: #87500b; }

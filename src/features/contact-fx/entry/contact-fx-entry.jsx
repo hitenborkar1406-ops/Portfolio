@@ -10,16 +10,10 @@ function mountContactFx() {
     tmMount.dataset.mounted = 'true';
     createRoot(tmMount).render(
       <TextMorph
-        words={"Let's Talk\nOpen to SDE Roles\nLet's Build Together"}
-        color="#F8F5EF"
-        font={{
-          fontFamily: '"Playfair Display", "Cinzel", Georgia, serif',
-          fontSize: 'var(--text-section, clamp(2.1rem, 1.6rem + 1.8vw, 3.4rem))',
-          fontWeight: 700,
-          lineHeight: '1.24em',
-          letterSpacing: '-0.02em',
-          textAlign: 'center',
-        }}
+        tag="span"
+        words={"Let's Talk\nLet's Collaborate\nGet in Touch"}
+        color="inherit"
+        font={{ font: 'inherit', letterSpacing: 'inherit', textAlign: 'center' }}
         transition={{ type: 'tween', duration: 0.45, delay: 2.8, ease: 'easeOut' }}
       />
     );

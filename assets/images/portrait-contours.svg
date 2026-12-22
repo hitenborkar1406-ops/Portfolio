@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-420 -400 840 800" fill="none" stroke="#d8a653" stroke-width="0.9">
+  <!-- Nested contours reference the routing map on the first project cover. -->
+  <defs>
+    <path id="ridge" vector-effect="non-scaling-stroke" d="M-36 -234C53 -224 77 -315 174 -275S214 -151 265 -82S258 14 224 79S266 192 125 231S-73 204 -161 216S-264 139 -242 40S-305 -58 -255 -144S-126 -244 -36 -234Z"/>
+  </defs>
+  <use href="#ridge" transform="rotate(-19) scale(.76)"/>
+  <use href="#ridge" transform="rotate(-16) scale(.80)"/>
+  <use href="#ridge" transform="rotate(-13) scale(.84)"/>
+  <use href="#ridge" transform="rotate(-10) scale(.88)"/>
+  <use href="#ridge" transform="rotate(-7) scale(.92)"/>
+  <use href="#ridge" transform="rotate(-4) scale(.96)"/>
+  <use href="#ridge" transform="rotate(-1)"/>
+  <use href="#ridge" transform="rotate(2) scale(1.04)"/>
+  <use href="#ridge" transform="rotate(5) scale(1.08)"/>
+  <use href="#ridge" transform="rotate(8) scale(1.12)"/>
+  <use href="#ridge" transform="rotate(11) scale(1.16)"/>
+  <use href="#ridge" transform="rotate(14) scale(1.20)"/>
+  <use href="#ridge" transform="rotate(17) scale(1.24)"/>
+  <use href="#ridge" transform="rotate(20) scale(1.28)"/>
+  <use href="#ridge" transform="rotate(23) scale(1.32)"/>
+  <use href="#ridge" transform="rotate(26) scale(1.36)"/>
+  <use href="#ridge" transform="rotate(29) scale(1.40)"/>
+  <use href="#ridge" transform="rotate(32) scale(1.44)"/>
+  <use href="#ridge" transform="rotate(35) scale(1.48)"/>
+  <use href="#ridge" transform="rotate(38) scale(1.52)"/>
+</svg>

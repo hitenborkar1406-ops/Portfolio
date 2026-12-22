@@ -7,7 +7,7 @@ import TechSpecBadge from '../../../shared/TechSpecBadge';
 const PROJECTS = [
   {
     index: '01 / 02',
-    badge: 'Deployed GIS Platform',
+    badge: 'GIS platform',
     title: 'Smart City Traffic Management',
     label: 'GIS & ML',
     subtitle: 'React · FastAPI · XGBoost',
@@ -16,18 +16,18 @@ const PROJECTS = [
     textColor: '#F8FAFC',
     artVariant: 2,
     summary:
-      'Deployed GIS traffic platform for Nagpur, delivering dynamic routing, congestion heatmaps, and civic alerts. Compares real-time route alternatives via OpenStreetMap and OSRM.',
+      'I built a map of Nagpur that helps drivers compare routes and spot congestion.',
     highlights: [
-      'XGBoost classifier predicts congestion 15 minutes ahead with high precision',
-      'Interactive geospatial routing engine utilizing Leaflet & FastAPI microservices',
-      'Multi-modal routing tested alongside 2,100+ competitors at Hacksagon 2026',
+      'Predicts congestion 15 minutes ahead with XGBoost.',
+      'Compares routes with OpenStreetMap and OSRM.',
+      'Displays traffic heatmaps and local alerts.',
     ],
     tags: ['React', 'FastAPI', 'Leaflet', 'XGBoost', 'OSRM'],
     githubUrl: 'https://github.com/hitenborkar1406-ops',
   },
   {
     index: '02 / 02',
-    badge: 'Hacksagon 2nd Place • Ideathon 2nd Runner-up',
+    badge: 'Award-winning IoT project',
     title: 'Smart IV Drip Monitoring',
     label: 'Healthcare IoT',
     subtitle: 'ESP32 · C++ · MQTT',
@@ -36,11 +36,11 @@ const PROJECTS = [
     textColor: '#F8FAFC',
     artVariant: 3,
     summary:
-      'Contributed to an IoT prototype for automated IV monitoring that improves patient safety through real-time alerts. Designed modules for fluid-level sensing, blood backflow detection, automatic valve control, and vital-sign monitoring.',
+      'I helped build an IV monitor that alerts nurses when fluid levels drop or blood flows back.',
     highlights: [
-      'Continuous weight & flow tracking via ESP32 microcontroller and load cells',
-      'Automated nurse station buzzer alerts and threshold notification pipeline',
-      'Web monitoring dashboard with live telemetry graph visualization',
+      'Tracks fluid levels with an ESP32 and load cells.',
+      'Triggers a buzzer at the nursing station.',
+      'Plots live readings on a web dashboard.',
     ],
     tags: ['IoT', 'ESP32', 'C++', 'MQTT'],
     liveUrl: 'https://clever-halva-75f827.netlify.app/',
@@ -77,7 +77,7 @@ function ProjectSpreadContent({ project }) {
               title="View Live ↗"
               link={project.liveUrl}
               previewTitle={project.title}
-              previewSub="Live Deployed Platform"
+              previewSub="Live monitoring dashboard"
               accent="#F5C36C"
             />
           )}
@@ -118,6 +118,7 @@ function ProjectsBookshelfSection() {
 
       <div className="projects-bookshelf-stage">
         <BookshelfCoverFlip
+          font={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 16 }}
           books={PROJECTS}
           monogram="HB"
           size={560}
@@ -130,6 +131,7 @@ function ProjectsBookshelfSection() {
           renderDetail={(project) => <ProjectSpreadContent project={project} />}
           advanced={{
             ...ADVANCED_DEFAULTS,
+            titleSize: 38,
             coverScale: 120,
             coverAspect: 72,
             floorColor: '#EAAA00',
@@ -140,7 +142,7 @@ function ProjectsBookshelfSection() {
         />
       </div>
 
-      {/* Mobile-only fallback detail card when viewport < 720px */}
+      {/* Show details below the books when the stage cannot fit an open spread. */}
       <div className="projects-bookshelf-mobile-detail">
         <div className="book-spread-page book-spread-page--mobile">
           <ProjectSpreadContent project={activeProject} />

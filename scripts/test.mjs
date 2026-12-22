@@ -279,7 +279,6 @@ async function runReactComponentChecks() {
 
   for (const relBundle of [
     "assets/bundles/navigation-ui.bundle.js",
-    "assets/bundles/traffic-wave.bundle.js",
     "assets/bundles/activity-reveal.bundle.js",
     "assets/bundles/stack-spiral.bundle.js",
     "assets/bundles/hero-showcase.bundle.js",
@@ -379,7 +378,7 @@ async function runReactComponentChecks() {
   assert.ok(document.querySelector("#aboutTimelineMount").textContent.includes("8.57"));
   assert.ok(document.querySelector("#aboutTimelineMount").textContent.includes("Blockchain Students Chapter"));
 
-  // 5. Network playback and no-WebGL terrain fallback.
+  // 5. The network remains interactive and the hero stays free of terrain.
   assert.ok(document.querySelector("#research #plexusMount canvas"));
   const network = document.querySelector("#research [data-motion-toggle]");
   assert.equal(network.dataset.paused, "false");
@@ -387,8 +386,13 @@ async function runReactComponentChecks() {
   assert.equal(network.dataset.paused, "true");
   network.click();
   assert.equal(network.dataset.paused, "false");
-  assert.ok(document.querySelector("#hero #wireTerrainMount canvas"));
-  assert.ok(document.querySelector("#hero [data-motion-toggle]").hidden);
+  assert.equal(document.querySelector("#hero #wireTerrainMount, #hero [data-motion-toggle]"), null);
+  assert.equal(document.querySelector('script[src*="traffic-wave.bundle"]'), null);
+  assert.equal(document.querySelector("#contact .tm-word:first-child")?.textContent, "Let's Talk");
+  for (const id of ["projects", "my-stack", "profiles", "achievements", "about", "contact"]) {
+    const heading = document.querySelector("#" + id + " h2");
+    assert.ok(heading?.textContent.trim(), id + " needs a section heading");
+  }
   assert.ok(document.querySelector('.activity-tap-reveal[data-state="revealed"] #activityMatrixSection'));
 
   // 6. The glass key and Ctrl+K operate the same command palette.

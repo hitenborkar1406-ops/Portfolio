@@ -61,8 +61,8 @@ const SIZE_DEFAULT = 440
 const SIZE_MAX = 800
 
 const JITTER = [0, 0.6, -1, 0.3, -0.4, 0.8]
-const SANS = "Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif"
-const SERIF = "Georgia, 'Times New Roman', serif"
+const SANS = "var(--font-body)"
+const SERIF = "var(--font-display)"
 
 function bezier(x1: number, y1: number, x2: number, y2: number) {
     const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx
@@ -479,7 +479,7 @@ export default function BookshelfCoverFlip(props: any) {
     const gap0 = (size * adv.gap) / 100
     const hasDetail = typeof renderDetail === "function"
     // Allocate a wide right-side spread page next to the opened book on desktop/tablet
-    const pageAspect = hasDetail && W >= 720 ? cw0 * 1.38 : 0
+    const pageAspect = hasDetail && W >= 820 ? cw0 * 1.56 : 0
     const rowOpen0 = (n - 1) * (sw0 + gap0) + k * cw0 + pageAspect
     const jMax = 1 + (0.8 * adv.heightJitter) / 100
     const hsMax = Math.max(1, Math.min((W * 0.94) / Math.max(1e-6, rowOpen0 / size), (H * 0.86) / (k * jMax)))
@@ -786,6 +786,11 @@ export default function BookshelfCoverFlip(props: any) {
                 {/* books */}
                 {books.map((b: any, i: number) => {
                     const h = heights[i]
+                    // Size the vertical title to the available spine above the monogram.
+                    const spineSize = Math.min(
+                        (sw * adv.titleSize * fontK) / 100,
+                        (h * 0.8) / (Math.max(1, b.title.length) * 0.58)
+                    )
                     const src = imgSrc(b.cover)
                     const full = imageFit === "full" && !!src
                     const coverText = full && loaded[src] ? "#FFFFFF" : lum(b.coverColor) > 0.55 ? "#1A1A1A" : "#FFFFFF"
@@ -846,7 +851,7 @@ export default function BookshelfCoverFlip(props: any) {
                                                 style={{
                                                     writingMode: "vertical-rl", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
                                                     maxHeight: "100%", fontFamily, fontWeight: spineW, fontStyle, letterSpacing,
-                                                    fontSize: (sw * adv.titleSize * fontK) / 100, lineHeight: 1,
+                                                    fontSize: spineSize, lineHeight: 1.15,
                                                     color: b.textColor, opacity: adv.textOpacity / 100,
                                                 }}
                                             >
@@ -973,7 +978,7 @@ export default function BookshelfCoverFlip(props: any) {
                             </div>
 
                             {/* Inline right-side content spread when this book opens */}
-                            {hasDetail && (
+                            {pageW > 0 && (
                                 <div
                                     ref={(el) => { spreadEls.current[i] = el }}
                                     className="book-spread-slot"

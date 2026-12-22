@@ -23,33 +23,33 @@ interface NarrativeLine {
 
 const NARRATIVE: NarrativeLine[] = [
   {
-    eyebrow: '01 · GOLDEN HOUR OVERLOOK',
-    text: 'Crafted for Velocity.',
-    sub: 'Where calm architectural thinking meets performance engineering.',
+    eyebrow: 'HITEN BORKAR · PORTFOLIO',
+    text: 'A drive at dusk',
+    sub: 'Scroll through the valley as the sun sets.',
     from: 0.00,
     to: 0.25,
     style: 'quiet',
   },
   {
-    eyebrow: 'HITEN BORKAR · SYSTEMS & WEBGL',
-    text: 'Precision Under the Hood.',
-    sub: 'Distributed backends · 6G security · real-time graphics & IoT.',
+    eyebrow: 'REAL-TIME GRAPHICS',
+    text: 'Built for the browser',
+    sub: 'Three.js and WebGL render the landscape as you scroll.',
     from: 0.23,
     to: 0.51,
     style: 'hero',
   },
   {
-    eyebrow: '03 · DUSK IGNITION',
-    text: 'When Dusk Falls, Systems Light Up.',
-    sub: 'Laser beams cut the valley as twilight hands off to overdrive.',
+    eyebrow: 'LIGHTING',
+    text: 'Headlights on',
+    sub: 'Watch the light move across the grass.',
     from: 0.49,
     to: 0.76,
     style: 'accent',
   },
   {
-    eyebrow: 'HYPERDRIVE STANDBY',
-    text: 'Entering the Workspace.',
-    sub: 'Explore projects, architecture & production code below.',
+    eyebrow: 'HITEN BORKAR',
+    text: 'Explore my work',
+    sub: 'See my software projects, hardware prototypes, and 6G research.',
     from: 0.73,
     to: 0.96,
     style: 'quiet',
@@ -197,7 +197,7 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
         >
           <div className="portfolio-intro__hud-row">
             <span className="portfolio-intro__hud-text">
-              {scrollProgress >= 0.72 ? 'Ignition Complete · Entering...' : 'Scroll to shift into dusk'}
+              {scrollProgress >= 0.72 ? 'Opening portfolio' : 'Scroll to explore'}
             </span>
             <span className="portfolio-intro__hud-percent">{percentage}%</span>
           </div>
@@ -205,7 +205,7 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
             <div ref={barFillRef} className="portfolio-intro__fill" />
           </div>
           <div className="portfolio-intro__hud-hint">
-            Click M4 for headlights · Sweep cursor through grass
+            Select the car to toggle its headlights
           </div>
         </div>
       </div>

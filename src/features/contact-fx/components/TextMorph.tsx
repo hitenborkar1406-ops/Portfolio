@@ -70,108 +70,49 @@ export default function TextMorph(props: any) {
   0% {
     opacity: 0;
     filter: blur(6px);
-    transform: translate(-50%, -44%);
+    transform: translateY(6%);
   }
   ${mIn}% {
     opacity: 1;
     filter: blur(0px);
-    transform: translate(-50%, -50%);
+    transform: translateY(0);
   }
   ${mHold}% {
     opacity: 1;
     filter: blur(0px);
-    transform: translate(-50%, -50%);
+    transform: translateY(0);
   }
   ${mOut}%, 100% {
     opacity: 0;
     filter: blur(6px);
-    transform: translate(-50%, -56%);
+    transform: translateY(-6%);
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .tm-word { animation: none !important; opacity: 0 !important; filter: none !important; }
-  .tm-word:first-of-type { opacity: 1 !important; transform: translate(-50%, -50%) !important; }
+  .tm-word:first-child { opacity: 1 !important; transform: translateY(0) !important; }
 }
 `
 
-    const typeface = font ?? {}
-    const textAlign: string = (typeface as any)?.textAlign ?? "center"
-    const fontStyle = Object.fromEntries(
-        Object.entries(typeface).filter(([k]) => k !== "textAlign")
-    )
-
-    const longest = wordList.reduce(
-        (acc, w) => (w.length > acc.length ? w : acc),
-        ""
-    )
-
+    // One grid cell reserves space for the longest wrapped phrase. The first
+    // actual phrase stays visible when the visitor disables animation.
     return (
-        <Tag
-            style={{
-                position: "relative",
-                width: "100%",
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                overflow: "visible",
-                userSelect: "none",
-            }}
-        >
+        <Tag style={{ display: "grid", width: "100%", ...font }}>
             <style>{keyframes}</style>
-
-            <div
-                style={{
-                    position: "relative",
-                    width: "100%",
-                    display: "flex",
-                    justifyContent: "center",
-                    alignItems: "center",
-                    textAlign: textAlign as any,
-                    ...fontStyle,
-                }}
-            >
-                <div
-                    style={{
-                        position: "relative",
-                        display: "inline-flex",
-                        justifyContent: "center",
-                        alignItems: "center",
-                        lineHeight: 1.2,
-                        minHeight: "1.25em",
-                    }}
-                >
-                    <span
-                        style={{
-                            visibility: "hidden",
-                            whiteSpace: "nowrap",
-                            display: "inline-block",
-                        }}
-                    >
-                        {longest || " "}
+            <span style={{ display: "grid", placeItems: "center" }}>
+                {wordList.map((word, i) => (
+                    <span key={word} className="tm-word" style={{
+                        gridArea: "1 / 1",
+                        minWidth: 0,
+                        textWrap: "balance",
+                        color,
+                        opacity: 0,
+                        animation: `${animName} ${cycle}s ${(slot * i - morph).toFixed(3)}s infinite ${easeCSS}`,
+                    }}>
+                        {word}
                     </span>
-
-                    {wordList.map((word, i) => (
-                        <span
-                            key={`${word}-${i}`}
-                            className="tm-word"
-                            style={{
-                                position: "absolute",
-                                top: "50%",
-                                left: "50%",
-                                transform: "translate(-50%, -50%)",
-                                opacity: 0,
-                                color,
-                                whiteSpace: "nowrap",
-                                animation: `${animName} ${cycle}s ${(slot * i).toFixed(3)}s infinite ${easeCSS}`,
-                                willChange: "opacity, filter, transform",
-                            }}
-                        >
-                            {word}
-                        </span>
-                    ))}
-                </div>
-            </div>
+                ))}
+            </span>
         </Tag>
     )
 }
-

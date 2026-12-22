@@ -34,8 +34,8 @@ const HONORS: HonorSpec[] = [
   {
     id: "hacksagon",
     rankDisplay: "02",
-    rankLabel: "2nd Place Winner",
-    tabMeta: "2nd Place · 2,100+",
+    rankLabel: "2nd place",
+    tabMeta: "2nd place · 2,100+",
     year: "2026",
     organization: "National Hackathon · ABV-IIITM · Team Bandwidth Biotics",
     title: "Hacksagon 2026",
@@ -45,7 +45,7 @@ const HONORS: HonorSpec[] = [
       "Placed 2nd among 2,100+ participants with an automated IoT IV safety prototype and real-time clinical alert pipeline.",
     contributions: [
       "Designed modules for fluid-level sensing, blood backflow detection, automatic valve control, and vital-sign monitoring.",
-      "Implemented ESP32 + MQTT real-time telemetry and automated nurse-station threshold alerts.",
+      "Sent live ESP32 readings over MQTT and triggered alerts at the nursing station.",
     ],
     metrics: [
       { label: "Placement", value: "2nd / 2,100+" },
@@ -57,7 +57,7 @@ const HONORS: HonorSpec[] = [
     id: "ideathon",
     rankDisplay: "03",
     rankLabel: "2nd Runner-up",
-    tabMeta: "2nd Runner-up · ₹5,000",
+    tabMeta: "3rd place · ₹5,000",
     year: "2026",
     organization: "RCOEM TBI · Team CYBERSTER",
     title: "Ideathon RCOEM TBI",
@@ -67,7 +67,7 @@ const HONORS: HonorSpec[] = [
       "Awarded 2nd Runner-up and a ₹5,000 prize at the RCOEM Technology Business Incubator for the hospital-ready IV safety controller.",
     contributions: [
       "Contributed to the automated IV safety prototype covering fluid-level sensing, backflow detection, valve cutoff, and vitals.",
-      "Pitched the clinical safety architecture and auto-cutoff controller workflow to the RCOEM TBI jury.",
+      "Explained the automatic cutoff mechanism to the RCOEM TBI judges.",
     ],
     metrics: [
       { label: "Placement", value: "2nd Runner-up" },

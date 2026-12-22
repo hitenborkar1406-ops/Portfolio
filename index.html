@@ -45,10 +45,10 @@
   <!-- Enables scroll-motion initial states only when motion is allowed -->
   <script>try{if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("js")}catch(e){}</script>
 
-  <link rel="stylesheet" href="styles/tokens.css?v=3.0.0">
+  <link rel="stylesheet" href="styles/tokens.css?v=3914b5f-type1">
   <link rel="stylesheet" href="styles/base.css?v=2.3.4">
-  <link rel="stylesheet" href="styles/style.css?v=20261221">
-  <link rel="stylesheet" href="assets/bundles/portfolio-intro.bundle.css?v=3.2.0">
+  <link rel="stylesheet" href="styles/style.css?v=3914b5f-type1">
+  <link rel="stylesheet" href="assets/bundles/portfolio-intro.bundle.css?v=3914b5f-type1">
 </head>
 <body>
   <div id="scrollProgressBeam" class="scroll-progress-beam" aria-hidden="true"></div>
@@ -98,9 +98,7 @@
   <main id="mainContent" tabindex="-1">
 
     <!-- ── Hero (Hallmark Stage Posture) ─────────────── -->
-    <section class="hero" id="hero" data-scene>
-      <div id="wireTerrainMount" class="wire-terrain" aria-hidden="true"></div>
-      <button type="button" class="scene-toggle" data-motion-toggle="terrain animation" hidden></button>
+    <section class="hero" id="hero">
       <div class="container hero__inner">
         <div class="hero__content">
           <div class="hero__status-badge">
@@ -114,7 +112,7 @@
 
           <div class="hero__personality-box">
             <p class="hero__personality-lead">
-              CSE undergraduate building resilient distributed backends, 6G network security systems, and real-time WebGL &amp; IoT prototypes.
+              I study computer science at Ramdeobaba University. My projects range from traffic routing in Nagpur to a connected IV monitor.
             </p>
             <div id="heroProofStripMount" class="hero-proof-strip-mount"></div>
           </div>
@@ -170,12 +168,12 @@
     <section class="projects-section" id="projects">
       <div class="container">
         <div class="section__head" data-rv="fade">
-          <span class="section__eyebrow">01 · Portfolio Work · 2 Systems</span>
+          <span class="section__eyebrow">01 · Selected work</span>
           <h2>
             <span class="mask-line"><span>Featured Projects &amp; Systems</span></span>
           </h2>
           <p class="lead" data-rv="up">
-            Full-stack platforms, GIS routing systems, and IoT prototypes built for reliability and real civic utility.
+            A traffic map for Nagpur and an IV monitor for nursing teams.
           </p>
         </div>
 
@@ -211,7 +209,7 @@
           <h2>
             <span class="mask-line"><span>Profiles</span></span>
           </h2>
-          <p class="lead" data-rv="up">Where I practice, ship code, and compete.</p>
+          <p class="lead" data-rv="up">Browse my code, connect with me, or follow my progress on LeetCode.</p>
         </div>
 
         <div id="profilesStaggeredMount"></div>
@@ -292,12 +290,12 @@
       <div id="achievementsGlitterMount" class="achievements__glitter-bg" aria-hidden="true"></div>
       <div class="container">
         <div class="section__head" data-rv="fade">
-          <span class="section__eyebrow">04 · Honors &amp; Podiums</span>
+          <span class="section__eyebrow">04 · Competitions</span>
           <h2>
             <span class="sr-only">Achievements</span>
             <span id="achievementsWeightHoverMount" aria-hidden="true"></span>
           </h2>
-          <p class="lead" data-rv="up">Honors &amp; hackathon victories — Hacksagon 2026 and RCOEM TBI Ideathon.</p>
+          <p class="lead" data-rv="up">Our IV monitoring prototype won awards at Hacksagon and the RCOEM TBI Ideathon.</p>
         </div>
 
         <div id="achievementsShowcaseMount" class="achievements-showcase-mount"></div>
@@ -313,12 +311,12 @@
           <h2>
             <span class="mask-line"><span>About</span></span>
           </h2>
-          <p class="lead" data-rv="up">Education, 6G research, and verified technical credentials.</p>
+          <p class="lead" data-rv="up">My education, research in 6G network security, and certifications.</p>
         </div>
 
         <div class="about__grid about__grid--interactive">
           <div class="about__education about__timeline-card" data-scrub="left">
-            <div class="about__sub-label">Education Timeline</div>
+            <div class="about__sub-label">Education</div>
 
             <div id="aboutTimelineMount"></div>
 
@@ -344,9 +342,9 @@
           </div>
 
           <article class="research" id="research" data-scene aria-labelledby="researchTitle">
-            <div class="about__sub-label">Research · In progress</div>
+            <div class="about__sub-label">Research in progress</div>
             <h3 id="researchTitle">6G Network Security</h3>
-            <p>I’m co-authoring a paper on how zero-trust architectures and AI-driven intrusion detection can protect 6G wireless networks against emerging threats.</p>
+            <p>I’m co-authoring a paper on how zero trust and AI-based intrusion detection can help secure 6G networks.</p>
             <div class="research__visual">
               <div id="plexusMount" aria-hidden="true"></div>
               <button type="button" class="scene-toggle" data-motion-toggle="network animation" hidden></button>
@@ -368,10 +366,9 @@
         <div class="contact__text" data-rv="fade">
           <span class="section__eyebrow section__eyebrow--center">06 · Get in Touch</span>
           <h2 aria-label="Let's Talk">
-            <span class="sr-only">Let's Talk</span>
-            <div id="contactTextMorphMount" class="contact__textmorph-mount"></div>
+            <span id="contactTextMorphMount" class="contact__textmorph-mount" aria-hidden="true">Let's Talk</span>
           </h2>
-          <p class="lead" data-rv="up">Seeking an SDE internship, and open to collaborations.</p>
+          <p class="lead" data-rv="up">I’m looking for a software engineering internship and welcome project ideas.</p>
 
           <!-- ── 3D Social Flip Button (C-O-N-T-A-C-T) ── -->
           <div class="social-flip-wrapper" data-scrub="scale">
@@ -671,17 +668,16 @@
   <script src="assets/vendor/ink-theme.js?v=6" defer></script>
   <script src="assets/vendor/qrcode.min.js" defer></script>
   <script src="scripts/main.js?v=20261221" defer></script>
-  <script src="assets/bundles/portfolio-intro.bundle.js?v=3.2.0" defer></script>
-  <script src="assets/bundles/projects-bookshelf.bundle.js?v=20261219" defer></script>
+  <script src="assets/bundles/portfolio-intro.bundle.js?v=3914b5f-type1" defer></script>
+  <script src="assets/bundles/projects-bookshelf.bundle.js?v=3914b5f-type1" defer></script>
   <script src="assets/bundles/stack-spiral.bundle.js?v=1.1.0" defer></script>
   <script src="assets/bundles/activity-reveal.bundle.js?v=20261221" defer></script>
-  <script src="assets/bundles/traffic-wave.bundle.js?v=20261221" defer></script>
-  <script src="assets/bundles/profiles-grid.bundle.js?v=20261220" defer></script>
-  <script src="assets/bundles/hero-showcase.bundle.js?v=20261221" defer></script>
+  <script src="assets/bundles/profiles-grid.bundle.js?v=3914b5f-type1" defer></script>
+  <script src="assets/bundles/hero-showcase.bundle.js?v=3914b5f-type1" defer></script>
   <script src="assets/bundles/formula-stream.bundle.js?v=1.0.0" defer></script>
-  <script src="assets/bundles/about-interactive.bundle.js?v=20261221" defer></script>
-  <script src="assets/bundles/contact-fx.bundle.js?v=1.0.5" defer></script>
-  <script src="assets/bundles/achievements-fx.bundle.js?v=1.1.3" defer></script>
+  <script src="assets/bundles/about-interactive.bundle.js?v=3914b5f-type1" defer></script>
+  <script src="assets/bundles/contact-fx.bundle.js?v=3914b5f-type1" defer></script>
+  <script src="assets/bundles/achievements-fx.bundle.js?v=3914b5f-type1" defer></script>
   <script src="assets/bundles/navigation-ui.bundle.js?v=20261221" defer></script>
   <script src="assets/vendor/ribbon-cursor.js?v=2.1.0" defer></script>
   <script>

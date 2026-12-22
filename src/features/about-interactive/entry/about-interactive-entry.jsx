@@ -11,7 +11,7 @@ const CREDENTIALS = [
     title: 'Fundamentals of Deep Learning',
     subtitle: 'NVIDIA Deep Learning Institute',
     detail:
-      'Neural network architectures, CNNs, transfer learning, and GPU-accelerated model training workflows.',
+      'Neural networks, convolutional models, transfer learning, and training on GPUs.',
     accent: '#76B900',
     tag: 'NVIDIA',
   },
@@ -20,7 +20,7 @@ const CREDENTIALS = [
     title: 'Computing Foundations Track',
     subtitle: 'Google Cloud',
     detail:
-      'Cloud infrastructure, distributed networking, IAM, storage services, and scalable deployment pipelines.',
+      'Cloud networks, access permissions, storage, and application deployment.',
     accent: '#4285F4',
     tag: 'Google Cloud',
   },
@@ -38,7 +38,7 @@ const CREDENTIALS = [
     title: 'Programming for Everybody',
     subtitle: 'University of Michigan',
     detail:
-      'Core Python data structures, algorithmic problem solving, and clean modular scripting foundations.',
+      'Python data structures, problem solving, and writing reusable functions.',
     accent: '#F5C36C',
     tag: 'UMich',
   },
@@ -82,7 +82,7 @@ function mountAboutInteractive() {
         <div className="about__timeline about__timeline--traced">
           <div className="about__item about__item--timeline is-current">
             <span className="about__tl-dot" aria-hidden="true" />
-            <div className="about__item-period">2024 – 2028 &bull; ACTIVE</div>
+            <div className="about__item-period">2024–2028 · In progress</div>
             <div className="about__item-title">Ramdeobaba University, Nagpur</div>
             <p className="about__item-detail">
               Bachelor of Technology in Computer Science and Engineering
@@ -90,8 +90,8 @@ function mountAboutInteractive() {
               <strong>CGPA: 8.57 / 10</strong>
             </p>
             <p className="about__item-detail">
-              Blockchain Students Chapter member working on decentralized systems,
-              smart contract security and peer workshops.
+              In the Blockchain Students Chapter, I work on smart contract security
+              and help run peer workshops.
             </p>
           </div>
 

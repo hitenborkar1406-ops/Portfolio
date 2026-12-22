@@ -19,12 +19,12 @@ Developer portfolio featuring distributed systems, GIS routing, 6G network secur
 │   └── test.mjs                # JSDOM & static integrity test suite
 ├── src/
 │   ├── shared/                 # Shared activity data, clipboard and animation helpers
-│   └── features/               # 13 React feature modules (12 main + 404 sunset)
+│   └── features/               # React components for the portfolio and 404 page
 └── assets/
     ├── bundles/                # Built IIFE bundles + intro stylesheet
     ├── vendor/                 # Theme toggle, QR generator & ribbon cursor
     ├── downloads/              # HITEN_RESUME.pdf
-    ├── fonts/ & fonts.css      # Self-hosted Playfair Display & Inter webfonts
+    ├── fonts/ & fonts.css      # Self-hosted Playfair Display, IBM Plex Sans and JetBrains Mono
     ├── images/                 # Project & achievement photography
     └── avatar.jpg              # Builder portrait
 ```
@@ -48,6 +48,6 @@ The charts use the same Sunday-aligned weeks as GitHub. LeetCode cells count sub
 
 ## Interactive components
 
-The hero uses Originkit Wire Terrain in the existing `traffic-wave` bundle. A static horizon appears without WebGL. The About section uses Originkit Plexus Network Spin and a CSS adaptation of Hover Image Reveal with original course diagrams. Both animated scenes pause offscreen and start paused when visitors request reduced motion.
+The hero uses static map contours behind the portrait. The optional `traffic-wave` bundle is built separately and is no longer loaded by the page. The About section uses Originkit Plexus Network Spin and a CSS adaptation of Hover Image Reveal with original course diagrams. The network animation pauses offscreen and starts paused when visitors request reduced motion.
 
 The glass shortcut opens the command menu with a click, Ctrl+K or ⌘K. The profile dashboard uses panel styling and keyboard tabs adapted from [Tallyfold by Illos](THIRD_PARTY/Tallyfold.md). Its seven bars show daily counts for the final week of the current snapshot, from oldest to newest.

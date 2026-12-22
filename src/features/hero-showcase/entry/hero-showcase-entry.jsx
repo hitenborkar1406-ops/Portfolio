@@ -19,11 +19,11 @@ function HeroNameShowcase() {
         appearTrigger="default"
         appearTransition={{ type: 'tween', ease: 'easeOut', duration: 1.15, delay: 0 }}
         font={{
-          fontFamily: '"Playfair Display", "Cinzel", Georgia, serif',
+          fontFamily: 'var(--font-display)',
           fontSize: 'clamp(min(14vw, 3.6rem), 6.8vw, 5.8rem)',
           fontWeight: 700,
           lineHeight: 1.08,
-          letterSpacing: '0.02em',
+          letterSpacing: '-0.015em',
           textAlign: 'left',
         }}
       />
@@ -36,23 +36,24 @@ function HeroNameShowcase() {
         appearTrigger="default"
         appearTransition={{ type: 'tween', ease: 'easeOut', duration: 1.25, delay: 0.14 }}
         font={{
-          fontFamily: '"Playfair Display", "Cinzel", Georgia, serif',
+          fontFamily: 'var(--font-display)',
           fontSize: 'clamp(min(14vw, 3.6rem), 6.8vw, 5.8rem)',
           fontWeight: 700,
           lineHeight: 1.1,
-          letterSpacing: '0.02em',
+          letterSpacing: '-0.015em',
           textAlign: 'left',
         }}
       />
       <div className="hero-scramble-roles">
         <ScrambleText
-          words="SYSTEMS ARCHITECT  /  6G RESEARCHER  /  HACKATHON FINALIST"
+          words="BACKEND  /  IoT  /  6G RESEARCH"
+          enterAnimation={{ mode: 'none' }}
           color="var(--hero-gold)"
           font={{
-            fontFamily: '"JetBrains Mono", ui-monospace, monospace',
-            fontSize: '0.76rem',
+            fontFamily: 'var(--font-outlier)',
+            fontSize: 'var(--text-label)',
             fontWeight: 600,
-            letterSpacing: '0.13em',
+            letterSpacing: '0.08em',
             textAlign: 'left',
           }}
         />
@@ -61,35 +62,42 @@ function HeroNameShowcase() {
   );
 }
 
+function ProofIcon({ path }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={path} />
+    </svg>
+  );
+}
+
 function HeroProofStrip() {
   return (
     <div className="hero-proof-strip">
       <span className="hero-proof-item">
-        ⚡{' '}
+        <ProofIcon path="M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5m-4 2v6m-4 0h8" />
         <LinkPreview
-          title="2nd @ Hacksagon"
+          title="2nd at Hacksagon"
           link="https://github.com/hitenborkar1406-ops"
-          previewTitle="Smart City Traffic Management"
-          previewSub="2,100+ competitors · Nagpur GIS + XGBoost"
+          previewTitle="Smart IV Drip Monitoring"
+          previewSub="Hacksagon 2026 · 2,100+ participants"
           accent="#F5C36C"
         />
       </span>
-      <span className="hero-proof-sep" aria-hidden="true">·</span>
       <span className="hero-proof-item">
-        🔬{' '}
+        <ProofIcon path="M5 3h10l4 4v14H5ZM14 3v5h5M9 12h6m-6 4h5" />
         <LinkPreview
-          title="6G Security Co-Author"
+          title="6G research"
           link="https://www.linkedin.com/in/hiten-borkar-153a29326"
           previewTitle="6G Network Security Research"
-          previewSub="Ramdeobaba University · Active Paper"
+          previewSub="Research paper in progress"
           accent="#38BDF8"
         />
       </span>
-      <span className="hero-proof-sep" aria-hidden="true">·</span>
       <span className="hero-proof-item">
-        🐧{' '}
+        <ProofIcon path="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16" />
         <LinkPreview
-          title={`${leetcode.solved} LeetCode · Arch Linux`}
+          title={`LeetCode · ${leetcode.solved} solved`}
           link="https://leetcode.com/u/Hiten-1406/"
           previewTitle="LeetCode @Hiten-1406"
           previewSub={`${leetcode.solved} Solved · ${leetcode.streak}-Day Streak · ${leetcode.acceptance}% Acc`}
@@ -115,7 +123,7 @@ function HeroRightCard() {
             className={`hero-auth-tab ${mode === 'portrait' ? 'is-active' : ''}`}
             onClick={() => setMode('portrait')}
           >
-            Builder
+            Profile
           </button>
           <button
             type="button"
@@ -124,12 +132,12 @@ function HeroRightCard() {
             className={`hero-auth-tab ${mode === 'terminal' ? 'is-active' : ''}`}
             onClick={() => setMode('terminal')}
           >
-            hiten@arch ~
+            Terminal
           </button>
         </div>
         <span className="hero-auth-status">
           <span className="hero-auth-dot" aria-hidden="true" />
-          <span>SDE &apos;26</span>
+          <span>Nagpur, IN</span>
         </span>
       </div>
 
@@ -148,13 +156,13 @@ function HeroRightCard() {
           <div className="hero-auth-caption">
             <div>
               <strong>Hiten Borkar</strong>
-              <span>Nagpur, IN · B.Tech CSE &apos;28</span>
+              <span>B.Tech CSE · Class of 2028</span>
             </div>
             <span className="hero-auth-cgpa">8.57 CGPA</span>
           </div>
         </div>
       ) : (
-        <div className="hero-auth-terminal" aria-label="System telemetry">
+        <div className="hero-auth-terminal" aria-label="Developer profile in terminal format">
           <div className="hero-term-line">
             <span className="hero-term-prompt">$</span> neofetch --profile
           </div>
@@ -163,11 +171,11 @@ function HeroRightCard() {
             <span>focus</span><strong>Distributed Backends &amp; 6G</strong>
             <span>stack</span><strong>FastAPI · React · C++ · ESP32</strong>
             <span>shipped</span><strong>Traffic ML (Nagpur) · IV IoT</strong>
-            <span>rank</span><strong>2nd @ Hacksagon (2.1k+)</strong>
+            <span>rank</span><strong>2nd at Hacksagon (2.1k+)</strong>
             <span>practice</span><strong>{leetcode.solved} LeetCode · {github.total} Contribs</strong>
           </div>
           <div className="hero-term-foot">
-            <span className="hero-term-live">● telemetry online</span>
+            <span className="hero-term-live">Arch Linux</span>
             <span>RBU CSE</span>
           </div>
         </div>

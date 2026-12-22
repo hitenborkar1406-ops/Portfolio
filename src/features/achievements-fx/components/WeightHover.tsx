@@ -52,7 +52,7 @@ export default function WeightHover({
                 fontSize,
                 color,
                 lineHeight: 1.24,
-                paddingBlock: "0.08em",
+                verticalAlign: "top",
                 letterSpacing: "-0.02em",
                 cursor: "default",
                 ...style,
@@ -65,7 +65,7 @@ export default function WeightHover({
                         display: "inline-block",
                         whiteSpace: "pre",
                         fontWeight: hovered ? toWeight : fromWeight,
-                        color: hovered ? "#F5C36C" : color,
+                        color: hovered ? "var(--section-accent)" : color,
                         transform: hovered ? "translateY(-1px)" : "translateY(0)",
                         transition: `color 0.35s ease ${delays[i]}, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1) ${delays[i]}`,
                     }}
