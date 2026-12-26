@@ -12,7 +12,11 @@ function mountIntro() {
   if (!mount.dataset.mounted) {
     mount.dataset.mounted = 'true';
     const root = createRoot(mount);
-    root.render(<PortfolioIntro />);
+    const showPreview = () => {
+      root.render(null);
+      mount.dispatchEvent(new Event('intro-unavailable'));
+    };
+    root.render(<PortfolioIntro onUnavailable={showPreview} />);
   }
 }
 

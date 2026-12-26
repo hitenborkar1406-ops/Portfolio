@@ -8,6 +8,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 export interface PortfolioIntroProps {
   onComplete?: () => void;
+  onUnavailable?: () => void;
   children?: React.ReactNode;
 }
 
@@ -65,8 +66,10 @@ function narrativeOpacity(prog: number, from: number, to: number): number {
 }
 
 export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
-  children,
+  children, onUnavailable,
 }) => {
+  const lightweight = navigator.hardwareConcurrency <= 4 ||
+    ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? Infinity) <= 4;
   const [scrollProgress, setScrollProgress] = useState<number>(0);
   const [manualLights, setManualLights] = useState<boolean | null>(null);
   const autoLights = scrollProgress >= 0.50;
@@ -79,24 +82,18 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
   const stageRef = useRef<HTMLDivElement | null>(null);
   const barFillRef = useRef<HTMLDivElement | null>(null);
 
-  const remember = useCallback(() => {
-    try { localStorage.setItem('hb.introSeen', '1'); } catch { /* storage disabled */ }
-  }, []);
-
   const handleSkip = useCallback(() => {
     if (!trackRef.current) return;
-    remember();
     const rect = trackRef.current.getBoundingClientRect();
     const targetY = window.pageYOffset + rect.bottom;
     window.scrollTo({ top: targetY, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-  }, [remember]);
+  }, []);
 
   useEffect(() => {
     const track = trackRef.current;
     const stage = stageRef.current;
     if (!track || !stage) return;
 
-    let completed = false;
     const trigger = ScrollTrigger.create({
       trigger: track,
       start: 'top top',
@@ -104,10 +101,6 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
       scrub: 0.5,
       onUpdate: (self) => {
         const prog = self.progress;
-        if (!completed && prog >= 0.98) {
-          completed = true;
-          remember();
-        }
         setScrollProgress(prog);
         stage.inert = prog > 0.965;
 
@@ -131,7 +124,7 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
     return () => {
       trigger.kill();
     };
-  }, [remember]);
+  }, []);
 
   const percentage = Math.min(100, Math.round(scrollProgress * 100));
 
@@ -154,6 +147,8 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
         <div className="portfolio-intro__canvas-wrap">
           <MeadowSundown
             season="summer"
+            onUnavailable={onUnavailable}
+            advanced={lightweight ? { detail: 55, pixelRatio: 0.9 } : undefined}
             meadow={{ birds: 18, swallows: true, wildflowers: 135, dandelions: 120, motes: true, squirrel: true }}
             grass={{ height: 86, density: 108 }}
             sky={{ sunGlow: 140, rays: 145, haze: 70, stars: 135, nightSky: 120, moonSize: 115, meteors: 130 }}

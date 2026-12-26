@@ -287,6 +287,56 @@ async function runMainAndVendorDomChecks() {
   dom.window.close();
 }
 
+function runIntroChecks() {
+  const html = readText('index.html');
+  // Observe the lazy imports without starting a WebGL renderer in JSDOM.
+  const loader = readText('scripts/features.js').replace('import(', 'window.loadBundle(');
+  for (const { hash = '', reduced = false, saveData = false, starts, reload = false } of [
+    { starts: true },
+    { starts: true, reload: true },
+    { hash: '#achievements', starts: false },
+    { reduced: true, starts: false },
+    { saveData: true, starts: false },
+    { hash: '#intro', reduced: true, saveData: true, starts: true },
+  ]) {
+    const dom = createDomWithPolyfills(html, 'https://example.org/Portfolio/' + hash);
+    const { window } = dom;
+    const { document } = window;
+    const intro = document.getElementById('portfolioIntroMount');
+    const replay = document.getElementById('replayIntro');
+    const imports = [];
+    Object.defineProperty(document, 'currentScript', { value: document.querySelector('script[src^="scripts/features.js"]') });
+    Object.defineProperty(window.navigator, 'connection', { value: { saveData } });
+    Object.defineProperty(window.navigator, 'hardwareConcurrency', { value: 4 });
+    window.matchMedia = () => ({ matches: reduced });
+    window.performance.getEntriesByType = () => [{ type: reload ? 'reload' : 'navigate' }];
+    window.localStorage.setItem('hb.introSeen', '1');
+    window.loadBundle = async path => imports.push(path);
+    window.scrollTo = ({ top }) => { window.scrollY = top; };
+    window.requestAnimationFrame = fn => fn();
+    vm.runInContext(loader, dom.getInternalVMContext());
+
+    const count = () => imports.filter(path => path.includes('/portfolio-intro.bundle.js')).length;
+    assert.equal(count(), Number(starts), 'Unexpected startup at ' + window.location.href);
+    assert.equal(replay.hidden, false);
+    if (reload) {
+      window.scrollY = 1400;
+      window.dispatchEvent(new window.Event('pageshow'));
+      assert.equal(window.scrollY, 0, 'A home reload should reveal the intro after a previous skip');
+    }
+    if (hash === '#achievements') {
+      window.history.replaceState(null, '', '#intro');
+      window.dispatchEvent(new window.Event('hashchange'));
+      assert.equal(count(), 1, 'The intro link should also open within the same tab');
+    }
+    replay.click();
+    assert.equal(count(), 1, 'Replay should load the intro at most once');
+    intro.dispatchEvent(new window.Event('intro-unavailable'));
+    assert.ok(document.querySelector('.intro-preview:not([hidden])[href="#mainContent"]'));
+    dom.window.close();
+  }
+}
+
 function runBackgroundChecks() {
   const dom = createDomWithPolyfills(readText("index.html"));
   const { window } = dom;
@@ -595,6 +645,7 @@ async function main() {
   const tests = [
     ["Static HTML & asset integrity", runStaticChecks],
     ["Core scripts & DOM behaviors (index.html)", runMainAndVendorDomChecks],
+    ["Intro startup, direct links, replay and fallback", runIntroChecks],
     ["Live background visibility, reduced motion and playback", runBackgroundChecks],
     ["Interactive React components (JSDOM)", runReactComponentChecks],
     ["404 page links & script safety", runNotFoundCheck],

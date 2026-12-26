@@ -58,7 +58,7 @@ The About section uses Originkit Plexus Network Spin and a CSS adaptation of Hov
 
 The glass shortcut opens the command menu with a click, Ctrl+K or ⌘K. The profile dashboard uses panel styling and keyboard tabs adapted from [Tallyfold by Illos](THIRD_PARTY/Tallyfold.md). Its seven bars show daily counts for the final week of the current snapshot, from oldest to newest.
 
-The first visit plays the 3D intro on capable devices. Skipping or finishing records `hb.introSeen` locally. Deep links, reduced motion, data saving and devices reporting at most four cores or 4 GB of memory go straight to the portfolio. Replay is available from the hero and command menu.
+The homepage plays the car intro even after a previous skip or completion. Section links, reduced motion and data saving go straight to the portfolio. Open [the intro](https://hitenborkar1406-ops.github.io/Portfolio/#intro) directly or choose Replay intro from the hero or command menu. Devices reporting four or fewer cores or at most 4 GB of memory use lighter rendering. A still of the same scene links to the portfolio if the bundle or WebGL is unavailable.
 
 The terminal accepts `about`, `projects`, `skills` and `resume`. Drag the stack horizontally, tap or hover a card, or focus the canvas and use arrows, Home, End and Escape. Project dialogs include screenshots of the public demos and interactive explanations. The screenshots show demo data. Award dialogs offer the original Hacksagon and Ideathon PDFs alongside the photos. The four course illustrations are separate from the event certificates.
 

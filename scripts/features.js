@@ -5,28 +5,46 @@
   const intro = document.getElementById('portfolioIntroMount');
   const replay = document.getElementById('replayIntro');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const constrained = navigator.connection?.saveData || navigator.deviceMemory <= 4 ||
-    navigator.hardwareConcurrency <= 4;
-  let seen = false;
-  try { seen = localStorage.getItem('hb.introSeen') === '1'; } catch { /* storage disabled */ }
+
+  function showPreview() {
+    intro.classList.remove('loading');
+    document.querySelector('#intro .intro-preview').hidden = false;
+    replay.textContent = 'View intro';
+  }
 
   function startIntro() {
     if (intro.dataset.mounted || intro.classList.contains('loading')) return;
     intro.classList.add('loading');
-    load('portfolio-intro').catch(() => {
-      intro.classList.remove('loading');
-      replay.textContent = 'Intro unavailable';
-      replay.disabled = true;
-    });
+    load('portfolio-intro').catch(showPreview);
   }
-  replay.hidden = false;
-  replay.addEventListener('click', () => {
+
+  function replayIntro() {
     startIntro();
     window.scrollTo({ top: 0, behavior: 'instant' });
     intro.focus({ preventScroll: true });
+  }
+
+  intro.addEventListener('intro-unavailable', showPreview, { once: true });
+  replay.hidden = false;
+  replay.addEventListener('click', replayIntro);
+  window.addEventListener('hashchange', () => {
+    if (location.hash === '#intro') replayIntro();
   });
-  intro.tabIndex = -1;
-  if (!seen && !location.hash && !constrained && !reduced.matches) startIntro();
+
+  // Only explicit section links and visitor preferences bypass the home intro.
+  // A previous skip or completion should never disable it for future visits.
+  if (location.hash === '#intro' || (!location.hash && !navigator.connection?.saveData && !reduced.matches)) {
+    startIntro();
+    if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
+      // Edge can restore the old scroll offset after deferred scripts have run.
+      // Reset a home reload once, without overriding a section link or Back.
+      const reset = () => {
+        if (!location.hash || location.hash === '#intro') window.scrollTo({ top: 0, behavior: 'instant' });
+      };
+      reset();
+      window.addEventListener('pageshow', () => requestAnimationFrame(reset), { once: true });
+    }
+  }
 
   const sections = {
     projects: ['projects-bookshelf'],
@@ -57,7 +75,7 @@
   // Keep that destination stable only until the visitor takes over.
   function alignFragment() {
     const destination = document.getElementById(location.hash.slice(1));
-    if (!destination || !window.ResizeObserver) return;
+    if (!destination || destination.id === 'intro' || !window.ResizeObserver) return;
     const listeners = new AbortController();
     const align = () => {
       const center = destination.id === 'my-stack' && destination.offsetHeight > window.innerHeight;
