@@ -1,0 +1,38 @@
+name: Refresh portfolio activity
+on:
+  schedule:
+    - cron: '47 17 * * *' # 23:17 in India
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency: portfolio-activity
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run refresh:activity
+      - run: npm test
+      - name: Publish changed data only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- index.html; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- index.html
+          git commit -m 'Refresh public profile activity'
+          git push origin HEAD:main
+          # Bot pushes alone do not start a branch-based Pages build.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"

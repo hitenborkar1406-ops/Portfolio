@@ -73,18 +73,24 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
   const stageRef = useRef<HTMLDivElement | null>(null);
   const barFillRef = useRef<HTMLDivElement | null>(null);
 
+  const remember = useCallback(() => {
+    try { localStorage.setItem('hb.introSeen', '1'); } catch { /* storage disabled */ }
+  }, []);
+
   const handleSkip = useCallback(() => {
     if (!trackRef.current) return;
+    remember();
     const rect = trackRef.current.getBoundingClientRect();
     const targetY = window.pageYOffset + rect.bottom;
-    window.scrollTo({ top: targetY, behavior: 'smooth' });
-  }, []);
+    window.scrollTo({ top: targetY, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  }, [remember]);
 
   useEffect(() => {
     const track = trackRef.current;
     const stage = stageRef.current;
     if (!track || !stage) return;
 
+    let completed = false;
     const trigger = ScrollTrigger.create({
       trigger: track,
       start: 'top top',
@@ -92,6 +98,10 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
       scrub: 0.5,
       onUpdate: (self) => {
         const prog = self.progress;
+        if (!completed && prog >= 0.98) {
+          completed = true;
+          remember();
+        }
         setScrollProgress(prog);
 
         if (barFillRef.current) {
@@ -114,7 +124,7 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
     return () => {
       trigger.kill();
     };
-  }, []);
+  }, [remember]);
 
   const percentage = Math.min(100, Math.round(scrollProgress * 100));
 

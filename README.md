@@ -12,8 +12,10 @@ Developer portfolio featuring distributed systems, GIS routing, 6G network secur
 ├── styles/
 │   ├── tokens.css              # Design tokens (Obsidian, Warm Ivory, Marigold Gold, Cyan)
 │   ├── base.css                # Typography, resets & layout foundations
+│   ├── enhancements.css       # Dialogs, loading states and interactive controls
 │   └── style.css               # Section & component styles
 ├── scripts/
+│   ├── features.js             # Intro preferences, lazy feature loading and PDF preview
 │   ├── main.js                 # Navigation, scroll spy, Share/QR sheet & activity heatmap
 │   ├── build.mjs               # esbuild pipeline -> assets/bundles/
 │   └── test.mjs                # JSDOM & static integrity test suite
@@ -23,7 +25,7 @@ Developer portfolio featuring distributed systems, GIS routing, 6G network secur
 └── assets/
     ├── bundles/                # Built IIFE bundles + intro stylesheet
     ├── vendor/                 # Theme toggle, QR generator & ribbon cursor
-    ├── downloads/              # HITEN_RESUME.pdf
+    ├── downloads/              # Resume and public event certificates
     ├── fonts/ & fonts.css      # Self-hosted Playfair Display, IBM Plex Sans and JetBrains Mono
     ├── images/                 # Project & achievement photography
     └── avatar.jpg              # Builder portrait
@@ -33,16 +35,18 @@ Developer portfolio featuring distributed systems, GIS routing, 6G network secur
 
 ```bash
 npm install      # Install dependencies
-npm run build    # Bundle all 13 feature entrypoints into assets/bundles/
+npm run build    # Build the shared runtime and feature bundles in assets/bundles/
 npm run dev      # Watch mode rebuilds
 npm test         # Run asset, DOM & React interactive checks
 ```
 
-Deploy anywhere static HTML is served (`GitHub Pages` or `Vercel` via `vercel.json`).
+Serve the repository root with `python3 -m http.server 8173 --bind 127.0.0.1` and open [localhost](http://127.0.0.1:8173/). Dynamic imports require an HTTP server. GitHub Pages serves the root of `main`, so commit the generated bundles with their sources. When updating bundles, change the version on the script tags in `index.html`. The lazy loader uses its own query string for all section imports.
 
 ## Refreshing profile activity
 
-Run `npm run refresh:activity` with internet access, then `npm test`. The refresh script reads the public GitHub contribution calendar and repository count, plus LeetCode's submission calendar and solved totals. It checks both sources before updating the `activityData` snapshot in `index.html`. Commit the updated HTML to publish a new snapshot. The normal build works offline.
+The [refresh workflow](.github/workflows/refresh-activity.yml) targets 17:47 UTC daily (23:17 IST) and supports manual runs on `main`. It tests changes before committing the snapshot in `index.html` and requests a Pages build after a bot push. No account credentials are needed for the profile data.
+
+To refresh manually, run `npm run refresh:activity` with internet access and then `npm test`. The normal build works offline. The script checks GitHub contributions, selected public repositories, LeetCode solved totals and the LeetCode calendar separately. When a source is unavailable, it logs a warning and retains that source’s last verified data. Check the calendar’s end date separately from the solved count. If the account restricts LeetCode calendar access, the calendar will remain on its last verified date.
 
 The charts use the same Sunday-aligned weeks as GitHub. LeetCode cells count submissions, including retries. Its solved total counts distinct problems across all time. The caption shows the dates covered by each chart.
 
@@ -53,3 +57,11 @@ The live background in `scripts/background.js` draws gold and blue strands on a 
 The About section uses Originkit Plexus Network Spin and a CSS adaptation of Hover Image Reveal with original course diagrams. The network animation pauses offscreen and starts paused when visitors request reduced motion.
 
 The glass shortcut opens the command menu with a click, Ctrl+K or ⌘K. The profile dashboard uses panel styling and keyboard tabs adapted from [Tallyfold by Illos](THIRD_PARTY/Tallyfold.md). Its seven bars show daily counts for the final week of the current snapshot, from oldest to newest.
+
+The first visit plays the 3D intro on capable devices. Skipping or finishing records `hb.introSeen` locally. Deep links, reduced motion, data saving and devices reporting at most four cores or 4 GB of memory go straight to the portfolio. Replay is available from the hero and command menu.
+
+The terminal accepts `about`, `projects`, `skills` and `resume`. Drag the stack horizontally, tap or hover a card, or focus the canvas and use arrows, Home, End and Escape. Project dialogs include screenshots of the public demos and interactive explanations. The screenshots show demo data. Award dialogs offer the original Hacksagon and Ideathon PDFs alongside the photos. The four course illustrations are separate from the event certificates.
+
+## Contact form
+
+The contact form uses [FormSubmit](https://formsubmit.co/documentation) over HTTPS. Its recipient must activate the form from the inbox before delivery. Validation runs locally, and the form retains the draft if delivery is uncertain. Visitors can also copy the draft or open it in their own mail app. The automated tests use simulated responses and send no email.

@@ -78,7 +78,8 @@ function HeroProofStrip() {
         <ProofIcon path="M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5m-4 2v6m-4 0h8" />
         <LinkPreview
           title="2nd at Hacksagon"
-          link="https://github.com/hitenborkar1406-ops"
+          link="#achievements"
+          imageSrc="assets/images/HACKSAGON_TEAM_MAIN_IMAGE.jpeg"
           previewTitle="Smart IV Drip Monitoring"
           previewSub="Hacksagon 2026 · 2,100+ participants"
           accent="#F5C36C"
@@ -88,7 +89,7 @@ function HeroProofStrip() {
         <ProofIcon path="M5 3h10l4 4v14H5ZM14 3v5h5M9 12h6m-6 4h5" />
         <LinkPreview
           title="6G research"
-          link="https://www.linkedin.com/in/hiten-borkar-153a29326"
+          link="#research"
           previewTitle="6G Network Security Research"
           previewSub="Research paper in progress"
           accent="#38BDF8"
@@ -108,11 +109,67 @@ function HeroProofStrip() {
   );
 }
 
+const shortcuts = new Map([
+  ['about', 'about'], ['skills', 'my-stack'], ['projects', 'projects'], ['resume', 'resumeReadBtn']
+]);
+
+function TerminalPrompt() {
+  const [reply, setReply] = useState('');
+  function execute(command) {
+    const id = shortcuts.get(command.trim().toLowerCase());
+    if (!id) {
+      setReply('Try about, skills, projects or resume.');
+      return;
+    }
+    setReply('');
+    const target = document.getElementById(id);
+    if (id === 'resumeReadBtn') target?.click();
+    else {
+      target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'start' });
+    }
+  }
+  return (
+    <form className="term-command" onSubmit={event => {
+      event.preventDefault();
+      const field = event.currentTarget.elements.namedItem('command');
+      execute(field.value);
+      field.value = '';
+    }}>
+      <div>{Array.from(shortcuts.keys(), command =>
+        <button key={command} type="button" onClick={() => execute(command)}>{command}</button>)}
+      </div>
+      <label><span aria-hidden="true">$</span>
+        <input name="command" aria-label="Terminal command" autoCapitalize="off" autoComplete="off"
+          spellCheck="false" placeholder="Type a command" maxLength={32} />
+        <button aria-label="Run command" type="submit">↵</button>
+      </label>
+      <span role="status">{reply}</span>
+    </form>
+  );
+}
+
+function trackPortrait(event) {
+  if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const node = event.currentTarget;
+  const rect = node.getBoundingClientRect();
+  const x = event.clientX - rect.left - rect.width / 2;
+  const y = event.clientY - rect.top - rect.height / 2;
+  node.style.setProperty('--tilt-x', (-y / rect.height * 7) + 'deg');
+  node.style.setProperty('--tilt-y', (x / rect.width * 7) + 'deg');
+  node.style.setProperty('--tracking', (Math.atan2(y, x) * 180 / Math.PI + 32.4) + 'deg');
+  node.classList.add('is-tracking');
+}
+
 function HeroRightCard() {
   const [mode, setMode] = useState('portrait');
 
   return (
-    <BorderBeam color="#F5C36C" length={16} thickness={1.5} speed={6}>
+    <BorderBeam color="#F5C36C" length={16} thickness={1.5} speed={6} className="portrait-tilt"
+      onPointerMove={mode === 'portrait' ? trackPortrait : undefined}
+      onPointerLeave={e => e.currentTarget.classList.remove('is-tracking')}
+      onClick={e => e.currentTarget.classList.remove('is-tracking')}>
       <div className="hero-auth-card">
       <div className="hero-auth-card__bar">
         <div className="hero-auth-card__tabs" role="tablist" aria-label="Hero card mode">
@@ -174,6 +231,7 @@ function HeroRightCard() {
             <span>rank</span><strong>2nd at Hacksagon (2.1k+)</strong>
             <span>practice</span><strong>{leetcode.solved} LeetCode · {github.total} Contribs</strong>
           </div>
+          <TerminalPrompt />
           <div className="hero-term-foot">
             <span className="hero-term-live">Arch Linux</span>
             <span>RBU CSE</span>

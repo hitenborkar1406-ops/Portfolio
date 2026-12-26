@@ -4,6 +4,8 @@ import BookshelfCoverFlip, { ADVANCED_DEFAULTS } from '../components/BookshelfCo
 import LinkPreview from '../../hero-showcase/components/LinkPreview';
 import TechSpecBadge from '../../../shared/TechSpecBadge';
 
+import { CaseStudies, RepositoryExplorer } from '../components/ProjectDetails';
+
 const PROJECTS = [
   {
     index: '01 / 02',
@@ -23,7 +25,8 @@ const PROJECTS = [
       'Displays traffic heatmaps and local alerts.',
     ],
     tags: ['React', 'FastAPI', 'Leaflet', 'XGBoost', 'OSRM'],
-    githubUrl: 'https://github.com/hitenborkar1406-ops',
+    liveUrl: 'https://smart-traffic-management-system-pi.vercel.app/',
+    githubUrl: 'https://github.com/hitenborkar1406-ops/SMART_TRAFFIC_MANAGEMENT_SYSTEM',
   },
   {
     index: '02 / 02',
@@ -44,7 +47,7 @@ const PROJECTS = [
     ],
     tags: ['IoT', 'ESP32', 'C++', 'MQTT'],
     liveUrl: 'https://clever-halva-75f827.netlify.app/',
-    githubUrl: 'https://github.com/hitenborkar1406-ops',
+    githubUrl: 'https://github.com/hitenborkar1406-ops/hexagon-new',
   },
 ];
 
@@ -77,7 +80,7 @@ function ProjectSpreadContent({ project }) {
               title="View Live ↗"
               link={project.liveUrl}
               previewTitle={project.title}
-              previewSub="Live monitoring dashboard"
+              previewSub={project.badge}
               accent="#F5C36C"
             />
           )}
@@ -148,6 +151,8 @@ function ProjectsBookshelfSection() {
           <ProjectSpreadContent project={activeProject} />
         </div>
       </div>
+      <CaseStudies projects={PROJECTS} />
+      <RepositoryExplorer />
     </div>
   );
 }

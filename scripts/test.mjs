@@ -9,6 +9,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 
 const EXPECTED_BUNDLES = [
+  "runtime",
   "portfolio-intro",
   "projects-bookshelf",
   "stack-spiral",
@@ -88,6 +89,19 @@ function createDomWithPolyfills(html, url = "http://localhost/index.html") {
     unobserve() {}
     disconnect() {}
   };
+
+  // JSDOM does not implement native modal methods or method="dialog" submission.
+  window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  window.HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+    this.dispatchEvent(new window.Event("close"));
+  };
+  window.document.addEventListener("submit", event => {
+    if (event.target.getAttribute("method") === "dialog") {
+      event.preventDefault();
+      event.target.closest("dialog").close();
+    }
+  });
 
   window.HTMLElement.prototype.scrollIntoView = function () {};
   window.HTMLElement.prototype.animate = function () {
@@ -248,15 +262,15 @@ async function runMainAndVendorDomChecks() {
   assert.equal(document.getElementById("activityPanel").getAttribute("aria-labelledby"), "tabLeetcode");
   assert.ok(document.getElementById("activityWeekTotal").textContent.startsWith(weekly(leetcode.counts) + " "));
   const submissions = document.querySelectorAll("#activityMatrixGrid .activity-matrix-cell");
-  assert.equal(submissions.length, days);
+  assert.equal(submissions.length, (Date.parse(leetcode.end) - Date.parse(leetcode.start)) / 86400000 + 1);
   assert.deepEqual(Array.from(submissions, cell => Number(cell.dataset.count)), leetcode.counts);
   assert.equal(document.getElementById("metricTotal").textContent, String(leetcode.solved));
   assert.equal(leetcode.solved, leetcode.easy + leetcode.medium + leetcode.hard);
   assert.equal(leetcode.active, leetcode.counts.filter(Boolean).length);
-  const latest = submissions[days - 1];
+  const latest = submissions[submissions.length - 1];
   latest.dispatchEvent(new dom.window.MouseEvent("pointerover", { bubbles: true }));
   assert.ok(matrixTooltip.textContent.includes("submission"));
-  assert.ok(matrixTooltip.textContent.endsWith(lastDate));
+  assert.ok(matrixTooltip.textContent.endsWith(new Date(leetcode.end).toLocaleDateString("en-US", {month: "short", day: "numeric", year: "numeric", timeZone: "UTC"})));
   document.getElementById("tabGithub").click();
   assert.equal(document.getElementById("metricTotal").textContent, String(github.total));
 
@@ -339,9 +353,11 @@ async function runReactComponentChecks() {
   dom.window.addEventListener("error", (ev) => errors.push(ev.message));
 
   for (const relBundle of [
+    "assets/bundles/runtime.bundle.js",
     "assets/bundles/navigation-ui.bundle.js",
     "assets/bundles/activity-reveal.bundle.js",
     "assets/bundles/stack-spiral.bundle.js",
+    "assets/bundles/projects-bookshelf.bundle.js",
     "assets/bundles/hero-showcase.bundle.js",
     "assets/bundles/achievements-fx.bundle.js",
     "assets/bundles/about-interactive.bundle.js",
@@ -351,7 +367,7 @@ async function runReactComponentChecks() {
     runScript(dom, relBundle, errors);
   }
 
-  await flushMicrotasks(60);
+  await flushMicrotasks(180);
   const { document } = dom.window;
 
   assert.equal(document.querySelector('.tubelight-nav__item[aria-current]'), null,
@@ -373,6 +389,18 @@ async function runReactComponentChecks() {
   await flushMicrotasks();
   assert.equal(toggle.getAttribute("aria-label"), "Pause stack animation");
 
+  const spiral = stack.querySelector("canvas");
+  const press = key => spiral.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key, bubbles: true }));
+  press("Home");
+  await flushMicrotasks();
+  assert.match(stack.textContent, /C\+\+/);
+  press("ArrowRight");
+  await flushMicrotasks();
+  assert.match(stack.textContent, /Python/);
+  press("Escape");
+  await flushMicrotasks();
+  assert.equal(stack.textContent.trim(), "");
+
   // 2. ContactFormCard validation + clipboard fallback
   const form = document.querySelector(".contact-form-card");
   assert.ok(form, "ContactFormCard form should mount");
@@ -385,6 +413,54 @@ async function runReactComponentChecks() {
   copyBtn.click();
   await flushMicrotasks(30);
   assert.match(copyBtn.textContent, /Copied to Clipboard/i, "Copy Draft should confirm clipboard copy");
+
+  // Intercept the transport. No network or real mail is required in CI.
+  let sent = 0;
+  dom.window.fetch = async (url, options) => {
+    assert.match(url, /^https:\/\/formsubmit\.co\/ajax\//);
+    assert.equal(options.body.get("message"), "test draft");
+    sent++;
+    return { ok: true, json: async () => ({ success: "true", message: sent === 1 ? "Activate your form" : "Accepted" }) };
+  };
+  for (const [name, value] of [["name", "Visitor"], ["email", "test@example.com"], ["message", "test draft"]]) {
+    const input = form.elements.namedItem(name);
+    Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), "value").set.call(input, value);
+    input.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
+  }
+  await flushMicrotasks();
+  const submit = form.querySelector('[type="submit"]');
+  submit.click();
+  await flushMicrotasks();
+  assert.match(form.querySelector(".contact-form-error").textContent, /confirm delivery/);
+  assert.equal(form.elements.namedItem("message").value, "test draft");
+  submit.click();
+  await flushMicrotasks();
+  assert.match(form.querySelector(".contact-form-status").textContent, /accepted/);
+  assert.equal(sent, 2);
+  assert.equal(submit.disabled, true);
+
+  const studies = document.querySelectorAll(".study-links button");
+  assert.equal(studies.length, 2);
+  for (const button of studies) {
+    button.click();
+    await flushMicrotasks();
+    const study = document.querySelector(".study[open]");
+    assert.ok(study);
+    assert.ok(fs.existsSync(path.join(ROOT, study.querySelector("figure img").getAttribute("src"))));
+    assert.ok(study.querySelector('a[href^="https://github.com/hitenborkar1406-ops/"]'));
+    const steps = study.querySelectorAll(".flow-steps button");
+    assert.equal(steps.length, 3);
+    steps[1].click();
+    await flushMicrotasks();
+    assert.equal(steps[1].getAttribute("aria-pressed"), "true");
+    study.close();
+    await flushMicrotasks();
+  }
+  const listings = document.querySelectorAll(".repo-list a");
+  assert.ok(listings.length > 1);
+  document.querySelectorAll(".repo-filters button")[1].click();
+  await flushMicrotasks();
+  assert.ok(document.querySelectorAll(".repo-list a").length < listings.length);
 
   // 3. AchievementsShowcase tabs, contributions, keyboard navigation + lightbox
   const tabs = document.querySelectorAll('.ach-honor-tab[role="tab"]');
@@ -419,12 +495,27 @@ async function runReactComponentChecks() {
   assert.ok(inspectBtn, "Inspect fullscreen button should render");
   inspectBtn.click();
   await flushMicrotasks(20);
-  const lightbox = document.querySelector('.ach-lightbox[role="dialog"]');
+  const lightbox = document.querySelector('dialog.ach-lightbox[open]');
   assert.ok(lightbox, "Fullscreen lightbox should open");
   assert.ok(lightbox.getAttribute("aria-labelledby"), "Lightbox should use aria-labelledby");
   document.querySelector(".ach-lightbox__close").click();
   await flushMicrotasks(20);
-  assert.equal(document.querySelector('.ach-lightbox[role="dialog"]'), null, "Lightbox should close cleanly");
+  assert.equal(document.querySelector('dialog.ach-lightbox[open]'), null, "Lightbox should close cleanly");
+
+  for (const [i, title] of ["HACKSAGON", "IDEATHON"].entries()) {
+    tabs[i].click();
+    await flushMicrotasks();
+    document.querySelector(".ach-plinth-footer .ach-certificate").click();
+    await flushMicrotasks();
+    const preview = document.querySelector("dialog.ach-lightbox[open]");
+    assert.ok(preview);
+    const href = preview.querySelector("a").getAttribute("href");
+    assert.equal(href, `assets/downloads/${title}-2026.pdf`);
+    assert.ok(fs.readFileSync(path.join(ROOT, href)).subarray(0, 5).equals(Buffer.from("%PDF-")));
+    assert.ok(fs.existsSync(path.join(ROOT, preview.querySelector("img").getAttribute("src"))));
+    preview.close();
+    await flushMicrotasks();
+  }
 
   // 4. The certification list supports touch/click and keyboard focus.
   const courses = document.querySelectorAll(".course-row");

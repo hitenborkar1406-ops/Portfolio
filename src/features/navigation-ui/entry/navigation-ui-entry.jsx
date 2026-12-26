@@ -30,6 +30,7 @@ function NavigationShell() {
 
   useEffect(() => {
     const onKey = (e) => {
+      if (document.querySelector('dialog[open]')) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setCmdOpen((o) => !o);
@@ -41,6 +42,7 @@ function NavigationShell() {
 
   const commands = [
     { id: 'go-hero', group: 'Navigate', label: 'Top / Hero', description: 'Hiten Borkar overview', shortcut: 'G H', icon: <Icon d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />, run: () => scrollToId('hero') },
+    { id: 'intro', group: 'Navigate', label: 'Replay intro', description: 'Sunset drive', icon: <Icon d="M3 10a9 9 0 1 1 2 8M3 4v6h6" />, run: () => document.getElementById('replayIntro')?.click() },
     { id: 'go-projects', group: 'Navigate', label: 'Featured Projects', description: 'Smart City Traffic & Smart IV Drip', shortcut: 'G P', icon: <Icon d="M16 18l6-6-6-6M8 6l-6 6 6 6" />, run: () => scrollToId('projects') },
     { id: 'go-stack', group: 'Navigate', label: 'My Stack', description: 'Spiral tech showcase', shortcut: 'G S', icon: <Icon d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5" />, run: () => scrollToId('my-stack') },
     { id: 'go-profiles', group: 'Navigate', label: 'Profiles & Activity', description: 'GitHub, LinkedIn, LeetCode heatmaps', icon: <Icon d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />, run: () => scrollToId('profiles') },
@@ -67,7 +69,7 @@ function NavigationShell() {
       description: 'HITEN_RESUME.pdf',
       shortcut: 'R',
       icon: <Icon d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />,
-      run: () => window.open('assets/downloads/HITEN_RESUME.pdf?v=20261220', '_blank', 'noopener'),
+      run: () => document.getElementById('resumeReadBtn')?.click(),
     },
     {
       id: 'ext-github',

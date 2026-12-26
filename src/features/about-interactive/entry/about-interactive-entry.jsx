@@ -5,6 +5,14 @@ import HoverImageReveal from '../components/HoverImageReveal';
 import PlexusNetworkSpin from '../components/PlexusNetworkSpin';
 import { TracingBeam } from '../components/TracingBeam';
 
+import ProcessFlow from '../../../shared/ProcessFlow';
+
+const research = [
+  ['Verify', 'How could a 6G network verify a device’s identity and permissions each time it requests access?'],
+  ['Detect', 'Could an AI model flag unusual traffic patterns while keeping false alarms low as devices move between cells?'],
+  ['Respond', 'When a session looks suspicious, what should trigger a fresh identity check or a temporary restriction?'],
+];
+
 const CREDENTIALS = [
   {
     id: 'nvidia-dl',
@@ -62,6 +70,9 @@ function mountAboutInteractive() {
     );
   }
 
+  const flow = document.getElementById('researchFlowMount');
+  if (flow) createRoot(flow).render(<ProcessFlow steps={research} label="6G research questions" />);
+
   const network = document.getElementById('plexusMount');
   if (network) {
     createRoot(network).render(
@@ -95,6 +106,24 @@ function mountAboutInteractive() {
             </p>
           </div>
 
+          <div className="about__item about__item--timeline">
+            <span className="about__tl-dot" aria-hidden="true" />
+            <div className="about__item-period">In progress · Research</div>
+            <div className="about__item-title">6G network security</div>
+            <p className="about__item-detail">Co-authoring a paper on zero trust and intrusion detection.</p>
+          </div>
+          <div className="about__item about__item--timeline">
+            <span className="about__tl-dot" aria-hidden="true" />
+            <div className="about__item-period">April 2026 · Hardware</div>
+            <div className="about__item-title">Smart IV Drip Monitoring</div>
+            <p className="about__item-detail">Our team took second at Hacksagon and third at Ideathon. <a href="#achievements">View awards ↗</a></p>
+          </div>
+          <div className="about__item about__item--timeline">
+            <span className="about__tl-dot" aria-hidden="true" />
+            <div className="about__item-period">University project · Machine learning</div>
+            <div className="about__item-title">Smart City Traffic</div>
+            <p className="about__item-detail">Built a route planner for Nagpur with 15-minute congestion forecasts. <a href="#projects">Explore projects ↗</a></p>
+          </div>
           <div className="about__item about__item--timeline">
             <span className="about__tl-dot" aria-hidden="true" />
             <div className="about__item-period">2024</div>

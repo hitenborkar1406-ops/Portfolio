@@ -134,7 +134,30 @@ function makeTechCardWithSymbolDataUri(item) {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
-const spiralImages = REAL_STACK.map(item => ({ src: makeTechCardWithSymbolDataUri(item) }));
+const uses = {
+  'C++': 'ESP32 firmware and data structures',
+  Python: 'Traffic forecasts and IPL analysis',
+  React: 'Nagpur traffic map and portfolio UI',
+  FastAPI: 'Traffic prediction API',
+  JavaScript: 'Portfolio interactions and CarbonTrack',
+  'Google Cloud': 'Compute Engine, storage and networking labs',
+  Linux: 'My Arch Linux development environment',
+  'Git & GitHub': 'Version control and GitHub Pages',
+  XGBoost: '15-minute congestion forecasts',
+  Leaflet: 'Interactive maps and route overlays',
+  Java: 'Object-oriented programming',
+  'HTML & CSS': 'Responsive interfaces for CarbonTrack and this site',
+  SQL: 'Rental bookings and availability queries',
+  'VS Code': 'Editing and debugging projects',
+  C: 'Programming fundamentals and memory management',
+  pandas: 'Ball-by-ball IPL match analysis',
+  NumPy: 'Numerical arrays and data preparation',
+  Matplotlib: 'Visualizing data during analysis',
+  'DSA & OOP': 'Algorithm practice and software design',
+};
+const spiralImages = REAL_STACK.map(item => ({
+  src: makeTechCardWithSymbolDataUri(item), name: item.name, usage: uses[item.name],
+}));
 const stackLabel = REAL_STACK.map(item => item.name).join(', ');
 
 function StackSpiralSection() {
@@ -145,25 +168,6 @@ function StackSpiralSection() {
     const handleChange = () => setPaused(preference.matches);
     preference.addEventListener('change', handleChange);
     return () => preference.removeEventListener('change', handleChange);
-  }, []);
-
-  // The intro and projects mount above the stack after the initial fragment scroll.
-  useEffect(() => {
-    if (window.location.hash !== '#my-stack') return;
-    let frame;
-    const alignStack = () => {
-      frame = requestAnimationFrame(() => {
-        if (window.location.hash === '#my-stack') {
-          document.getElementById('stackSpiralMount')?.scrollIntoView({ block: 'center', behavior: 'instant' });
-        }
-      });
-    };
-    if (document.readyState === 'complete') alignStack();
-    else window.addEventListener('load', alignStack, { once: true });
-    return () => {
-      window.removeEventListener('load', alignStack);
-      cancelAnimationFrame(frame);
-    };
   }, []);
 
   const action = paused ? 'Play stack animation' : 'Pause stack animation';

@@ -38,7 +38,7 @@ export default function LinkPreview({
         setOffsetX((Math.max(0, Math.min(1, ratio)) - 0.5) * 44)
     }
 
-    const resolvedImg = imageSrc || originalImage(link)
+    const resolvedImg = imageSrc || (!link.startsWith("#") && originalImage(link))
 
     return (
         <span
@@ -51,7 +51,7 @@ export default function LinkPreview({
         >
             <a
                 href={link}
-                target="_blank"
+                target={link.startsWith("#") ? undefined : "_blank"}
                 rel="noopener noreferrer"
                 className="ok-link-preview-anchor"
                 style={{ "--lp-accent": accent } as React.CSSProperties}
@@ -67,12 +67,12 @@ export default function LinkPreview({
                     }}
                     aria-hidden="true"
                 >
-                    <img
+                    {resolvedImg && <img
                         src={resolvedImg}
                         alt={title}
                         className="ok-link-preview-img"
                         draggable={false}
-                    />
+                    />}
                     {(previewTitle || previewSub) && (
                         <span className="ok-link-preview-meta">
                             {previewTitle && <strong>{previewTitle}</strong>}

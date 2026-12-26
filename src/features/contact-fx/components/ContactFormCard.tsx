@@ -6,7 +6,11 @@ export default function ContactFormCard() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
-  const [status, setStatus] = useState<"idle" | "sent" | "copied" | "copy-failed">("idle");
+  const [status, setStatus] = useState<"idle" | "copied" | "copy-failed">("idle");
+  const [delivery, setDelivery] = useState<"idle" | "sending" | "sent" | "uncertain">("idle");
+  const sending = delivery === "sending";
+  const mail = "mailto:hitenborkar1406@gmail.com?subject=" + encodeURIComponent("Portfolio inquiry from " + name.trim()) +
+    "&body=" + encodeURIComponent(email.trim() + "\n\n" + message.trim());
   const [error, setError] = useState("");
   const copyTimerRef = useRef<number | null>(null);
 
@@ -16,8 +20,11 @@ export default function ContactFormCard() {
     };
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (sending || delivery === "sent") return;
+    const data = new FormData(e.currentTarget);
+    if (data.get("_honey")) return;
     const n = name.trim();
     const em = email.trim();
     const msg = message.trim();
@@ -32,10 +39,27 @@ export default function ContactFormCard() {
     }
     setError("");
 
-    const subject = encodeURIComponent(`Portfolio Inquiry from ${n}`);
-    const body = encodeURIComponent(`Name: ${n}\nEmail: ${em}\n\n${msg}`);
-    window.location.href = `mailto:hitenborkar1406@gmail.com?subject=${subject}&body=${body}`;
-    setStatus("sent");
+    setDelivery("sending");
+    data.set("name", n);
+    data.set("email", em);
+    data.set("message", msg);
+    data.set("_subject", "New portfolio inquiry");
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 20000);
+    try {
+      const response = await fetch("https://formsubmit.co/ajax/hitenborkar1406@gmail.com", {
+        method: "POST", headers: { Accept: "application/json" }, body: data, signal: controller.signal,
+      });
+      const result = await response.json();
+      if (!response.ok || String(result.success) !== "true" || /activat|captcha|error/i.test(result.message)) {
+        throw new Error("Delivery not confirmed");
+      }
+      setDelivery("sent");
+    } catch {
+      setDelivery("uncertain");
+    } finally {
+      window.clearTimeout(timeout);
+    }
   };
 
   const handleCopyMessage = async () => {
@@ -49,7 +73,9 @@ export default function ContactFormCard() {
   return (
     <div className="contact-form-shell">
       <BorderBeam color="#F5C36C" length={16} thickness={1.25} speed={7}>
-        <form className="contact-form-card" onSubmit={handleSubmit} noValidate>
+        <form className="contact-form-card" onSubmit={handleSubmit} noValidate
+          onChange={() => setDelivery("idle")} aria-busy={sending}>
+          <input name="_honey" type="text" tabIndex={-1} autoComplete="off" hidden />
           <div className="contact-form-card__head">
             <div>
               <span className="contact-form-card__eyebrow">DIRECT MESSAGE</span>
@@ -65,7 +91,7 @@ export default function ContactFormCard() {
             <label className="contact-form-field">
               <span>Name</span>
               <input
-                type="text"
+                type="text" name="name" maxLength={100} autoComplete="name" readOnly={sending}
                 placeholder="Recruiter / Collaborator"
                 value={name}
                 onChange={(e) => {
@@ -78,7 +104,7 @@ export default function ContactFormCard() {
             <label className="contact-form-field">
               <span>Email</span>
               <input
-                type="email"
+                type="email" name="email" maxLength={254} autoComplete="email" readOnly={sending}
                 placeholder="you@company.com"
                 value={email}
                 onChange={(e) => {
@@ -93,7 +119,7 @@ export default function ContactFormCard() {
           <label className="contact-form-field">
             <span>Message</span>
             <textarea
-              rows={3}
+              rows={3} name="message" maxLength={4000} readOnly={sending}
               placeholder="Role details, project idea, or collaboration..."
               value={message}
               onChange={(e) => {
@@ -104,11 +130,15 @@ export default function ContactFormCard() {
             />
           </label>
 
-          {error && <p className="contact-form-error">{error}</p>}
+          <p className="contact-policy">
+            <a href="https://formsubmit.co/documentation" target="_blank" rel="noopener">FormSubmit</a> processes
+            your name, email and message and keeps submissions for 30 days. Or <a href={mail}>use your email app</a>.
+          </p>
+          {error && <p className="contact-form-error" role="alert">{error}</p>}
 
           <div className="contact-form-actions">
-            <button type="submit" className="contact-form-submit">
-              <span>Send Message</span>
+            <button type="submit" className="contact-form-submit" disabled={sending || delivery === "sent"}>
+              <span>{sending ? "Sending…" : delivery === "sent" ? "Submitted" : "Send Message"}</span>
               <span aria-hidden="true">→</span>
             </button>
 
@@ -125,9 +155,12 @@ export default function ContactFormCard() {
             </button>
           </div>
 
-          {status === "sent" && (
-            <p className="contact-form-status">
-              Mail draft opened for <strong>hitenborkar1406@gmail.com</strong> — or click Copy Draft above.
+          {delivery === "sent" && (
+            <p className="contact-form-status" role="status">Thank you. FormSubmit accepted your message.</p>
+          )}
+          {delivery === "uncertain" && (
+            <p className="contact-form-error" role="alert">
+              I couldn’t confirm delivery. Your draft is still here. Copy it or <a href={mail}>open it in your email app</a>.
             </p>
           )}
           {status === "copy-failed" && (

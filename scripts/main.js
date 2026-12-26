@@ -853,17 +853,17 @@
   var activity = JSON.parse(document.getElementById("activityData").textContent);
   var github = activity.github;
   var leetcode = activity.leetcode;
-  var start = Date.parse(activity.start);
+
   var dateFormat = new Intl.DateTimeFormat("en-US", {
     month: "short", day: "numeric", year: "numeric", timeZone: "UTC"
   });
-  var range = dateFormat.format(start) + " – " + dateFormat.format(Date.parse(activity.end));
+
   var submissions = leetcode.counts.reduce(function (sum, n) { return sum + n; }, 0);
 
   tabGh.querySelector(".activity-matrix-badge").textContent = github.total + " Activity";
   tabLc.querySelector(".activity-matrix-badge").textContent = leetcode.solved + " Solved";
 
-  function renderGrid(isLeetcode) {
+  function renderGrid(isLeetcode, start) {
     var counts = isLeetcode ? leetcode.counts : github.counts;
     var frag = document.createDocumentFragment();
     counts.forEach(function (count, index) {
@@ -911,7 +911,15 @@
     renderWeek(isLc ? leetcode.counts : github.counts, isLc ? "submission" : "contribution");
 
     if (tooltip) tooltip.classList.remove("is-visible");
-    renderGrid(isLc);
+    var dates = isLc ? leetcode : activity;
+    var start = Date.parse(dates.start);
+    var range = dateFormat.format(start) + " – " + dateFormat.format(Date.parse(dates.end));
+    if (isLc && leetcode.end !== leetcode.totalsDate) {
+      range += " · Solved total as of " + dateFormat.format(Date.parse(leetcode.totalsDate));
+      document.getElementById("activityWeekTotal").textContent =
+        document.getElementById("activityWeekTotal").textContent.replace("Last 7 days", "Week ending " + dateFormat.format(Date.parse(leetcode.end)));
+    }
+    renderGrid(isLc, start);
     caption.textContent = (isLc ? submissions + " submissions" : github.total + " contributions") + " · " + range;
     grid.setAttribute("aria-label", (isLc ? "LeetCode " : "GitHub ") + caption.textContent);
     metricTotal.textContent = isLc ? leetcode.solved : github.total;

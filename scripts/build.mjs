@@ -1,6 +1,7 @@
 import * as esbuild from 'esbuild';
 
 const ENTRIES = [
+  ['runtime', 'src/shared/runtime.js'],
   ['portfolio-intro', 'src/features/portfolio-intro/entry/portfolio-intro-entry.jsx'],
   ['traffic-wave', 'src/features/traffic-wave/entry/traffic-wave-entry.jsx'],
   ['hero-showcase', 'src/features/hero-showcase/entry/hero-showcase-entry.jsx'],
@@ -18,37 +19,29 @@ const ENTRIES = [
 
 const watch = process.argv.includes('--watch');
 
-async function main() {
-  if (watch) {
-    const contexts = await Promise.all(
-      ENTRIES.map(([name, entryPoint]) =>
-        esbuild.context({
-          entryPoints: [entryPoint],
-          bundle: true,
-          outfile: `assets/bundles/${name}.bundle.js`,
-          format: 'iife',
-          minify: false,
-        })
-      )
-    );
-    await Promise.all(contexts.map((ctx) => ctx.watch()));
-    console.log(`Watching ${ENTRIES.length} feature bundles...`);
-    return;
+// Standalone effects (including the 404 page) retain their own runtime.
+const sharedReact = {
+  name: 'shared-react',
+  setup(build) {
+    build.onResolve({ filter: /^(react|react-dom|react-dom\/client)$/ }, ({ path }) =>
+      ({ path, namespace: 'runtime' }));
+    build.onLoad({ filter: /.*/, namespace: 'runtime' }, ({ path }) =>
+      ({ contents: `module.exports = window.portfolioRuntime[${JSON.stringify(path)}]` }));
   }
+};
 
+async function main() {
   const started = Date.now();
-  await Promise.all(
-    ENTRIES.map(([name, entryPoint]) =>
-      esbuild.build({
-        entryPoints: [entryPoint],
-        bundle: true,
-        outfile: `assets/bundles/${name}.bundle.js`,
-        format: 'iife',
-        minify: true,
-      })
-    )
-  );
-  console.log(`Built ${ENTRIES.length} bundles into assets/bundles/ in ${Date.now() - started}ms.`);
+  await Promise.all(ENTRIES.map(async ([name, entry]) => {
+    const options = {
+      entryPoints: [entry], bundle: true, format: 'iife', minify: !watch,
+      outfile: `assets/bundles/${name}.bundle.js`,
+      plugins: ['runtime', 'sunset-velocity', 'traffic-wave'].includes(name) ? [] : [sharedReact],
+    };
+    if (watch) await (await esbuild.context(options)).watch();
+    else await esbuild.build(options);
+  }));
+  console.log(`${watch ? 'Watching' : 'Built'} ${ENTRIES.length} bundles in ${Date.now() - started}ms.`);
 }
 
 main().catch((err) => {
