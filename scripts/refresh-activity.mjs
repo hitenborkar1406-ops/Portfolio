@@ -68,7 +68,8 @@ async function leetQuery(fields) {
   });
   const result = await response.json();
   const user = result.data?.matchedUser;
-  assert.equal(user?.username, leetcodeUser, result.errors?.[0]?.message || "LeetCode profile unavailable");
+  if (!user) throw new Error(result.errors?.[0]?.message || "LeetCode profile unavailable");
+  assert.equal(user.username, leetcodeUser);
   return user;
 }
 

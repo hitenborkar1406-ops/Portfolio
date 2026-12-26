@@ -367,8 +367,21 @@ async function runReactComponentChecks() {
     runScript(dom, relBundle, errors);
   }
 
-  await flushMicrotasks(180);
   const { document } = dom.window;
+  // The independent React roots may commit in separate tasks on a busy runner.
+  const mounted = [
+    ".tubelight-nav__item", ".stack-spiral-stage canvas", ".study-links button",
+    ".hero-auth-card", ".ach-honor-tab", ".course-row", ".contact-form-card",
+    "#profilesStaggeredMount .profile-spotlight-card__chips",
+  ];
+  const deadline = Date.now() + 5000;
+  while (mounted.some(selector => !document.querySelector(selector)) && Date.now() < deadline) {
+    await flushMicrotasks(20);
+  }
+  assert.deepEqual(errors, []);
+  for (const selector of mounted) {
+    assert.ok(document.querySelector(selector), `Missing React content: ${selector}`);
+  }
 
   assert.equal(document.querySelector('.tubelight-nav__item[aria-current]'), null,
     "Landing on the hero must not mark Projects as the active section");
