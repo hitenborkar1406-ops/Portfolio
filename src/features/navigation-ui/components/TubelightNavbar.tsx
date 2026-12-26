@@ -18,7 +18,7 @@ interface TubelightNavbarProps {
 
 export function TubelightNavbar({ items, onOpenCommandMenu }: TubelightNavbarProps) {
   const shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
-  const [activeTab, setActiveTab] = useState(items[0]?.name ?? "Projects");
+  const [activeTab, setActiveTab] = useState("");
   const [lampRect, setLampRect] = useState<{ left: number; width: number } | null>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
@@ -27,7 +27,10 @@ export function TubelightNavbar({ items, onOpenCommandMenu }: TubelightNavbarPro
   const updateLamp = (tabName: string) => {
     const track = trackRef.current;
     const el = itemRefs.current[tabName];
-    if (!track || !el) return;
+    if (!track || !el) {
+      setLampRect(null);
+      return;
+    }
     const tr = track.getBoundingClientRect();
     const er = el.getBoundingClientRect();
     setLampRect({
@@ -64,17 +67,15 @@ export function TubelightNavbar({ items, onOpenCommandMenu }: TubelightNavbarPro
         for (const entry of entries) {
           if (entry.isIntersecting) {
             const matched = sectionItems.find((it) => it.sectionId === entry.target.id);
-            if (matched) setActiveTab(matched.name);
+            setActiveTab(matched?.name ?? "");
           }
         }
       },
       { rootMargin: "-35% 0px -50% 0px", threshold: 0.01 }
     );
 
-    sectionItems.forEach((it) => {
-      const el = it.sectionId ? document.getElementById(it.sectionId) : null;
-      if (el) observer.observe(el);
-    });
+    // The landing and contact sections have no tab in the track.
+    document.querySelectorAll("main > section[id]").forEach((el) => observer.observe(el));
 
     return () => observer.disconnect();
   }, [items]);
@@ -113,6 +114,7 @@ export function TubelightNavbar({ items, onOpenCommandMenu }: TubelightNavbarPro
                 if (!item.external) setActiveTab(item.name);
               }}
               className={`tubelight-nav__item ${isActive ? "is-active" : ""}`}
+              aria-current={isActive ? "location" : undefined}
               aria-label={item.name}
             >
               <span className="tubelight-nav__icon" aria-hidden="true">

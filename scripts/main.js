@@ -19,6 +19,13 @@
   var nav = document.querySelector('.nav');
   if (!nav) return;
 
+  // The ink transition mounts its live button on body during startup.
+  var controls = nav.querySelector('.nav__display-controls');
+  var theme = document.getElementById('theme-toggle');
+  if (controls && theme) controls.append(theme);
+
+  var intro = document.getElementById('portfolioIntroMount');
+  var backToTop = document.getElementById('backToTop');
   var lastY = window.pageYOffset || 0;
   var ticking = false;
 
@@ -26,11 +33,14 @@
     if (!ticking) {
       window.requestAnimationFrame(function () {
         var y = window.pageYOffset || 0;
-        nav.classList.toggle('nav--stuck', y > 40);
+        // Skipping the intro should land at the start of the navigation.
+        var contentY = y - (intro ? intro.offsetHeight : 0);
+        nav.classList.toggle('nav--stuck', contentY > 40);
+        backToTop?.classList.toggle('back-to-top--visible', contentY > 600);
 
-        if (y > 180 && y > lastY + 6) {
+        if (contentY > 180 && y > lastY + 6) {
           nav.classList.add('nav--hide');
-        } else if (y < lastY - 6 || y <= 50) {
+        } else if (y < lastY - 6 || contentY <= 50) {
           nav.classList.remove('nav--hide');
         }
 
@@ -278,7 +288,7 @@
       var maxScroll = root.scrollHeight - vh;
 
       /* ── Targets ── */
-      heroS.t = clamp(sy / heroH, 0, 1);
+      heroS.t = hero ? clamp((sy - hero.offsetTop) / heroH, 0, 1) : 0;
 
       heads.forEach(function (h) {
         var headTop = h.el.getBoundingClientRect().top;
@@ -460,21 +470,6 @@
     var mo = new MutationObserver(scanCreepyButtons);
     mo.observe(navMount, { childList: true, subtree: true });
   }
-})();
-
-/* ── Back-to-top visibility ────────────────────────── */
-(function () {
-  var btn = document.getElementById('backToTop');
-  if (!btn) return;
-
-  var visible = false;
-  window.addEventListener('scroll', function () {
-    var show = window.scrollY > 600;
-    if (show !== visible) {
-      visible = show;
-      btn.classList.toggle('back-to-top--visible', show);
-    }
-  }, { passive: true });
 })();
 
 /* ── Social Flip Button Mobile Touch Support ───────── */
@@ -815,20 +810,21 @@
 
 /* ── Ambient Spotlight Cursor Follower (Modern Web Guidance) ──────── */
 (function initAmbientSpotlight() {
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var motion = window.matchMedia('(prefers-reduced-motion: reduce), (hover: none)');
   var spotlight = document.getElementById('ambientSpotlight');
+  var toggle = document.getElementById('ambientToggle');
   if (!spotlight) return;
   var ticking = false;
   var lastX = window.innerWidth / 2;
   var lastY = window.innerHeight * 0.3;
 
   window.addEventListener('pointermove', function(e) {
+    if (motion.matches || toggle?.dataset.paused === 'true') return;
     lastX = e.clientX;
     lastY = e.clientY;
     if (!ticking) {
       window.requestAnimationFrame(function() {
-        spotlight.style.setProperty('--mouse-x', lastX + 'px');
-        spotlight.style.setProperty('--mouse-y', lastY + 'px');
+        spotlight.style.transform = 'translate3d(' + lastX + 'px,' + lastY + 'px,0)';
         ticking = false;
       });
       ticking = true;

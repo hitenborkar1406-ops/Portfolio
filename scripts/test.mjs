@@ -209,6 +209,8 @@ async function runMainAndVendorDomChecks() {
   runScript(dom, "scripts/main.js", errors);
 
   const { document } = dom.window;
+  assert.ok(document.querySelector(".nav__display-controls #theme-toggle"),
+    "The ink theme script must leave the working theme control in the navigation");
 
   // Verify Activity Matrix rendered cells & tooltip clamping.
   const cells = document.querySelectorAll("#activityMatrixGrid .activity-matrix-cell");
@@ -271,6 +273,65 @@ async function runMainAndVendorDomChecks() {
   dom.window.close();
 }
 
+function runBackgroundChecks() {
+  const dom = createDomWithPolyfills(readText("index.html"));
+  const { window } = dom;
+  const { document } = window;
+  const canvas = document.getElementById("ambientCurrent");
+  const toggle = document.getElementById("ambientToggle");
+  const errors = [];
+  assert.ok(document.querySelector('script[src^="scripts/background.js"]'));
+  assert.ok(canvas.closest('[aria-hidden="true"]'));
+  assert.ok(!toggle.closest('[aria-hidden="true"]'));
+
+  const getContext = canvas.getContext;
+  canvas.getContext = () => null;
+  runScript(dom, "scripts/background.js", errors);
+  assert.ok(toggle.hidden, "No playback control when canvas is unavailable");
+  assert.ok(!document.documentElement.classList.contains("has-current"));
+  canvas.getContext = getContext;
+
+  // Drive visibility and frames explicitly so the test needs no real clock.
+  const intersections = new Map();
+  window.IntersectionObserver = class {
+    constructor(callback) { this.callback = callback; }
+    observe(node) { intersections.set(node.id, this.callback); }
+  };
+  let nextFrame = null;
+  window.requestAnimationFrame = (callback) => { nextFrame = callback; return 1; };
+  window.cancelAnimationFrame = () => { nextFrame = null; };
+  window.matchMedia = (query) => ({
+    matches: query.includes("prefers-reduced-motion"), addEventListener() {}
+  });
+  Object.defineProperty(canvas, "clientWidth", { value: 390 });
+  Object.defineProperty(canvas, "clientHeight", { value: 844 });
+  runScript(dom, "scripts/background.js", errors);
+  assert.deepEqual(errors, []);
+  assert.equal(nextFrame, null, "Do not draw during the intro");
+  const mainVisible = intersections.get("mainContent");
+  const heroVisible = intersections.get("hero");
+  mainVisible([{ isIntersecting: true }]);
+  heroVisible([{ intersectionRatio: 0.8 }]);
+  assert.ok(canvas.classList.contains("is-hero"));
+  assert.equal(toggle.hidden, false);
+  assert.equal(toggle.getAttribute("aria-label"), "Play background animation");
+  nextFrame(100);
+  assert.equal(canvas.width, 390);
+  assert.equal(nextFrame, null, "Reduced motion should render one still frame");
+  toggle.click();
+  assert.equal(toggle.getAttribute("aria-label"), "Pause background animation");
+  nextFrame(150);
+  assert.ok(nextFrame, "Playing should keep drawing");
+  toggle.click();
+  assert.equal(nextFrame, null);
+  toggle.click();
+  heroVisible([{ intersectionRatio: 0 }]);
+  assert.ok(!canvas.classList.contains("is-hero"));
+  mainVisible([{ isIntersecting: false }]);
+  assert.equal(nextFrame, null);
+  dom.window.close();
+}
+
 async function runReactComponentChecks() {
   const html = readText("index.html");
   const dom = createDomWithPolyfills(html, "http://localhost/index.html");
@@ -293,6 +354,8 @@ async function runReactComponentChecks() {
   await flushMicrotasks(60);
   const { document } = dom.window;
 
+  assert.equal(document.querySelector('.tubelight-nav__item[aria-current]'), null,
+    "Landing on the hero must not mark Projects as the active section");
   const { github, leetcode } = JSON.parse(document.getElementById("activityData").textContent);
   const profiles = document.getElementById("profilesStaggeredMount").textContent;
   assert.ok(profiles.includes(`${github.total} Contribs`));
@@ -428,6 +491,7 @@ async function main() {
   const tests = [
     ["Static HTML & asset integrity", runStaticChecks],
     ["Core scripts & DOM behaviors (index.html)", runMainAndVendorDomChecks],
+    ["Live background visibility, reduced motion and playback", runBackgroundChecks],
     ["Interactive React components (JSDOM)", runReactComponentChecks],
     ["404 page links & script safety", runNotFoundCheck],
   ];

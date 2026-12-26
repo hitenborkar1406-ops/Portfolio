@@ -47,7 +47,7 @@
 
   <link rel="stylesheet" href="styles/tokens.css?v=3914b5f-type1">
   <link rel="stylesheet" href="styles/base.css?v=2.3.4">
-  <link rel="stylesheet" href="styles/style.css?v=3914b5f-type1">
+  <link rel="stylesheet" href="styles/style.css?v=20261226-1">
   <link rel="stylesheet" href="assets/bundles/portfolio-intro.bundle.css?v=3914b5f-type1">
 </head>
 <body>
@@ -56,8 +56,7 @@
 
   <!-- Portfolio Ambient Background System -->
   <div class="portfolio-ambient-bg" id="portfolioAmbientBg" aria-hidden="true">
-    <div class="portfolio-ambient-bg__aurora-top"></div>
-    <div class="portfolio-ambient-bg__aurora-side"></div>
+    <canvas class="portfolio-ambient-bg__current" id="ambientCurrent"></canvas>
     <div class="portfolio-ambient-bg__spotlight" id="ambientSpotlight"></div>
     <div class="portfolio-ambient-bg__grid"></div>
     <div class="portfolio-ambient-bg__noise"></div>
@@ -89,6 +88,25 @@
         <span class="brand-monogram">HB</span>
         <span class="brand-dot"></span>
       </a>
+
+      <div class="nav__display-controls">
+        <button class="scene-toggle ambient-toggle" id="ambientToggle" type="button" aria-label="Pause background animation" hidden></button>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" data-ink-live>
+          <svg class="theme-toggle__icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path class="theme-toggle__body" d="M12 7a5 5 0 1 1 0 10a5 5 0 1 1 0-10z" />
+            <g class="theme-toggle__rays">
+              <line x1="12" y1="1.5" x2="12" y2="3.5" />
+              <line x1="12" y1="20.5" x2="12" y2="22.5" />
+              <line x1="1.5" y1="12" x2="3.5" y2="12" />
+              <line x1="20.5" y1="12" x2="22.5" y2="12" />
+              <line x1="4.58" y1="4.58" x2="6" y2="6" />
+              <line x1="18" y1="18" x2="19.42" y2="19.42" />
+              <line x1="4.58" y1="19.42" x2="6" y2="18" />
+              <line x1="18" y1="6" x2="19.42" y2="4.58" />
+            </g>
+          </svg>
+        </button>
+      </div>
 
       <!-- Tubelight Navbar + Command Menu + Floating Dock -->
       <div id="tubelightNavMount" class="tubelight-nav-mount"></div>
@@ -649,25 +667,10 @@
     </svg>
   </a>
 
-  <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" data-ink-live>
-    <svg class="theme-toggle__icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-      <path class="theme-toggle__body" d="M12 7a5 5 0 1 1 0 10a5 5 0 1 1 0-10z" />
-      <g class="theme-toggle__rays">
-        <line x1="12" y1="1.5" x2="12" y2="3.5" />
-        <line x1="12" y1="20.5" x2="12" y2="22.5" />
-        <line x1="1.5" y1="12" x2="3.5" y2="12" />
-        <line x1="20.5" y1="12" x2="22.5" y2="12" />
-        <line x1="4.58" y1="4.58" x2="6" y2="6" />
-        <line x1="18" y1="18" x2="19.42" y2="19.42" />
-        <line x1="4.58" y1="19.42" x2="6" y2="18" />
-        <line x1="18" y1="6" x2="19.42" y2="4.58" />
-      </g>
-    </svg>
-  </button>
-
   <script src="assets/vendor/ink-theme.js?v=6" defer></script>
   <script src="assets/vendor/qrcode.min.js" defer></script>
-  <script src="scripts/main.js?v=20261221" defer></script>
+  <script src="scripts/main.js?v=20261226-1" defer></script>
+  <script src="scripts/background.js?v=20261226-1" defer></script>
   <script src="assets/bundles/portfolio-intro.bundle.js?v=3914b5f-type1" defer></script>
   <script src="assets/bundles/projects-bookshelf.bundle.js?v=3914b5f-type1" defer></script>
   <script src="assets/bundles/stack-spiral.bundle.js?v=1.1.0" defer></script>
@@ -678,7 +681,7 @@
   <script src="assets/bundles/about-interactive.bundle.js?v=3914b5f-type1" defer></script>
   <script src="assets/bundles/contact-fx.bundle.js?v=3914b5f-type1" defer></script>
   <script src="assets/bundles/achievements-fx.bundle.js?v=3914b5f-type1" defer></script>
-  <script src="assets/bundles/navigation-ui.bundle.js?v=20261221" defer></script>
+  <script src="assets/bundles/navigation-ui.bundle.js?v=20261226-1" defer></script>
   <script src="assets/vendor/ribbon-cursor.js?v=2.1.0" defer></script>
   <script>
     (function () {

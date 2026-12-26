@@ -48,6 +48,8 @@ The charts use the same Sunday-aligned weeks as GitHub. LeetCode cells count sub
 
 ## Interactive components
 
-The hero uses static map contours behind the portrait. The optional `traffic-wave` bundle is built separately and is no longer loaded by the page. The About section uses Originkit Plexus Network Spin and a CSS adaptation of Hover Image Reveal with original course diagrams. The network animation pauses offscreen and starts paused when visitors request reduced motion.
+The live background in `scripts/background.js` draws gold and blue strands on a single 2D canvas. It fades behind the project sections and stops when the tab is hidden or the portfolio is offscreen. The pause button sits beside the theme switch. Reduced motion starts with a still frame, and static map contours appear when canvas is unavailable. The optional `traffic-wave` bundle is built separately and is no longer loaded by the page.
+
+The About section uses Originkit Plexus Network Spin and a CSS adaptation of Hover Image Reveal with original course diagrams. The network animation pauses offscreen and starts paused when visitors request reduced motion.
 
 The glass shortcut opens the command menu with a click, Ctrl+K or ⌘K. The profile dashboard uses panel styling and keyboard tabs adapted from [Tallyfold by Illos](THIRD_PARTY/Tallyfold.md). Its seven bars show daily counts for the final week of the current snapshot, from oldest to newest.
