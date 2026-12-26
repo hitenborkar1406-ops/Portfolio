@@ -86,6 +86,7 @@ export interface MeadowSundownProps {
 	style?: CSSProperties
 	modeProgress?: number
 	onModeChange?: (mode: number, target: number) => void
+	onVehicleTap?: () => void
 }
 
 const REF_W = 1200
@@ -414,7 +415,7 @@ vec3 lp = i == 0 ? uHead.xyz : uHead2.xyz;
 vec3 hd = normalize(i == 0 ? uHeadDir : uHeadDir2);
 vec3 L = lp - wp; float d = length(L); L /= d;
 float ca = dot(-L, hd);
-float cone = smoothstep(0.9781, 0.9976, ca);
+float cone = smoothstep(uTurnout > 0.5 ? 0.938 : 0.9781, 0.9976, ca);
 float reach = RS(15.0, 9.0, d);
 c += alb*uHeadCol*cone*reach*uHead.w/(0.6 + d*d*0.06)*(0.4 + 0.6*max(dot(N, L), 0.0));
 }
@@ -431,7 +432,7 @@ if (uTurnout > 0.5) {
 vec2 fwd = normalize(uHeadDir.xz + uHeadDir2.xz + vec2(0.0, 1e-4));
 vec2 rgt = vec2(fwd.y, -fwd.x);
 vec2 rel = wp.xz - uVanPos.xy;
-vec2 q = abs(vec2(dot(rel, rgt), dot(rel, fwd))) - vec2(0.86, 2.24);
+vec2 q = abs(vec2(dot(rel, rgt), dot(rel, fwd))) - vec2(0.87, 2.18)*(uVanPos.z/2.964);
 float boxd = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
 return 1.0 - min(0.92, uVanPos.w*1.35)*RS(0.75, -0.08, boxd);
 }
@@ -446,7 +447,7 @@ vec2 rel = xz - uVanPos.xy;
 float dx = dot(rel, rgt);
 float dz = dot(rel, fwd);
 float n = textureLod(uNoise, xz*0.13, 0.0).r - 0.5;
-float ell = length(vec2(dx/2.55, (dz - 0.15)/3.85)) + n*0.2;
+float ell = length(vec2(dx/2.75, (dz - 0.15)/4.02)) + n*0.2;
 return 1.0 - smoothstep(0.70, 1.10, ell);
 }
 vec3 sunLight(vec3 alb, vec3 N, vec3 V, float sh, float rough, float trans, vec3 tcol){
@@ -725,6 +726,11 @@ vec3 Hs = normalize(uSunDir + V);
 float gl = step(0.9965, h)*pow(max(dot(N, Hs), 0.0), 3.0)*(1.0 - smoothstep(6.0, 30.0, dist));
 c += uSunCol*sh*gl*sn*6.0;
 }
+if (uTurnout > 0.5) {
+  float vicinity = 1.0 - smoothstep(2.0,11.0,length(vWP.xz - uVanPos.xy));
+  vec3 bounce = mix(vec3(0.106,0.091,0.076),vec3(0.095,0.116,0.15),uNight);
+  c += bounce*vicinity*vanShade(vWP)*(0.80 + 0.4*n2);
+}
 c += vanLights(alb, N, vWP);
 c = mix(c, fogColor(-V), fogAmount(vWP));
 gl_FragColor = vec4(c, 1.0);
@@ -836,6 +842,10 @@ c += alb*(1.0/PI)*shIrr(normalize(Nr + vec3(0.0, 0.7, 0.0)))*ao;
 if (uWet > 0.01) {
 float fr = 0.03 + 0.97*pow(1.0 - abs(dot(Nr, V)), 5.0);
 c += uSkyAvg*fr*uWet*0.22*ao;
+}
+if (uTurnout > 0.5) {
+  float verge = 1.0 - smoothstep(3.0,11.0,length(vWP.xz - uVanPos.xy));
+  c += (vec3(0.073,0.083,0.095) + 0.45*alb)*verge*ao;
 }
 c += vanLights(alb*mix(0.5, 1.0, t), Nl, vWP);
 c = mix(c, vFogC, vFogF);
@@ -1296,15 +1306,51 @@ float aoHi = uGlow < 0.5 ? 0.78 : 0.95;
 float ao = mix(aoMin, 1.0, smoothstep(0.16, aoHi, L.y));
 vec3 c = sunLight(alb, N, V, sh, rough, 0.0, vec3(0.0)) + alb*(1.0/PI)*shIrr(N)*ao;
 float fr = 0.04 + 0.96*pow(1.0 - max(dot(N, V), 0.0), 5.0);
-if (uGlow < 0.5 && vP > 0.5) {
-vec3 envR = reflect(-V, N);
-vec3 skyRefl = envR.y >= -0.02 ? min(skyRad(normalize(vec3(envR.x, max(envR.y, 0.015), envR.z))), vec3(2.8)) : fogColor(envR)*0.22;
-float reflAmt = (vP > 5.5 && vP < 7.5) ? 0.65 : (vP > 3.5 && vP < 4.5) ? 0.22 : (vP > 1.5 && vP < 3.5) ? 0.52 : 0.08;
-c += skyRefl*fr*reflAmt;
+if (uTurnout > 0.5) {
+// The parked coupe is backlit throughout the sunset. Approximate the sky,
+// the dark tree line and the warm road in the clear coat's reflection.
+vec3 R = reflect(-V, N);
+vec3 sky = min(skyRad(normalize(vec3(R.x, max(R.y, 0.025), R.z))), vec3(2.8));
+float horizon = 0.07 + 0.035*sin(9.0*R.x + 5.0*R.z);
+float openSky = smoothstep(horizon - 0.04, horizon + 0.08, R.y);
+float dusk = 1.0 - smoothstep(0.0, 0.12, uSunDir.y);
+vec3 rim = mix(vec3(1.0, 0.82, 0.62), vec3(0.56, 0.74, 1.0), uNight);
+vec3 ground = vec3(0.075, 0.061, 0.048)*(1.0 - 0.6*uNight);
+vec3 env = mix(ground, sky + vec3(0.20,0.28,0.42), openSky);
+float stripe = exp(-abs(R.y - horizon - 0.09)*14.0);
+env += rim*stripe*0.9;
+float edge = pow(1.0 - clamp(dot(N,V),0.0,1.0), 3.0);
+float fill = 0.54 + 0.20*max(0.0, N.y) + 0.20*dusk;
 if (vP > 5.5 && vP < 7.5) {
-c += sunLight(vec3(0.0), N, V, sh, 0.055, 0.0, vec3(0.0))*0.45;
-vec3 warmBounce = uFogTint*0.035*ao*max(0.25, 1.0 - max(N.y, 0.0));
-c += alb*warmBounce;
+  // Candy-red base, with a darker lower door and a clear specular shoulder.
+  float shoulder = smoothstep(0.50,0.87,L.y);
+  c += alb*fill*(0.39 + 0.48*shoulder)*ao;
+  c += alb*0.17*openSky;
+  // A grazing reflection follows the shoulder and curves over each arch.
+  float arch = exp(-pow(abs(abs(L.z)-1.42)*2.2, 2.0));
+  float crease = 0.72 + 0.066*arch - 0.02*L.z;
+  float side = smoothstep(0.69,0.83,abs(L.x))*(1.0 - smoothstep(1.75,2.12,abs(L.z)));
+  c += (rim*0.14 + alb*0.24)*exp(-abs(L.y-crease)*66.0)*side;
+  c += rim*0.115*side*exp(-abs(L.y-0.28)*20.0);
+
+  c += env*(0.046 + 0.47*fr);
+  c += rim*edge*0.24;
+} else if (win > 0.5) {
+  // Tinted glass follows the sky, independent of the paint and the lamps.
+  c = vec3(0.022,0.038,0.070) + env*(0.115 + fr*0.42);
+  float band = smoothstep(0.10,0.55,R.y)*(1.0-smoothstep(0.55,0.63,R.y));
+  c += rim*(0.06*band + 0.085*smoothstep(0.97,1.38,L.y));
+  win = 0.0;
+} else if (vP > 1.5 && vP < 2.5) {
+  c = c*0.5 + vec3(0.19,0.20,0.22) + env*0.34 + rim*edge*0.22;
+} else if (vP > 9.5 && vP < 10.5) {
+  c += alb*1.1;
+} else if (vP > 10.5) {
+  c += vec3(0.10,0.115,0.135) + env*0.09;
+} else {
+  c += env*(0.024 + fr*0.12)*ao + alb*0.20;
+  c += vec3(0.050,0.055,0.065)*smoothstep(0.02,0.35,L.y);
+  if (vP < 1.5) c += vec3(0.041,0.044,0.05)*smoothstep(0.0,0.34,L.y);
 }
 } else {
 float reflAmt = vP < 0.5 ? 0.25 : (vP > 5.5 && vP < 7.5 ? 0.58 : (vP > 1.5 && vP < 3.5 ? 0.45 : 0.12));
@@ -1330,7 +1376,7 @@ uniform float uOn; uniform vec3 uCol; varying float vT; varying vec3 vWP; varyin
 void main(){
 vec3 V = normalize(cameraPosition - vWP);
 float edge = pow(abs(dot(normalize(vN), V)), 1.6);
-float a = uOn*edge*(pow(1.0 - vT, 2.2)*0.26 + exp(-vT*14.0)*0.5)*smoothstep(0.0, 0.015, vT);
+float a = (uTurnout > 0.5 ? 0.36 : 1.0)*uOn*edge*(pow(1.0 - vT, 2.2)*0.26 + exp(-vT*14.0)*0.5)*smoothstep(0.0, 0.015, vT);
 gl_FragColor = vec4(uCol*a, 1.0);
 }`
 const BIRD_VERT = `
@@ -1884,16 +1930,16 @@ function buildCar() {
 		const yT = yBeltAt(z)
 		const y = lerp(yBot, yT, t)
 		const wb = widthBaseAt(z)
-		const doorEnv = Math.exp(-Math.pow(z / 0.68, 2)) * sstep(0.95, 0.65, Math.abs(z - 1.42)) * sstep(0.95, 0.65, Math.abs(z + 1.42))
+		const doorEnv = Math.exp(-Math.pow(z / 0.68, 2)) * sstep(1.04, 0.68, Math.abs(z))
 		const fArchEnv = Math.exp(-Math.pow((z - 1.42) / 0.46, 2))
 		const rArchEnv = Math.exp(-Math.pow((z + 1.42) / 0.50, 2))
-		const archProud = (0.022 * fArchEnv + 0.026 * rArchEnv) * sstep(0.0, 0.25, t) * sstep(0.85, 0.35, t)
+		const archProud = (0.050 * fArchEnv + 0.057 * rArchEnv) * sstep(0.86, 0.02, t)
 
 		let off = 0
 		if (t < 0.76) {
 			const u = t / 0.76
 			// Bottom rocker tuck-in rising smoothly into side surface + undercut door cove
-			off = -0.052 * Math.pow(1 - u, 1.8) + archProud - 0.026 * doorEnv * Math.sin(Math.PI * clamp((u - 0.08) / 0.65, 0, 1))
+			off = -0.052 * Math.pow(1 - u, 1.8) + archProud - 0.038 * doorEnv * Math.sin(Math.PI * clamp((u - 0.08) / 0.65, 0, 1))
 		} else {
 			// Crisp shoulder tumblehome crease from crease line (0.76) up to beltline (1.0)
 			const u = (t - 0.76) / 0.24
@@ -1907,15 +1953,15 @@ function buildCar() {
 	for (const z of [-2.26, -2.18, -2.06, -1.94, -1.86]) {
 		stations.push({ z, yBot: lerp(0.24, 0.175, sstep(-2.26, -1.83, z)), arch: false })
 	}
-	for (let k = 0; k <= 14; k++) {
-		const a = (k / 14) * Math.PI
+	for (let k = 0; k <= 24; k++) {
+		const a = (k / 24) * Math.PI
 		stations.push({ z: -1.42 - 0.41 * Math.cos(a), yBot: 0.175 + 0.560 * Math.pow(Math.sin(a), 0.80), arch: true })
 	}
 	for (const z of [-0.90, -0.70, -0.45, -0.20, 0.05, 0.30, 0.55, 0.80, 0.94]) {
 		stations.push({ z, yBot: 0.170, arch: false })
 	}
-	for (let k = 0; k <= 14; k++) {
-		const a = (k / 14) * Math.PI
+	for (let k = 0; k <= 24; k++) {
+		const a = (k / 24) * Math.PI
 		stations.push({ z: 1.42 - 0.40 * Math.cos(a), yBot: 0.170 + 0.555 * Math.pow(Math.sin(a), 0.80), arch: true })
 	}
 	for (const z of [1.89, 1.98, 2.08, 2.18, 2.26]) {
@@ -1964,7 +2010,7 @@ function buildCar() {
 			const R = wz < 0 ? 0.41 : 0.40
 			const hA = wz < 0 ? 0.560 : 0.555
 			const y0 = wz < 0 ? 0.175 : 0.170
-			makeGrid(16, 2, (u, v) => {
+			makeGrid(24, 2, (u, v) => {
 				const a = u * Math.PI
 				const z = wz - R * Math.cos(a)
 				const y = y0 + hA * Math.pow(Math.sin(a), 0.80)
@@ -1989,11 +2035,11 @@ function buildCar() {
 		const zS = lerp(0.68, 2.26, v)
 		const wEdge = xBeltAt(zS)
 		const x = su * wEdge
-		const z = lerp(0.68, zNoseTip(Math.abs(x)), v)
+		const z = zS + (zNoseTip(Math.abs(x)) - 2.26) * v * (1 - Math.pow(su, 8))
 		const yEdge = yBeltAt(zS)
 		const crown = (1 - su * su) * lerp(0.052, 0.014, v)
-		const powerdome = 0.024 * Math.exp(-Math.pow(su / 0.28, 2)) * Math.sin(Math.PI * clamp(v * 0.92, 0, 1))
-		const ventGroove = -0.008 * Math.exp(-Math.pow((Math.abs(su) - 0.36) / 0.08, 2)) * Math.sin(Math.PI * clamp(v, 0, 1))
+		const powerdome = 0.037 * Math.exp(-Math.pow(su / 0.28, 2)) * Math.sin(Math.PI * clamp(v * 0.92, 0, 1))
+		const ventGroove = -0.016 * Math.exp(-Math.pow((Math.abs(su) - 0.36) / 0.08, 2)) * Math.sin(Math.PI * clamp(v, 0, 1))
 		let y = yEdge + crown + powerdome + ventGroove
 		// Smooth rounded leading nose curve dropping cleanly to headlight eyebrow & kidney bridge
 		if (v > 0.85) {
@@ -2012,7 +2058,7 @@ function buildCar() {
 		return [x, y, z]
 	}, [0, 0, 1], 4)
 
-	// Center vertical yellow spine reaching cleanly up to meet hood nose bridge
+	// Painted divider between the two grille openings
 	makeGrid(6, 12, (u, v) => {
 		const x = (u * 2 - 1) * 0.028
 		const y = lerp(0.18, 0.648, v)
@@ -2077,8 +2123,8 @@ function buildCar() {
 			const yS = 0.258 + sl * 0.057
 			makeGrid(6, 2, (u, v) => {
 				const ax = lerp(0.032, 0.238, u)
-				return [sx * ax, yS + (v - 0.5) * 0.014, zNoseTip(ax) - 0.008 + (1 - Math.abs(v - 0.5) * 2) * 0.014]
-			}, [0, 0.2, 1], 4)
+				return [sx * ax, yS + (v - 0.5) * 0.023, zNoseTip(ax) - 0.008 + (1 - Math.abs(v - 0.5) * 2) * 0.014]
+			}, [0, 0.2, 1], 11)
 		}
 		makeGrid(8, 2, (u, v) => {
 			const ax = lerp(0.025, 0.250, u)
@@ -2104,23 +2150,26 @@ function buildCar() {
 			return [sx * ax, y, z]
 		}, [sx * 0.2, 0.35, 1], 6)
 
-		// Crisp BMW double-L DRL LED signatures + twin projector orbs protruding proud of dark housing
-		for (const [drlOff, wStart, wEnd] of [[-0.016, 0.295, 0.695], [0.010, 0.33, 0.67]] as [number, number, number][]) {
-			makeGrid(10, 2, (u, v) => {
-				const ax = lerp(wStart, wEnd, u)
-				const t = clamp((ax - 0.275) / 0.47, 0, 1)
-				const yC = lerp(0.578, 0.614, t) + drlOff
-				const y = yC + (v - 0.5) * 0.012
-				const z = zNoseTip(ax) + 0.014 - 0.036 * Math.pow(t, 1.8)
-				return [sx * ax, y, z]
-			}, [sx * 0.35, 0.1, 1], 3)
+		// A pair of hooked light guides follow the lens curvature. The
+		// inner edge is set forward so it clears the bumper in profile.
+		const lensZ = (x: number) => zNoseTip(x) + 0.020 - 0.036*Math.pow((x - 0.275)/0.45, 1.8)
+		for (const x0 of [0.305, 0.502]) {
+			const y0 = 0.555 + 0.058*(x0 - 0.305)
+			makeGrid(12, 1, (u, v) => {
+				const ax = x0 + u*0.181
+				const y = y0 + 0.013*u + 0.039*sstep(0.68,1,u) + 0.016*v
+				return [sx*ax, y, lensZ(ax)]
+			}, [sx*0.35, 0, 1], 3)
+			const px = x0 + 0.069
+			const lens = new THREE.SphereGeometry(0.021, 12, 6)
+			add(lens, 3, sx*px, y0 + 0.036, lensZ(px) - 0.009)
 		}
-		for (const px of [0.39, 0.56]) {
-			const t = (px - 0.275) / 0.47
-			const lens = new THREE.CylinderGeometry(0.022, 0.022, 0.014, 14)
-			lens.rotateX(Math.PI / 2)
-			add(lens, 2, sx * px, lerp(0.582, 0.614, t), zNoseTip(px) + 0.010 - 0.032 * Math.pow(t, 1.8))
-		}
+		// The diagonal outer intake blade catches a narrow reflection.
+		makeGrid(2, 6, (u,v) => {
+			const ax = 0.57 + 0.11*v + 0.033*u
+			return [sx*ax, 0.20 + v*0.232, zNoseTip(ax) + 0.009 + 0.012*u]
+		}, [sx*0.6,0,1], 6)
+
 	}
 
 	// Compact crisp BMW emblem above center spine
@@ -2130,6 +2179,16 @@ function buildCar() {
 	const badgeCore = new THREE.CylinderGeometry(0.015, 0.015, 0.010, 16)
 	badgeCore.rotateX(Math.PI * 0.42)
 	add(badgeCore, 2, 0, 0.625, 2.417)
+
+	// Inset front plate with a raised HB monogram. Merge it with the car
+	// to keep the trim and lettering in the same draw call.
+	add(roundBox(0.39,0.126,0.025,0.009),4,0,0.365,2.435)
+	const stroke = (x: number, y: number, w: number, h: number) =>
+		add(new THREE.BoxGeometry(w,h,0.006),10,x,0.365+y,2.45)
+	for (const x of [-0.078,-0.023,0.010]) stroke(x,0,0.014,0.081)
+	stroke(-0.05,0,0.05,0.013)
+	for (const y of [-0.034,0,0.034]) stroke(0.039,y,0.056,0.013)
+	for (const y of [-0.017,0.017]) stroke(0.071,y,0.014,0.026)
 
 	// Carbon front splitter wrapping clean under nose
 	makeGrid(24, 4, (u, v) => {
@@ -2155,16 +2214,17 @@ function buildCar() {
 	const Y_ROOF_PEAK = 1.385
 
 	const roofYAt = (z: number) => {
+		// The side rails share the actual windshield and rear glass edges.
 		if (z > Z_WF_TOP) {
-			const t = sstep(Z_WF_TOP, Z_COWL, z)
-			return lerp(Y_ROOF_PEAK - 0.025, yBeltAt(Z_COWL) + 0.042, Math.pow(t, 1.15))
+			const t = (z - Z_WF_TOP)/(Z_COWL - Z_WF_TOP)
+			return lerp(Y_ROOF_PEAK - 0.040, yBeltAt(Z_COWL), t) + 0.016*Math.sin(Math.PI*t) + 0.032
 		}
-		if (z >= Z_RF_BACK) {
-			const u = (z - Z_RF_BACK) / (Z_WF_TOP - Z_RF_BACK) // 0 rear -> 1 front
-			return Y_ROOF_PEAK - 0.025 * Math.pow((u - 0.38) / 0.62, 2)
+		if (z < Z_RF_BACK) {
+			const t = (Z_RF_BACK - z)/(Z_RF_BACK - Z_TRUNK_IN)
+			return lerp(Y_ROOF_PEAK - 0.018, yBeltAt(Z_TRUNK_IN), t) + 0.014*Math.sin(Math.PI*t) + 0.032
 		}
-		const t = sstep(Z_RF_BACK, Z_TRUNK_IN, z)
-		return lerp(Y_ROOF_PEAK - 0.032, yBeltAt(Z_TRUNK_IN) + 0.028, Math.pow(t, 1.05))
+		const t = (z - Z_RF_BACK)/(Z_WF_TOP - Z_RF_BACK)
+		return Y_ROOF_PEAK - 0.008*t + 0.021*Math.sin(Math.PI*t)
 	}
 
 	const cabHalfWAt = (z: number) => {
@@ -2181,7 +2241,7 @@ function buildCar() {
 		const y = lerp(yBeltAt(Z_COWL), Y_ROOF_PEAK - 0.040, v) + (1 - su * su) * lerp(0.052, 0.038, v) + 0.016 * Math.sin(Math.PI * v)
 		return [x, y - inset, z - inset * 0.8]
 	}
-	makeGrid(16, 12, (u, v) => evalWindshield((u * 2 - 1) * 0.90, v, 0.010), [0, 0.8, 0.6], 8)
+	makeGrid(16, 12, (u, v) => evalWindshield((u * 2 - 1) * 0.90, v, 0.002), [0, 0.8, 0.6], 8)
 	for (const sx of [-1, 1]) {
 		makeGrid(3, 12, (u, v) => evalWindshield(sx * lerp(0.90, 1.01, u), v, 0), [sx * 0.3, 0.8, 0.6], 6)
 	}
@@ -2220,7 +2280,7 @@ function buildCar() {
 		const z = lerp(Z_RF_BACK, Z_TRUNK_IN, v)
 		const halfW = cabHalfWAt(z)
 		const x = su * halfW
-		const y = lerp(roofYAt(Z_RF_BACK) - 0.034, yBeltAt(Z_TRUNK_IN), v) + (1 - su * su) * lerp(0.034, 0.028, v) + 0.014 * Math.sin(Math.PI * v)
+		const y = lerp(roofYAt(Z_RF_BACK) - 0.032, yBeltAt(Z_TRUNK_IN), v) + (1 - su * su) * lerp(0.034, 0.028, v) + 0.014 * Math.sin(Math.PI * v)
 		return [x, y - inset, z + inset * 0.6]
 	}
 	makeGrid(16, 12, (u, v) => evalFastback((u * 2 - 1) * 0.72, v, 0.012), [0, 0.85, -0.5], 8)
@@ -2228,50 +2288,35 @@ function buildCar() {
 		makeGrid(4, 12, (u, v) => evalFastback(sx * lerp(0.72, 1.00, u), v, 0), [sx * 0.35, 0.85, -0.4], 6)
 	}
 
-	// Side DLO Window Glass following the exact continuous roofYAt/cabHalfWAt arch!
+	// A continuous curved window surface runs from the waist to the roof.
+	// Split the side glass at the B pillar without letting it project through the glass.
 	for (const sx of [-1, 1]) {
-		makeGrid(22, 6, (u, v) => {
-			const zBot = lerp(Z_COWL - 0.04, -1.46, u)
-			let zTop = 0
-			if (u < 0.30) zTop = lerp(Z_COWL - 0.04, Z_WF_TOP, u / 0.30)
-			else if (u < 0.72) zTop = lerp(Z_WF_TOP, Z_RF_BACK, (u - 0.30) / 0.42)
-			else zTop = lerp(Z_RF_BACK, -1.46, (u - 0.72) / 0.28)
-			const yTop = roofYAt(zTop) - 0.042
-			const xTop = sx * (cabHalfWAt(zTop) - 0.026)
-			const xBot = sx * (xBeltAt(zBot) - 0.014)
-			const yBot = yBeltAt(zBot)
-			return [lerp(xBot, xTop, v), lerp(yBot, yTop, v), lerp(zBot, zTop, v)]
-		}, [sx, 0.35, 0], 8)
-
-		// Painted side roof cantrail arch + front A-pillar outer side bevel wrapping cleanly around side glass
-		for (const [zStart, zEnd] of [[Z_COWL - 0.02, Z_WF_TOP], [Z_WF_TOP, Z_RF_BACK], [Z_RF_BACK, -1.56]] as [number, number][]) {
-			makeGrid(10, 2, (u, v) => {
-				const z = lerp(zStart, zEnd, u)
-				const hw = cabHalfWAt(z)
-				const x = sx * (hw + 0.005 * (1 - v))
-				const yTop = roofYAt(z) - 0.028
-				const thick = z > 0 ? 0.038 : (z < Z_RF_BACK ? 0.065 : 0.036)
-				return [x, lerp(yTop - thick, yTop, v), z]
-			}, [sx, 0.25, 0], 6)
+		const side = (z: number, v: number, offset = 0): [number,number,number] => {
+			const y = lerp(yBeltAt(z), roofYAt(z) - 0.032, v)
+			const x = lerp(xBeltAt(z), cabHalfWAt(z), v) + 0.019*Math.sin(Math.PI*v)
+			return [sx*(x + offset), y, z]
 		}
-
-		// Flush gloss-black B-pillar divider + upper shadow trim
-		add(roundBox(0.022, 0.44, 0.072, 0.008, (v) => {
-			const t = sstep(-0.22, 0.22, v.y)
-			v.x -= sx * 0.14 * t
-		}), 4, sx * 0.68, 1.11, -0.44)
-
-		// Lower window beltline trim bar
-		makeGrid(14, 2, (u, v) => {
-			const z = lerp(Z_COWL, Z_TRUNK_IN + 0.14, u)
-			const x = sx * (xBeltAt(z) - 0.005)
-			const y = yBeltAt(z) + v * 0.020
-			return [x, y, z]
-		}, [sx, 0.2, 0], 4)
+		for (const [start, end, part] of [
+			[Z_COWL, 0.56, 6], [0.56, -0.395, 8], [-0.395, -0.463, 4],
+			[-0.463, -1.38, 8], [-1.38, Z_TRUNK_IN, 6],
+		]) {
+			const surface = (u: number, v: number) => {
+				const z = lerp(start,end,u)
+				return side(z, v, part === 8 ? -0.002 : 0)
+			}
+			const segments = Math.ceil((start-end)*30)
+			makeGrid(segments, 8, surface, [sx,0.3,0], part)
+		}
+		// Painted cantrail and black window surrounds wrap around the curved glass.
+		for (const [start, end] of [[Z_COWL, Z_WF_TOP], [Z_WF_TOP, Z_RF_BACK], [Z_RF_BACK, Z_TRUNK_IN]]) {
+			for (const [lower, upper, part] of [[0,0.044,4],[0.86,0.9,4],[0.90,1,6]]) {
+				makeGrid(20,2,(u,v) => side(lerp(start,end,u),lerp(lower,upper,v),0.004),[sx,0.3,0],part)
+			}
+		}
 	}
 
 	// Cabin interior bucket seat backrests + headrests & dashboard
-	add(roundBox(1.26, 0.14, 0.56, 0.05), 4, 0, 0.90, 0.36)
+	add(roundBox(1.26, 0.11, 0.48, 0.05), 4, 0, 0.826, 0.33)
 	for (const sx of [-1, 1]) {
 		add(roundBox(0.42, 0.48, 0.18, 0.07), 9, sx * 0.31, 0.98, -0.38)
 		add(roundBox(0.24, 0.18, 0.12, 0.05), 9, sx * 0.31, 1.21, -0.42)
@@ -2347,17 +2392,28 @@ function buildCar() {
 
 	// ── 6. M Sport Side Mirrors, Fender Gills, Flush Side Skirts & Door Handles ──
 	for (const sx of [-1, 1]) {
-		// Gloss black M-mirror cap with signature aerodynamic top horn & integrated stalk
-		add(roundBox(0.14, 0.075, 0.10, 0.025, (v) => {
-			if (v.y > 0.015 && sx * v.x < -0.02) v.y += 0.022 * sstep(-0.02, -0.07, sx * v.x)
-		}), 4, sx * 0.87, 0.96, 0.44)
-		add(new THREE.BoxGeometry(0.08, 0.026, 0.055), 4, sx * 0.78, 0.93, 0.46)
+		// Sculpted mirror shell and mounting arm.
+		const mirror = new THREE.SphereGeometry(1, 14, 8)
+		mirror.scale(0.12, 0.054, 0.072)
+		mirror.rotateZ(sx*0.13)
+		add(mirror, 7, sx*0.953, 0.995, 0.43)
+		const arm = roundBox(0.17,0.04,0.065,0.014)
+		arm.rotateZ(sx*0.32)
+		add(arm, 4, sx*0.838,0.95,0.435)
 
-		// Flush M-Sport black side fender gill behind front arch
-		add(roundBox(0.016, 0.135, 0.11, 0.004), 4, sx * 0.892, 0.67, 0.88)
-
-		// Flush door handle pill
-		add(roundBox(0.018, 0.026, 0.13, 0.008), 6, sx * 0.890, 0.78, -0.32)
+		// Surface-following panel shut lines, side intake and inset handle.
+		const panel = (z: number, t: number, outset: number): [number,number,number] => {
+			const [x,y] = flankPt(sx,z,0.170,t)
+			return [x + sx*outset,y,z]
+		}
+		for (const [base,lean] of [[-0.56,-0.15],[0.69,-0.055]]) {
+			makeGrid(1,20,(u,v) => panel(base + lean*v + 0.011*u, 0.067 + v*0.93,0.004),[sx,0,0],4)
+		}
+		makeGrid(12,1,(u,v) => panel(lerp(-0.57,0.69,u),0.066 + 0.014*v,0.006),[sx,0,0],4)
+		makeGrid(6,8,(u,v) => panel(0.775 + u*0.165 + 0.03*v,0.52 + 0.22*v + 0.16*(1-u)*(1-v),0.006),[sx,0,0],4)
+		makeGrid(8,2,(u,v) => panel(0.785 + u*0.15,0.70 + 0.021*v,0.01),[sx,0,0],11)
+		makeGrid(10,3,(u,v) => panel(-0.58 + u*0.185,0.786 + v*0.05,0.009),[sx,0,0],4)
+		makeGrid(10,4,(u,v) => panel(-0.58 + u*0.185,0.81 + v*0.028,0.015 + 0.01*Math.sin(Math.PI*u)),[sx,0,0],6)
 
 		// Sleek gloss black M Performance side skirt aero blade between wheel arches
 		add(roundBox(0.055, 0.024, 1.98, 0.008), 4, sx * 0.875, 0.168, 0.0)
@@ -2369,9 +2425,9 @@ function buildCar() {
 	// ── 8. Staggered Lathe Tires + Forged 826M 10-Spoke Wheels + Brake Rotors & M Calipers ──
 	for (const sx of [-1, 1]) {
 		for (const [wz, isRear] of [[1.42, false], [-1.42, true]] as [number, boolean][]) {
-			const wx = sx * (isRear ? 0.855 : 0.835)
+			const wx = sx * (isRear ? 0.826 : 0.812)
 			const rOuter = isRear ? 0.345 : 0.335
-			const rRim = rOuter * 0.72
+			const rRim = rOuter * 0.755
 			const wTire = isRear ? 0.265 : 0.240
 			const wy = rOuter // Bottom of tire rests cleanly on y = 0!
 
@@ -2385,7 +2441,7 @@ function buildCar() {
 				new THREE.Vector2(rOuter - 0.022, hw),
 				new THREE.Vector2(rRim - 0.005, hw * 0.88),
 			]
-			const tire = new THREE.LatheGeometry(prof, 32)
+			const tire = new THREE.LatheGeometry(prof, 48)
 			tire.rotateZ(-sx * Math.PI / 2)
 			add(tire, 1, wx, wy, wz)
 
@@ -2397,36 +2453,33 @@ function buildCar() {
 			innerBacking.rotateZ(Math.PI / 2)
 			add(innerBacking, 4, wx - sx * (hw * 0.42), wy, wz)
 
-			// Dark gunmetal cast brake rotor + Red M-Compound brake caliper behind spokes
-			const rotor = new THREE.CylinderGeometry(rRim * 0.66, rRim * 0.66, 0.020, 26)
+			// Gunmetal rotor and gold brake caliper behind the spokes
+			const rotor = new THREE.CylinderGeometry(rRim * 0.79, rRim * 0.79, 0.020, 32)
 			rotor.rotateZ(Math.PI / 2)
-			add(rotor, 11, wx + sx * (hw * 0.02), wy, wz)
-			const cal = roundBox(0.052, 0.115, 0.085, 0.014)
+			add(rotor, 11, wx + sx * (hw * 0.22), wy, wz)
+			const cal = roundBox(0.045, 0.155, 0.080, 0.014)
 			cal.rotateX(-0.45)
-			add(cal, 10, wx + sx * (hw * 0.12), wy + rRim * 0.34, wz - rRim * 0.44)
+			add(cal, 10, wx + sx * (hw * 0.43), wy + rRim * 0.18, wz - rRim * 0.62)
 
-			// Outer diamond-cut rim flange ring (thin crisp circular lip)
-			const rimLip = new THREE.TorusGeometry(rRim - 0.008, 0.011, 8, 32)
-			rimLip.rotateY(Math.PI / 2)
-			add(rimLip, 2, wx + sx * (hw * 0.78), wy, wz)
-
-			// Hub center cap
-			const cap = new THREE.CylinderGeometry(0.044, 0.044, 0.032, 16)
-			cap.rotateZ(Math.PI / 2)
-			add(cap, 2, wx + sx * (hw * 0.68), wy, wz)
-
-			// 5 Split V-Spokes (10 total forged Y-mesh spokes) radiating cleanly hub -> rim
-			const spokeX = wx + sx * (hw * 0.66)
-			for (let k = 0; k < 5; k++) {
-				const baseA = (k / 5) * Math.PI * 2 + 0.18
-				for (const sgn of [-1, 1]) {
-					const a = baseA + sgn * 0.18
-					const spokeLen = rRim - 0.042
-					const spoke = new THREE.BoxGeometry(0.018, spokeLen, 0.015)
-					spoke.translate(0, 0.038 + spokeLen * 0.5, 0)
-					spoke.rotateZ(-sx * 0.09) // subtle sporty concave dish toward hub!
-					spoke.rotateX(a)
-					add(spoke, 2, spokeX, wy, wz)
+			// Diamond-cut rim with a dark hub, inset rotor and five split spokes.
+			const lip = new THREE.TorusGeometry(rRim - 0.007,0.009,6,44)
+			lip.rotateY(Math.PI / 2)
+			add(lip, 2, wx + sx*hw*0.86, wy, wz)
+			for (const [radius, depth, material] of [[0.062,0.69,11],[0.036,0.75,2],[0.026,0.81,4]]) {
+				const cap = new THREE.CylinderGeometry(radius,radius,0.020,20)
+				cap.rotateZ(Math.PI/2)
+				add(cap,material,wx + sx*hw*depth,wy,wz)
+			}
+			for (let k=0; k<5; k++) {
+				const base = k*Math.PI*0.4 + 0.18
+				for (const sign of [-1,1]) {
+					// The shoulders curve out from a common root towards the rim.
+					makeGrid(8,4,(u,v) => {
+						const r = lerp(0.046,rRim-0.01,u)
+						const angle = base + sign*(0.06 + 0.235*sstep(0.1,1,u)) + (v-0.5)*lerp(0.032,0.014,u)/r
+						const face = hw*lerp(0.69,0.87,u) + 0.012*Math.sin(Math.PI*v)
+						return [wx+sx*face, wy+r*Math.cos(angle), wz+r*Math.sin(angle)]
+					},[sx,0,0],2)
 				}
 			}
 		}
@@ -2537,6 +2590,7 @@ interface Resolved {
 	adv: AdvancedOpts
 	modeProgress?: number
 	onModeChange?: (mode: number, target: number) => void
+	onVehicleTap?: () => void
 }
 
 // The whole scene: built once per WebGL context, driven by the live props.
@@ -3201,7 +3255,7 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 	// Per vehicle: headlamp spots, the lit cabin (van only), beam strength, shadow size.
 	const RIDE: Record<VehicleKind, { lamps: number[][]; inside: number[]; glow: number; beam: number; shade: number }> = {
 		van: { lamps: [[-0.58, 0.88, 2.2], [0.58, 0.88, 2.2]], inside: [0, 1.5, 0], glow: 1, beam: 1, shade: 1.15 },
-		car: { lamps: [[-0.56, 0.63, 2.22], [0.56, 0.63, 2.22]], inside: [0, 1.06, -0.38], glow: 0, beam: 1.05, shade: 1.14 },
+		car: { lamps: [[-0.56, 0.595, 2.33], [0.56, 0.595, 2.33]], inside: [0, 1.06, -0.38], glow: 0, beam: 1.05, shade: 1.14 },
 		bike: { lamps: [[-0.13, 0.91, 0.7], [-0.09, 0.91, 0.7]], inside: [0, 0.9, 0], glow: 0, beam: 0.55, shade: 0.45 },
 	}
 	let vanMesh = rideMesh.van, ride = RIDE.van
@@ -3213,6 +3267,33 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 		const r = new THREE.Mesh(i, s); r.renderOrder = 8; r.frustumCulled = false; Bt.add(r)
 		return r
 	}
+	// Short-range lens scatter, separate from the cones lighting the grass.
+	// Keep the source just in front of the lens so the grille occludes it in profile.
+	const haloGeometry = keep(new THREE.PlaneGeometry(0.96,0.48))
+	const haloMaterial = Qt(
+		`varying vec2 vUv;
+		void main() {
+			vUv = uv*2.0-1.0;
+			vec4 center = modelViewMatrix*vec4(0.0,0.0,0.0,1.0);
+			center.xy += position.xy;
+			gl_Position = projectionMatrix*center;
+		}`,
+		`varying vec2 vUv; uniform vec3 uHeadCol; uniform float uOn;
+		void main() {
+			float glow = exp(-5.8*length(vUv));
+			float streak = exp(-30.0*abs(vUv.y) - 3.7*abs(vUv.x));
+			float fade = 1.0 - smoothstep(0.72,1.0,length(vUv));
+			gl_FragColor = vec4(uHeadCol*uOn*(glow + 0.5*streak)*fade,1.0);
+		}`,
+		{ uOn: { value: 0 } }, { transparent:true, depthWrite:false, blending:THREE.AdditiveBlending }
+	)
+	const halos = [-1,1].map(() => {
+		const glow = new THREE.Mesh(haloGeometry, haloMaterial)
+		glow.renderOrder = 9
+		glow.visible = false
+		Bt.add(glow)
+		return glow
+	})
 	const beams = [mkBeam(), mkBeam()]; const WH = V3(0, 1, 0)
 	const placeVan = () => {
 		const n = Q.vanScale, s = Q.vanX, r = Q.vanZ
@@ -3222,28 +3303,30 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 		vanMesh = rideMesh[kind]; ride = RIDE[kind]; vanMat.uniforms.uGlow.value = ride.glow
 		q.uTurnout.value = kind === "car" && Q.van ? 1 : 0
 		if (kind === "car") {
-			const fx = Math.sin(l), fz = Math.cos(l), rx = Math.cos(l), rz = -Math.sin(l)
+			const fx = n*Math.sin(l), fz = n*Math.cos(l), rx = fz, rz = -fx
 			const hFL = heightAt(s + 1.42 * fx + 0.84 * rx, r + 1.42 * fz + 0.84 * rz)
 			const hFR = heightAt(s + 1.42 * fx - 0.84 * rx, r + 1.42 * fz - 0.84 * rz)
 			const hRL = heightAt(s - 1.42 * fx + 0.86 * rx, r - 1.42 * fz + 0.86 * rz)
 			const hRR = heightAt(s - 1.42 * fx - 0.86 * rx, r - 1.42 * fz - 0.86 * rz)
 			const hF = (hFL + hFR) * 0.5, hR = (hRL + hRR) * 0.5
 			const hL = (hFL + hRL) * 0.5, hRt = (hFR + hRR) * 0.5
-			const pitch = Math.atan2(hR - hF, 2.84), roll = Math.atan2(hL - hRt, 1.70)
+			const pitch = Math.atan2(hR - hF, 2.84*n), roll = Math.atan2(hL - hRt, 1.70*n)
 			vanMesh.position.set(s, (hF + hR) * 0.5 - 0.015, r)
 			vanMesh.rotation.order = "YXZ"; vanMesh.rotation.set(pitch, l, roll)
 		} else {
 			vanMesh.position.set(s, heightAt(s, r) - 0.04, r)
 			vanMesh.rotation.order = "XYZ"; vanMesh.rotation.set(0, l, 0)
 		}
-		le.front.set(Math.sin(l), -0.17, Math.cos(l)).normalize()
+		if (kind === "car") le.front.set(0,-0.23,1).normalize().applyQuaternion(vanMesh.quaternion)
+		else le.front.set(Math.sin(l), -0.17, Math.cos(l)).normalize()
 		vanMesh.scale.setScalar(n); vanMesh.visible = !!Q.van
 		const at3 = (p: number[]) => vanMesh.localToWorld(V3(p[0], p[1], p[2]))
 		vanMesh.updateMatrixWorld(); le.lamp.copy(at3(ride.lamps[0])); le.lamp2.copy(at3(ride.lamps[1])); le.inside.copy(at3(ride.inside))
-		const h = (4 * Math.PI) / 180; le.dir1.copy(le.front).applyAxisAngle(WH, h)
+		const h = ((kind === "car" ? -3 : 4) * Math.PI) / 180; le.dir1.copy(le.front).applyAxisAngle(WH, h)
 		le.dir2.copy(le.front).applyAxisAngle(WH, -h); q.uHeadDir.value.copy(le.dir1); q.uHeadDir2.value.copy(le.dir2)
 		beams.forEach((f, g) => {
 			f.position.copy(g ? le.lamp2 : le.lamp)
+			halos[g].position.copy(f.position).addScaledVector(le.front,0.075)
 			f.quaternion.setFromUnitVectors(V3(0, -1, 0), (g ? le.dir2 : le.dir1).clone().normalize())
 		})
 		q.uVanPos.value.set(s, r, 2.6 * Math.max(0.2, n * ride.shade), q.uVanPos.value.w)
@@ -3302,7 +3385,7 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 		windBase: 0.6,
 	}
 	const se = { s: [0, 1, 0, 0], rain: 0, snow: 0, cover: 0, wet: 0, over: 0, mixS: 0, cap: [0, 1, 0, 0], capCover: 0, capT: -9 }
-	const start0 = clamp(p0.day.start, 0, 3); k.mode = k.modeTarget = start0; k.intro = p0.intro && !reduce ? 0 : 1
+	const start0 = clamp(p0.modeProgress === undefined ? p0.day.start : p0.modeProgress * 3, 0, 3); k.mode = k.modeTarget = start0; k.intro = p0.intro && !reduce ? 0 : 1
 
 	// ── per-frame sky/light state for a time of day ──
 	const Lc = (n: number) => {
@@ -3431,11 +3514,29 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 		const e = k.time, t = heightAt(HOME.x, HOME.z), i = ease3(clamp(k.intro, 0, 1))
 		const lk = Math.min(1, n * 1.8); k.look.x += (k.ptr.x - 0.5 - k.look.x) * lk
 		k.look.y += (k.ptr.y - 0.5 - k.look.y) * lk; const r = k.look.x, a = k.look.y
-		const l = t + clamp(adv.camHeight, 0.3, 6), u = t + 0.18; const d = lerp(u, l, i)
-		const h = HOME.x + r * 0.35 + Math.sin(e * 0.21) * 0.04; Xe.position.set(h, d, HOME.z)
-		const _ = 2.2 + r * 2.8, m = -36
-		const pp = heightAt(_, m) + lerp(7.5, 2.6, i) - a * 1.6 + Math.sin(e * 0.17) * 0.06
-		Xe.lookAt(wx.set(_, pp, m)); Xe.rotateY((-adv.camYaw * Math.PI) / 180)
+		if (Q.van && Q.vtype === "car" && p.modeProgress !== undefined) {
+			// Move the lens on a short arc around the coupe. A narrow
+			// display gets a closer, centered composition with room for both wheels.
+			const travel = sstep(0.75, 2.5, k.mode)
+			const portrait = 1 - sstep(0.65, 1.48, Xe.aspect)
+			const azimuth = lerp(0.095, -0.16, travel) + 0.05*(1-i) + r*0.07
+			const distance = lerp(9.3, 6.5, portrait) + 1.1*(1-i) - 0.3*travel
+			const right = lerp(0.87, -0.42, portrait) - travel*0.24
+			const cameraY = vanMesh.position.y + lerp(0.98, 1.76, i) - 0.35*travel
+			Xe.position.set(Q.vanX + Math.sin(azimuth)*distance, cameraY, Q.vanZ + Math.cos(azimuth)*distance)
+			Xe.lookAt(wx.set(
+				Q.vanX + right*Math.cos(azimuth),
+				vanMesh.position.y + lerp(1.57,1.22,travel) + 0.20*(1-i) - a*0.25,
+				Q.vanZ - right*Math.sin(azimuth)
+			))
+		} else {
+			const l = t + clamp(adv.camHeight, 0.3, 6), u = t + 0.18; const d = lerp(u, l, i)
+			const h = HOME.x + r * 0.35 + Math.sin(e * 0.21) * 0.04; Xe.position.set(h, d, HOME.z)
+			const _ = 2.2 + r * 2.8, m = -36
+			const pp = heightAt(_, m) + lerp(7.5, 2.6, i) - a * 1.6 + Math.sin(e * 0.17) * 0.06
+			Xe.lookAt(wx.set(_, pp, m))
+		}
+		Xe.rotateY((-adv.camYaw * Math.PI) / 180)
 		Xe.rotateX((-clamp(pl.tilt, -90, 90) * Math.PI) / 180)
 		// Rolling the lens counter-clockwise turns the picture clockwise.
 		Xe.rotateZ(Math.sin(e * 0.13) * 0.002 + (clamp(pl.angle, -180, 180) * Math.PI) / 180)
@@ -3547,7 +3648,9 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 		}
 	}
 	let awake = 0; const wake = () => (awake = performance.now())
+	let vehiclePress: { x: number; y: number; id: number } | null = null
 	const onMove = (n: PointerEvent) => {
+		if (vehiclePress?.id === n.pointerId && Math.hypot(n.clientX - vehiclePress.x, n.clientY - vehiclePress.y) > 8) vehiclePress = null
 		if (n.clientX === k.ptr.px && n.clientY === k.ptr.py && k.ptr.on) return
 		k.ptr.px = n.clientX; k.ptr.py = n.clientY; k.ptr.on = true; k.ptr.moved = true; rectDirty = true; wake()
 	}
@@ -3558,16 +3661,16 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 		if (n.defaultPrevented) return
 		rectDirty = true; k.ptr.down = true; k.ptr.px = n.clientX; k.ptr.py = n.clientY; k.ptr.on = true; wake()
 		const act = propsRef.current.act
-		// The tree and the van take their own taps; nothing passes through
-		// them to the grass behind.
+		// Wait for release so a scroll or drag starting over the car is not a tap.
+		vehiclePress = null
+		if (hitVan(n.clientX, n.clientY)) {
+			if (n.isPrimary && n.button === 0) vehiclePress = { x: n.clientX, y: n.clientY, id: n.pointerId }
+			return
+		}
 		if (hitTree(n.clientX, n.clientY)) {
 			if (act.zoom && k.zoomT < 1.5) {
 				const i = Ot.uTreeBase.value; lookAtPoint(V3(i.x, i.y + 4.2 * Q.treeScale, i.z), 3.4)
 			}
-			return
-		}
-		if (hitVan(n.clientX, n.clientY)) {
-			le.manual = !le.manual
 			return
 		}
 		if (!act.gusts) return
@@ -3588,8 +3691,16 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 		if (r < 80 && Math.abs(Math.atan2(dx, -dz)) < (64 * Math.PI) / 180) return true
 		return !!Q.tree && Math.hypot(x - Q.treeX, z - Q.treeZ) < 9
 	}
-	const onUp = () => {
+	const onUp = (n: PointerEvent) => {
 		k.ptr.down = false
+		const press = vehiclePress
+		vehiclePress = null
+		if (!press || press.id !== n.pointerId || n.type !== "pointerup") return
+		if (Math.hypot(n.clientX - press.x, n.clientY - press.y) > 8) return
+		const toggle = propsRef.current.onVehicleTap
+		if (toggle) toggle()
+		else le.manual = !le.manual
+		wake()
 	}
 	const scrub = (dy: number) => {
 		const p = propsRef.current.day; const before = k.modeTarget
@@ -3752,11 +3863,14 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 
 	// ── one frame ──
 	const ed = new THREE.Matrix4(); const sunTmp = V3(), fwdTmp = V3(); let lastShadow = -1
-	const step = (n: number) => {
-		const p = propsRef.current; k.time += n; const e = k.time; q.uTime.value = e; k.intro = Math.min(1, k.intro + n / 5.2)
+	const step = (n: number, cameraDt = n) => {
+		const p = propsRef.current; k.time += n; const e = k.time; q.uTime.value = e
+		k.intro = Math.min(1, k.intro + cameraDt / (Q.vtype === "car" ? 3.8 : 5.2))
 		if (typeof p.modeProgress === "number") {
 			k.modeTarget = clamp(p.modeProgress * (MODES.length - 1), 0, MODES.length - 1)
-			k.zoomT = clamp(1 + p.modeProgress * 0.45, 1, 1.8)
+			k.zoomT = Q.vtype === "car"
+				? 1 + sstep(0.25, 0.85, p.modeProgress) * lerp(0.16, 0.26, sstep(0.65, 1.48, Xe.aspect))
+				: clamp(1 + p.modeProgress * 0.45, 1, 1.8)
 		} else if (p.day.scroll === "page" && scrollDirty) {
 			scrollDirty = false
 			// Noon (or Start) while the meadow is in place, night once
@@ -3764,13 +3878,17 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 			const r = readRect(); const prog = clamp(-r.top / Math.max(1, r.height * 0.9), 0, 1)
 			k.modeTarget = clamp(clamp(p.day.start, 0, 3) + prog * (3 - clamp(p.day.start, 0, 3)), 0, 3)
 		} else if (p.day.scroll === "off") k.modeTarget = clamp(p.day.start, 0, 3)
-		const t = k.modeTarget - k.mode; k.mode += t * Math.min(1, n * 2.6)
+		if (reduce) {
+			k.mode = k.modeTarget
+			k.zoom = k.zoomT
+		}
+		const t = k.modeTarget - k.mode; k.mode += t * Math.min(1, cameraDt * 2.6)
 		if (Math.abs(t) < 1e-4) k.mode = k.modeTarget
 		propsRef.current.onModeChange?.(k.mode, k.modeTarget)
 		stepSeason(n, false); Lc(k.mode); seasonColors(); weatherGrade(k.mode); fx(); hi(fogMat, Hc)
 		k.gust *= Math.exp(-n * 0.55)
 		q.uWind.value = (k.windBase * sstep(0, 1, k.intro * 1.3) * (clamp(p.wind.strength, 0, 10) / 5) + k.gust * 0.55) * (0.85 + 0.15 * Math.sin(e * 0.21))
-		jc(n); Xe.updateMatrixWorld()
+		jc(cameraDt); Xe.updateMatrixWorld()
 		if (k.ptr.on && k.intro > 0.35) {
 			const r = readRect(); k.ptr.x = (k.ptr.px - r.left) / Math.max(1, r.width)
 			k.ptr.y = (k.ptr.py - r.top) / Math.max(1, r.height); const s = groundUnder(k.ptr.px, k.ptr.py)
@@ -3804,21 +3922,27 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 		k.ripples.forEach((i, s) => i && ce.uRip.value[s].set(i.x, i.z, i.t, i.a))
 		hi(fieldMat, sd); ce.uPrev.value = Xs[Fr].texture; Fr ^= 1; hi(Cc, Xs[Fr]); q.uSim.value = Xs[Fr].texture
 		stepSeeds(n, e); meteorShower()
-		// van lights
+		// Vehicle lights
 		{
-			const vl = p.vehicle.lights; const want = vl === "on" ? true : vl === "off" ? false : q.uNight.value > 0.45
+			const vl = p.vehicle.lights
+			const auto = Q.vtype === "car" ? k.mode >= 1.88 : q.uNight.value > 0.45
+			const want = vl === "on" || (vl === "auto" && auto)
 			const tt = !!Q.van && want !== le.manual
 			if (tt !== (le.target === 1)) {
 				le.target = tt ? 1 : 0; le.t0 = k.time
 			}
 			const i = k.time - le.t0
-			if (le.target === 1) le.lights = i < 0.07 ? 0.85 : i < 0.16 ? 0.05 : i < 0.22 ? 0.7 : i < 0.3 ? 0.2 : Math.min(1, 0.2 + (i - 0.3) * 2.2)
+			if (Q.vtype === "car") {
+				le.lights = reduce ? le.target : lerp(le.lights, le.target, 1 - Math.exp(-cameraDt * 8))
+			} else if (le.target === 1) le.lights = i < 0.07 ? 0.85 : i < 0.16 ? 0.05 : i < 0.22 ? 0.7 : i < 0.3 ? 0.2 : Math.min(1, 0.2 + (i - 0.3) * 2.2)
 			else le.lights = Math.max(0, le.lights - n * 3)
 			const l = le.lights * (clamp(p.vehicle.power, 0, 10) / 5); vanMat.uniforms.uLights.value = l
 			const c = lin(p.vehicle.headColor, DEFAULT_VEHICLE.headColor), u = lin(p.vehicle.windowColor, DEFAULT_VEHICLE.windowColor)
 			setV(q.uHeadCol.value, c); setV(q.uWinCol.value, u); q.uHead.value.set(le.lamp.x, le.lamp.y, le.lamp.z, l * 34 * ride.beam)
 			q.uHead2.value.set(le.lamp2.x, le.lamp2.y, le.lamp2.z, l * 34 * ride.beam)
-			beams.forEach((d) => {
+			haloMaterial.uniforms.uOn.value = l*1.65
+			beams.forEach((d, index) => {
+				halos[index].visible = l > 0.001 && Q.van && Q.vtype === "car"
 				d.visible = l > 0.001 && !!Q.van
 				d.material.uniforms.uOn.value = l * ride.beam * (0.35 + 0.65 * q.uNight.value) * (1 + 1.6 * se.over)
 				d.material.uniforms.uCol.value.set(c[0], c[1] * 0.97, c[2] * 0.95)
@@ -4014,8 +4138,10 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 		}
 		// Reduced motion: hold still, and draw only while something is being changed.
 		if (reduce && now - awake > 1500) return
-		const dt = Math.min(0.05, (now - (lastDrawn < 0 ? now - 16.7 : lastDrawn)) / 1000)
-		quality(now, every); step(reduce ? Math.min(dt, 0.016) : dt)
+		// Keep the camera responsive on slower GPUs without stretching the physics step.
+		const elapsed = lastDrawn < 0 ? 1 / 60 : (now - lastDrawn) / 1000
+		quality(now, every)
+		step(Math.min(elapsed, reduce ? 0.016 : 0.05), Math.min(elapsed, 0.25))
 	}
 	raf = requestAnimationFrame(frame)
 
@@ -4064,6 +4190,7 @@ export default function MeadowSundown(props: MeadowSundownProps) {
 		adv: { ...DEFAULT_ADVANCED, ...props.advanced },
 		modeProgress: props.modeProgress,
 		onModeChange: props.onModeChange,
+		onVehicleTap: props.onVehicleTap,
 	}
 	const hostRef = useRef<HTMLDivElement>(null)
 	const canvasRef = useRef<HTMLCanvasElement>(null)

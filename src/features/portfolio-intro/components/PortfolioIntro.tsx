@@ -27,7 +27,7 @@ const NARRATIVE: NarrativeLine[] = [
     text: 'A drive at dusk',
     sub: 'Scroll through the valley as the sun sets.',
     from: 0.00,
-    to: 0.25,
+    to: 0.23,
     style: 'quiet',
   },
   {
@@ -35,40 +35,46 @@ const NARRATIVE: NarrativeLine[] = [
     text: 'Built for the browser',
     sub: 'Three.js and WebGL render the landscape as you scroll.',
     from: 0.23,
-    to: 0.51,
+    to: 0.48,
     style: 'hero',
   },
   {
     eyebrow: 'LIGHTING',
-    text: 'Headlights on',
-    sub: 'Watch the light move across the grass.',
-    from: 0.49,
-    to: 0.76,
+    text: 'Dusk in the valley',
+    sub: 'Tap the car to toggle its headlights.',
+    from: 0.48,
+    to: 0.72,
     style: 'accent',
   },
   {
     eyebrow: 'HITEN BORKAR',
     text: 'Explore my work',
     sub: 'See my software projects, hardware prototypes, and 6G research.',
-    from: 0.73,
+    from: 0.72,
     to: 0.96,
     style: 'quiet',
   },
 ];
 
 function narrativeOpacity(prog: number, from: number, to: number): number {
-  const fadeIn = from === 0 ? 0.001 : 0.06;
-  const fadeOut = 0.06;
-  if (prog < from || prog > to) return 0;
-  const inP = from === 0 ? 1 : Math.min(1, (prog - from) / fadeIn);
-  const outP = Math.min(1, (to - prog) / fadeOut);
-  return Math.min(inP, outP);
+  // Only one caption occupies the sky at a time. Keep it legible if scrolling stops mid-transition.
+  if (prog < from || prog >= to) return 0;
+  const inP = from === 0 ? 1 : 0.55 + (prog - from) / 0.06;
+  const outP = 0.55 + (to - prog) / 0.06;
+  return Math.min(1, inP, outP);
 }
 
 export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
   children,
 }) => {
   const [scrollProgress, setScrollProgress] = useState<number>(0);
+  const [manualLights, setManualLights] = useState<boolean | null>(null);
+  const autoLights = scrollProgress >= 0.50;
+  const lightsOn = manualLights ?? autoLights;
+  const toggleLights = () => setManualLights(current => current === null ? !autoLights : null);
+  // A manual override lasts until the scene crosses dusk in either direction.
+  useEffect(() => setManualLights(null), [autoLights]);
+
   const trackRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const barFillRef = useRef<HTMLDivElement | null>(null);
@@ -103,6 +109,7 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
           remember();
         }
         setScrollProgress(prog);
+        stage.inert = prog > 0.965;
 
         if (barFillRef.current) {
           barFillRef.current.style.transform = `scaleX(${prog})`;
@@ -159,11 +166,12 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
               x: -1.35,
               z: -5.2,
               size: 112,
-              turn: -16,
+              turn: -10,
               headColor: '#f2f7ff',
               power: 8,
-              lights: 'auto',
+              lights: lightsOn ? 'on' : 'off',
             }}
+            onVehicleTap={toggleLights}
             day={{ scroll: 'off' }}
             modeProgress={sceneProgress}
             style={{
@@ -214,9 +222,15 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
           <div className="portfolio-intro__track" aria-hidden="true">
             <div ref={barFillRef} className="portfolio-intro__fill" />
           </div>
-          <div className="portfolio-intro__hud-hint">
-            Select the car to toggle its headlights
-          </div>
+          <button type="button" className="portfolio-intro__lights" aria-pressed={lightsOn}
+            onClick={toggleLights}>
+            <svg aria-hidden="true" width="22" height="18" viewBox="0 0 24 20"
+              fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+              <path d="M12 3Q22 3 22 10T12 17Q8 10 12 3ZM2 5h5M1 10h6M2 15h5" />
+            </svg>
+            Headlights
+            <span aria-hidden="true">{lightsOn ? 'On' : 'Off'}</span>
+          </button>
         </div>
       </div>
     </div>

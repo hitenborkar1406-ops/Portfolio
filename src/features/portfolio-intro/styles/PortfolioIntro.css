@@ -149,13 +149,32 @@
   box-shadow: 0 0 10px rgba(234, 170, 0, 0.65);
 }
 
-.portfolio-intro__hud-hint {
-  font-family: var(--font-outlier);
-  font-size: var(--text-label);
-  letter-spacing: 0.06em;
-  color: rgba(255, 242, 194, 0.84);
-  text-align: center;
+.portfolio-intro__lights {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 9px;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  padding: 4px 12px;
+  min-height: 32px;
+  font: 500 .78rem/1.4 var(--font-outlier);
+  letter-spacing: .035em;
+  color: #f9edd9;
 }
+.portfolio-intro__lights span {
+  min-width: 3.4em;
+  padding: 2px 6px;
+  border-radius: 8px;
+  background: #ffffff18;
+  color: #e0e3ed;
+  font-size: .72rem;
+}
+.portfolio-intro__lights[aria-pressed="true"] span { background: #ffcc74; color: #1a1005; }
+.portfolio-intro__lights[aria-pressed="true"] svg { color: #ffcc74; filter: drop-shadow(0 0 5px #ffbe5c80); }
+.portfolio-intro__lights:hover { color: #ffcc74; }
+.portfolio-intro__lights:focus-visible { outline: 2px solid #ffcc74; outline-offset: 1px; border-radius: 8px; }
 
 /* ── Upper-Sky Editorial Narrative Overlays ── */
 .portfolio-intro__narrative {
@@ -249,8 +268,23 @@
   .portfolio-intro__hud-text {
     font-size: 0.65rem;
   }
+}
 
-  .portfolio-intro__hud-hint {
-    display: none;
+@media (max-height: 540px) {
+  .portfolio-intro__hud-minimal { bottom: 10px; padding-block: 6px; gap: 3px; }
+  .portfolio-intro__narrative-line { gap: 4px; }
+  .portfolio-intro__narrative .portfolio-intro__narrative-main { font-size: 1.6rem; }
+  .portfolio-intro__narrative-sub { display: none; }
+}
+
+@media (max-height: 540px) and (min-width: 540px) {
+  .portfolio-intro__narrative { top: 12px; right: 200px; }
+  .portfolio-intro__hud-minimal {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 20px;
+    width: min(92vw, 450px);
   }
+  .portfolio-intro__lights { grid-column: 2; grid-row: 1 / 3; padding-inline: 4px; }
 }
