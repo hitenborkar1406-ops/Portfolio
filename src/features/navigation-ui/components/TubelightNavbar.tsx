@@ -59,29 +59,20 @@ export function TubelightNavbar({ items, onOpenCommandMenu }: TubelightNavbarPro
     };
   }, [activeTab]);
 
-  // Automatic scroll-spy across portfolio sections
   useEffect(() => {
-    const sectionItems = items.filter((it) => it.sectionId);
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const matched = sectionItems.find((it) => it.sectionId === entry.target.id);
-            setActiveTab(matched?.name ?? "");
-          }
-        }
-      },
-      { rootMargin: "-35% 0px -50% 0px", threshold: 0.01 }
-    );
-
-    // The landing and contact sections have no tab in the track.
-    document.querySelectorAll("main > section[id]").forEach((el) => observer.observe(el));
-
-    return () => observer.disconnect();
+    const rail = document.getElementById("rail");
+    if (!rail) return;
+    const sync = () => {
+      const section = rail.dataset.section;
+      setActiveTab(items.find(item => item.sectionId && item.sectionId === section)?.name ?? "");
+    };
+    sync();
+    rail.addEventListener("sectionchange", sync);
+    return () => rail.removeEventListener("sectionchange", sync);
   }, [items]);
 
   return (
-    <div className="tubelight-nav" role="toolbar" aria-label="Main Navigation">
+    <div className="tubelight-nav">
       <div className="tubelight-nav__track" ref={trackRef}>
         {lampRect && (
           <div
@@ -110,9 +101,6 @@ export function TubelightNavbar({ items, onOpenCommandMenu }: TubelightNavbarPro
               href={item.url}
               target={item.external ? "_blank" : undefined}
               rel={item.external ? "noopener noreferrer" : undefined}
-              onClick={() => {
-                if (!item.external) setActiveTab(item.name);
-              }}
               className={`tubelight-nav__item ${isActive ? "is-active" : ""}`}
               aria-current={isActive ? "location" : undefined}
               aria-label={item.name}
@@ -148,7 +136,6 @@ export function TubelightNavbar({ items, onOpenCommandMenu }: TubelightNavbarPro
           href="#contact"
           className="tubelight-nav__cta creepy-btn creepy-btn--sm"
           id="navCreepyBtn"
-          role="button"
           aria-label="Get in Touch"
         >
           <svg className="tubelight-nav__mail" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">

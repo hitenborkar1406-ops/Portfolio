@@ -33,6 +33,8 @@ Developer portfolio featuring distributed systems, GIS routing, 6G network secur
 
 ## Development
 
+See the [portfolio review](PORTFOLIO-AUDIT.md) for recent fixes, browser checks and remaining verification limits.
+
 ```bash
 npm install      # Install dependencies
 npm run build    # Build the shared runtime and feature bundles in assets/bundles/

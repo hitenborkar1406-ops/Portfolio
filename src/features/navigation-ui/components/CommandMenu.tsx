@@ -1,7 +1,7 @@
 /* eslint-disable */
 // Command Menu — 21st.dev (keyboard-first ⌘K / Ctrl+K portfolio palette)
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 
 export interface CommandAction {
   id: string;
@@ -24,15 +24,19 @@ export function CommandMenu({ open, onClose, actions }: CommandMenuProps) {
   const [selectedIdx, setSelectedIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return actions;
-    return actions.filter(
-      (a) =>
-        a.label.toLowerCase().includes(q) ||
-        (a.description && a.description.toLowerCase().includes(q)) ||
-        a.group.toLowerCase().includes(q)
-    );
+    const shortcut = actions.find(a => a.shortcut?.toLowerCase() === q);
+    if (shortcut) return [shortcut];
+    // Prefer direct matches over words in a description.
+    const byLabel = actions.filter(a => a.label.toLowerCase().includes(q));
+    const byContext = actions.filter(a => !byLabel.includes(a) &&
+      (a.description?.toLowerCase().includes(q) || a.group.toLowerCase().includes(q)));
+    return [...byLabel, ...byContext];
   }, [actions, query]);
 
   const grouped = useMemo(() => {
@@ -44,54 +48,58 @@ export function CommandMenu({ open, onClose, actions }: CommandMenuProps) {
     return Array.from(map.entries());
   }, [filtered]);
 
-  useEffect(() => {
-    if (open) {
-      setQuery("");
-      setSelectedIdx(0);
-      setTimeout(() => inputRef.current?.focus(), 20);
-    }
+  const options = grouped.flatMap(([, items]) => items);
+  const selected = options[selectedIdx];
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!open || !dialog) return;
+    setQuery("");
+    setSelectedIdx(0);
+    dialog.showModal();
+    inputRef.current?.focus();
+    return () => dialog.close();
   }, [open]);
 
-  useEffect(() => {
-    setSelectedIdx(0);
-  }, [query]);
-
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose();
-      } else if (e.key === "ArrowDown") {
-        e.preventDefault();
-        setSelectedIdx((i) => (filtered.length ? (i + 1) % filtered.length : 0));
-      } else if (e.key === "ArrowUp") {
-        e.preventDefault();
-        setSelectedIdx((i) =>
-          filtered.length ? (i - 1 + filtered.length) % filtered.length : 0
-        );
-      } else if (e.key === "Enter" && filtered[selectedIdx]) {
-        e.preventDefault();
-        filtered[selectedIdx].run();
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, filtered, selectedIdx, onClose]);
+    listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }, [open, selectedIdx, query]);
+
+  function dismiss() {
+    dialogRef.current?.close();
+    onClose();
+  }
+
+  function execute(action: CommandAction) {
+    // Release modal focus before handing off to another dialog or section.
+    dismiss();
+    action.run();
+  }
+
+  function navigate(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.nativeEvent.isComposing || !selected) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      setSelectedIdx((selectedIdx + step + options.length) % options.length);
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      execute(selected);
+    }
+  }
 
   if (!open) return null;
-
   let flatCounter = -1;
 
   return (
-    <div
+    <dialog
+      ref={dialogRef}
       className="cmd-backdrop"
-      role="dialog"
-      aria-modal="true"
       aria-label="Command Menu"
+      onCancel={onClose}
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) dismiss();
       }}
     >
       <div className="cmd-card">
@@ -115,61 +123,63 @@ export function CommandMenu({ open, onClose, actions }: CommandMenuProps) {
             ref={inputRef}
             type="text"
             className="cmd-input"
-            placeholder="Jump to section, copy email, or open project..."
+            placeholder="Search commands…"
+            role="combobox"
+            aria-controls="command-results"
+            aria-expanded="true"
+            aria-autocomplete="list"
+            aria-activedescendant={selected ? "command-" + selected.id : undefined}
+            onKeyDown={navigate}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => { setQuery(e.target.value); setSelectedIdx(0); }}
             aria-label="Search commands"
           />
-          <kbd className="cmd-kbd">ESC</kbd>
+          <button type="button" className="cmd-kbd cmd-close" aria-label="Close command menu" onClick={dismiss}>Esc</button>
         </div>
 
-        <div className="cmd-list" role="listbox">
-          {grouped.length === 0 ? (
-            <div className="cmd-empty">No matching commands for &ldquo;{query}&rdquo;</div>
-          ) : (
-            grouped.map(([groupName, groupItems]) => (
-              <div key={groupName} className="cmd-group">
-                <div className="cmd-group-label">{groupName}</div>
-                {groupItems.map((item) => {
-                  flatCounter += 1;
-                  const idx = flatCounter;
-                  const isSelected = idx === selectedIdx;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="option"
-                      aria-selected={isSelected}
-                      className={`cmd-item ${isSelected ? "is-selected" : ""}`}
-                      onMouseEnter={() => setSelectedIdx(idx)}
-                      onClick={() => {
-                        item.run();
-                        onClose();
-                      }}
-                    >
-                      <span className="cmd-item-icon" aria-hidden="true">
-                        {item.icon}
-                      </span>
-                      <span className="cmd-item-label">{item.label}</span>
-                      {item.description && (
-                        <span className="cmd-item-desc">{item.description}</span>
-                      )}
-                      {item.shortcut && <kbd className="cmd-kbd">{item.shortcut}</kbd>}
-                    </button>
-                  );
-                })}
-              </div>
-            ))
-          )}
+        <div ref={listRef} className="cmd-list" id="command-results" role="listbox" aria-label="Commands">
+          {grouped.map(([groupName, groupItems]) => (
+            <div key={groupName} role="group" aria-label={groupName} className="cmd-group">
+              <div className="cmd-group-label" aria-hidden="true">{groupName}</div>
+              {groupItems.map((item) => {
+                flatCounter += 1;
+                const idx = flatCounter;
+                const isSelected = idx === selectedIdx;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    id={"command-" + item.id}
+                    tabIndex={-1}
+                    role="option"
+                    aria-selected={isSelected}
+                    className={`cmd-item ${isSelected ? "is-selected" : ""}`}
+                    onPointerMove={() => setSelectedIdx(idx)}
+                    onClick={() => execute(item)}
+                  >
+                    <span className="cmd-item-icon" aria-hidden="true">
+                      {item.icon}
+                    </span>
+                    <span className="cmd-item-label">{item.label}</span>
+                    {item.description && (
+                      <span className="cmd-item-desc">{item.description}</span>
+                    )}
+                    {item.shortcut && <kbd className="cmd-kbd">{item.shortcut}</kbd>}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
         </div>
 
-        <div className="cmd-footer">
+        {!options.length && <div className="cmd-empty" role="status">No matching commands</div>}
+        <div className="cmd-footer" aria-hidden="true">
           <span>↑↓ Navigate</span>
           <span>↵ Execute</span>
           <span>ESC Close</span>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }
 

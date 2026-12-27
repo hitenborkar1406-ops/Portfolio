@@ -1,3 +1,4 @@
+import { navigateTabs } from '../../../shared/tabNavigation';
 import { github, leetcode } from '../../../shared/activity';
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -172,10 +173,14 @@ function HeroRightCard() {
       onClick={e => e.currentTarget.classList.remove('is-tracking')}>
       <div className="hero-auth-card">
       <div className="hero-auth-card__bar">
-        <div className="hero-auth-card__tabs" role="tablist" aria-label="Hero card mode">
+        <div className="hero-auth-card__tabs" role="tablist" aria-label="Hero card mode"
+          onKeyDown={navigateTabs}>
           <button
             type="button"
             role="tab"
+            id="hero-tab-portrait"
+            aria-controls="hero-card-panel"
+            tabIndex={mode === 'portrait' ? 0 : -1}
             aria-selected={mode === 'portrait'}
             className={`hero-auth-tab ${mode === 'portrait' ? 'is-active' : ''}`}
             onClick={() => setMode('portrait')}
@@ -185,6 +190,9 @@ function HeroRightCard() {
           <button
             type="button"
             role="tab"
+            id="hero-tab-terminal"
+            aria-controls="hero-card-panel"
+            tabIndex={mode === 'terminal' ? 0 : -1}
             aria-selected={mode === 'terminal'}
             className={`hero-auth-tab ${mode === 'terminal' ? 'is-active' : ''}`}
             onClick={() => setMode('terminal')}
@@ -199,7 +207,7 @@ function HeroRightCard() {
       </div>
 
       {mode === 'portrait' ? (
-        <div className="hero-auth-portrait-wrap">
+        <div id="hero-card-panel" role="tabpanel" aria-labelledby="hero-tab-portrait" className="hero-auth-portrait-wrap">
           <div className="hero-auth-pixel-stage">
             <PixelReveal
               imageSrc="assets/avatar.jpg?v=20261203b"
@@ -219,7 +227,7 @@ function HeroRightCard() {
           </div>
         </div>
       ) : (
-        <div className="hero-auth-terminal" aria-label="Developer profile in terminal format">
+        <div id="hero-card-panel" role="tabpanel" aria-labelledby="hero-tab-terminal" className="hero-auth-terminal">
           <div className="hero-term-line">
             <span className="hero-term-prompt">$</span> neofetch --profile
           </div>

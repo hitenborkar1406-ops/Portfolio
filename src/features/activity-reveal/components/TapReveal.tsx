@@ -407,6 +407,7 @@ export function TapReveal({
       {hideable && (
         <button
           type="button"
+          disabled={!isRevealed}
           aria-label={hideLabel}
           tabIndex={isRevealed ? 0 : -1}
           onClick={handleHide}
@@ -416,7 +417,7 @@ export function TapReveal({
         </button>
       )}
 
-      <div className={cn("tap-reveal__content", !isRevealed && "is-hidden", contentClassName)}>
+      <div inert={!isRevealed} className={cn("tap-reveal__content", !isRevealed && "is-hidden", contentClassName)}>
         {children}
       </div>
 

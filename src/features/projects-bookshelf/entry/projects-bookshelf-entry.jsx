@@ -1,3 +1,4 @@
+import { navigateTabs } from '../../../shared/tabNavigation';
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import BookshelfCoverFlip, { ADVANCED_DEFAULTS } from '../components/BookshelfCoverFlip';
@@ -103,12 +104,15 @@ function ProjectsBookshelfSection() {
 
   return (
     <div className="projects-bookshelf-layout">
-      <div className="projects-bookshelf-tabs" role="tablist" aria-label="Select project volume">
+      <div className="projects-bookshelf-tabs" role="tablist" aria-label="Select project volume" onKeyDown={navigateTabs}>
         {PROJECTS.map((p, idx) => (
           <button
             key={p.title}
             type="button"
             role="tab"
+            id={`project-tab-${idx}`}
+            aria-controls="selected-project"
+            tabIndex={idx === activeIdx ? 0 : -1}
             aria-selected={idx === activeIdx}
             className={`projects-bookshelf-tab ${idx === activeIdx ? 'is-active' : ''}`}
             onClick={() => setActiveIdx(idx)}
@@ -119,36 +123,39 @@ function ProjectsBookshelfSection() {
         ))}
       </div>
 
-      <div className="projects-bookshelf-stage">
-        <BookshelfCoverFlip
-          font={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 16 }}
-          books={PROJECTS}
-          monogram="HB"
-          size={560}
-          spineWidth={15}
-          speed={50}
-          background="#00000000"
-          activeIndex={activeIdx}
-          onActiveBookChange={(idx) => setActiveIdx(idx)}
-          onBookClick={(idx) => setActiveIdx(idx)}
-          renderDetail={(project) => <ProjectSpreadContent project={project} />}
-          advanced={{
-            ...ADVANCED_DEFAULTS,
-            titleSize: 38,
-            coverScale: 120,
-            coverAspect: 72,
-            floorColor: '#EAAA00',
-            floorOpacity: 20,
-            starColor: '#EAAA00',
-            holdMs: 3800,
-          }}
-        />
-      </div>
+      <div className="projects-bookshelf-panel" id="selected-project" role="tabpanel"
+        aria-labelledby={`project-tab-${activeIdx}`}>
+        <div className="projects-bookshelf-stage">
+          <BookshelfCoverFlip
+            font={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 16 }}
+            books={PROJECTS}
+            monogram="HB"
+            size={560}
+            spineWidth={15}
+            speed={50}
+            background="#00000000"
+            activeIndex={activeIdx}
+            onActiveBookChange={(idx) => setActiveIdx(idx)}
+            onBookClick={(idx) => setActiveIdx(idx)}
+            renderDetail={(project) => <ProjectSpreadContent project={project} />}
+            advanced={{
+              ...ADVANCED_DEFAULTS,
+              titleSize: 38,
+              coverScale: 120,
+              coverAspect: 72,
+              floorColor: '#EAAA00',
+              floorOpacity: 20,
+              starColor: '#EAAA00',
+              holdMs: 3800,
+            }}
+          />
+        </div>
 
-      {/* Show details below the books when the stage cannot fit an open spread. */}
-      <div className="projects-bookshelf-mobile-detail">
-        <div className="book-spread-page book-spread-page--mobile">
-          <ProjectSpreadContent project={activeProject} />
+        {/* Show details below the books when the stage cannot fit an open spread. */}
+        <div className="projects-bookshelf-mobile-detail">
+          <div className="book-spread-page book-spread-page--mobile">
+            <ProjectSpreadContent project={activeProject} />
+          </div>
         </div>
       </div>
       <CaseStudies projects={PROJECTS} />

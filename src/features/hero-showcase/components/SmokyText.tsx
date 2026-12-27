@@ -233,7 +233,8 @@ export default function SmokyText(__props: any) {
         return m
     }, [groups, totalVisible, position, animationMode, vli])
 
-    const [phase, setPhase] = useState<Phase>("hidden")
+    const [phase, setPhase] = useState<Phase>(() =>
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "visible" : "hidden")
     const tRef = useRef<ReturnType<typeof setTimeout>[]>([])
     const clear = () => {
         tRef.current.forEach(clearTimeout)
@@ -250,6 +251,10 @@ export default function SmokyText(__props: any) {
 
     const runAppear = useCallback(() => {
         clear()
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            setPhase("visible")
+            return
+        }
         const ap = apRef.current
         setPhase("hidden")
         later(

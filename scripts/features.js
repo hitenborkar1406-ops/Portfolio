@@ -1,7 +1,13 @@
 // Each bundle mounts its own React root. Keep the shared runtime ahead of these imports.
 (() => {
-  const version = new URL(document.currentScript.src).search;
-  const load = name => import('../assets/bundles/' + name + '.bundle.js' + version);
+  const scriptUrl = new URL(document.currentScript.src);
+  const version = scriptUrl.search;
+  const load = (name, attempt = 0) => {
+    const url = new URL('../assets/bundles/' + name + '.bundle.js' + version, scriptUrl);
+    // A failed import is cached for its URL for the lifetime of this document.
+    if (attempt) url.searchParams.set('retry', attempt);
+    return import(url.href);
+  };
   const intro = document.getElementById('portfolioIntroMount');
   const replay = document.getElementById('replayIntro');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -12,10 +18,13 @@
     replay.textContent = 'View intro';
   }
 
+  let introAttempt = 0;
   function startIntro() {
     if (intro.dataset.mounted || intro.classList.contains('loading')) return;
     intro.classList.add('loading');
-    load('portfolio-intro').catch(showPreview);
+    document.querySelector('#intro .intro-preview').hidden = true;
+    replay.textContent = '↺ Replay intro';
+    load('portfolio-intro', introAttempt++).catch(showPreview);
   }
 
   function replayIntro() {
@@ -54,9 +63,45 @@
     about: ['about-interactive'],
     contact: ['contact-fx']
   };
-  const mount = section => sections[section.id].forEach(name => {
-    load(name).catch(error => console.error('Could not load ' + name, error));
-  });
+  // Keep the actual HTML links until the section loader is available. The
+  // empty mounts already reserve the space needed by their interactive views.
+  const fallbacks = new Map();
+  for (const node of document.querySelectorAll('[data-fallback]')) {
+    const name = node.dataset.fallback;
+    if (!fallbacks.has(name)) fallbacks.set(name, []);
+    fallbacks.get(name).push({ host: node.parentElement, node });
+    node.parentElement.replaceChildren();
+  }
+  const failed = new Set();
+  const attempts = new Map();
+
+  async function loadFeature(name) {
+    const attempt = attempts.get(name) || 0;
+    attempts.set(name, attempt + 1);
+    failed.delete(name);
+    const views = fallbacks.get(name) || [];
+    const retry = views[0]?.node.querySelector('button');
+    if (retry) retry.disabled = true;
+    try {
+      await load(name, attempt);
+      fallbacks.delete(name);
+    } catch {
+      failed.add(name);
+      for (const { host, node } of views) {
+        if (!host.dataset.mounted) host.replaceChildren(node);
+      }
+      if (retry) retry.disabled = false;
+      else if (views.length) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = 'Retry interactive view';
+        button.addEventListener('click', () => loadFeature(name));
+        views[0].node.append(button);
+      }
+    }
+  }
+  window.addEventListener('online', () => Array.from(failed).forEach(loadFeature));
+  const mount = section => sections[section.id].forEach(loadFeature);
   const observer = window.IntersectionObserver && new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;

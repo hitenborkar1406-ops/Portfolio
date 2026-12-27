@@ -11,7 +11,12 @@ export default function ContactFormCard() {
   const sending = delivery === "sending";
   const mail = "mailto:hitenborkar1406@gmail.com?subject=" + encodeURIComponent("Portfolio inquiry from " + name.trim()) +
     "&body=" + encodeURIComponent(email.trim() + "\n\n" + message.trim());
-  const [error, setError] = useState("");
+  const [error, setError] = useState<{ field: string; message: string } | null>(null);
+  const fieldProps = (field: string) => ({
+    id: "contact-" + field,
+    "aria-invalid": error?.field === field || undefined,
+    "aria-describedby": error?.field === field ? "contact-error" : undefined,
+  });
   const copyTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -29,15 +34,17 @@ export default function ContactFormCard() {
     const em = email.trim();
     const msg = message.trim();
 
-    if (!n || !em || !msg) {
-      setError("Please fill in your name, email, and message.");
-      return;
-    }
+    const invalid = (field: string, message: string) => {
+      setError({ field, message });
+      const control = e.currentTarget.elements.namedItem(field);
+      if (control instanceof HTMLElement) control.focus();
+    };
+    if (!n) return invalid("name", "Enter your name.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) {
-      setError("Please enter a valid email address.");
-      return;
+      return invalid("email", "Enter a valid email address.");
     }
-    setError("");
+    if (!msg) return invalid("message", "Enter a message.");
+    setError(null);
 
     setDelivery("sending");
     data.set("name", n);
@@ -88,43 +95,43 @@ export default function ContactFormCard() {
           </div>
 
           <div className="contact-form-row">
-            <label className="contact-form-field">
+            <label className="contact-form-field" htmlFor="contact-name">
               <span>Name</span>
               <input
-                type="text" name="name" maxLength={100} autoComplete="name" readOnly={sending}
+                type="text" name="name" {...fieldProps("name")} maxLength={100} autoComplete="name" readOnly={sending}
                 placeholder="Recruiter / Collaborator"
                 value={name}
                 onChange={(e) => {
                   setName(e.target.value);
-                  if (error) setError("");
+                  if (error?.field === "name") setError(null);
                 }}
                 required
               />
             </label>
-            <label className="contact-form-field">
+            <label className="contact-form-field" htmlFor="contact-email">
               <span>Email</span>
               <input
-                type="email" name="email" maxLength={254} autoComplete="email" readOnly={sending}
+                type="email" name="email" {...fieldProps("email")} maxLength={254} autoComplete="email" readOnly={sending}
                 placeholder="you@company.com"
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
-                  if (error) setError("");
+                  if (error?.field === "email") setError(null);
                 }}
                 required
               />
             </label>
           </div>
 
-          <label className="contact-form-field">
+          <label className="contact-form-field" htmlFor="contact-message">
             <span>Message</span>
             <textarea
-              rows={3} name="message" maxLength={4000} readOnly={sending}
+              rows={3} name="message" {...fieldProps("message")} maxLength={4000} readOnly={sending}
               placeholder="Role details, project idea, or collaboration..."
               value={message}
               onChange={(e) => {
                 setMessage(e.target.value);
-                if (error) setError("");
+                if (error?.field === "message") setError(null);
               }}
               required
             />
@@ -134,7 +141,7 @@ export default function ContactFormCard() {
             <a href="https://formsubmit.co/documentation" target="_blank" rel="noopener">FormSubmit</a> processes
             your name, email and message and keeps submissions for 30 days. Or <a href={mail}>use your email app</a>.
           </p>
-          {error && <p className="contact-form-error" role="alert">{error}</p>}
+          {error && <p className="contact-form-error" role="alert" id="contact-error">{error.message}</p>}
 
           <div className="contact-form-actions">
             <button type="submit" className="contact-form-submit" disabled={sending || delivery === "sent"}>

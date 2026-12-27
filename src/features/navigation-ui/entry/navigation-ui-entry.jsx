@@ -22,15 +22,24 @@ const NAV_ITEMS = [
 ];
 
 function scrollToId(id) {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  const target = document.getElementById(id);
+  target?.focus({ preventScroll: true });
+  target?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
 }
 
 function NavigationShell() {
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [notice, setNotice] = useState('');
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(''), 4200);
+    return () => clearTimeout(timer);
+  }, [notice]);
 
   useEffect(() => {
     const onKey = (e) => {
-      if (document.querySelector('dialog[open]')) return;
+      if (document.querySelector('dialog[open]:not(.cmd-backdrop)')) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setCmdOpen((o) => !o);
@@ -48,7 +57,7 @@ function NavigationShell() {
     { id: 'go-profiles', group: 'Navigate', label: 'Profiles & Activity', description: 'GitHub, LinkedIn, LeetCode heatmaps', icon: <Icon d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />, run: () => scrollToId('profiles') },
     { id: 'go-awards', group: 'Navigate', label: 'Achievements', description: 'Hacksagon 2026 & Ideathon', icon: <Icon d="M12 15a7 7 0 1 0 0-14 7 7 0 0 0 0 14z" />, run: () => scrollToId('achievements') },
     { id: 'go-about', group: 'Navigate', label: 'About & Credentials', description: 'Education, 6G Research & Certs', icon: <Icon d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />, run: () => scrollToId('about') },
-    { id: 'go-research', group: 'Navigate', label: '6G Network Security', description: 'Research in progress', icon: <Icon d="M4 6h16M4 12h10M4 18h13" />, run: () => scrollToId('research') },
+    { id: 'go-research', group: 'Navigate', label: '6G Network Security Research', description: 'Paper in progress', icon: <Icon d="M4 6h16M4 12h10M4 18h13" />, run: () => scrollToId('research') },
     { id: 'go-certifications', group: 'Navigate', label: 'Certifications', description: 'NVIDIA, Google Cloud, Kaggle & Michigan', icon: <Icon d="M3 4h18v16H3zM7 9h10M7 14h6" />, run: () => scrollToId('certifications') },
     { id: 'go-contact', group: 'Navigate', label: 'Contact', description: 'Email, social links & QR', icon: <Icon d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />, run: () => scrollToId('contact') },
     {
@@ -59,7 +68,8 @@ function NavigationShell() {
       shortcut: 'C E',
       icon: <Icon d="M8 4v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7.242a2 2 0 0 0-.602-1.43L16.083 2.57A2 2 0 0 0 14.685 2H10a2 2 0 0 0-2 2z" />,
       run: () => {
-        void copyToClipboard('hitenborkar1406@gmail.com');
+        const email = 'hitenborkar1406@gmail.com';
+        copyToClipboard(email).then(ok => setNotice(ok ? 'Email address copied' : 'Copy manually — ' + email));
       },
     },
     {
@@ -99,6 +109,7 @@ function NavigationShell() {
 
   return (
     <>
+      {createPortal(<div className="command-notice" role="status">{notice}</div>, document.body)}
       <TubelightNavbar items={NAV_ITEMS} onOpenCommandMenu={() => setCmdOpen(true)} />
       {typeof document !== 'undefined' &&
         createPortal(

@@ -1,5 +1,11 @@
 /* main.js — Obsidian & Gold Portfolio Motion System */
 
+// Leave all headings and links visible when scripting is unavailable.
+document.documentElement.classList.add('interactive');
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.documentElement.classList.add('js');
+}
+
 /* ── Multi-instance Three.js coordination (Modern Web Guidance) ──────── */
 (function () {
   try { delete window.__THREE__; } catch (e) {}
@@ -24,7 +30,7 @@
   var theme = document.getElementById('theme-toggle');
   if (controls && theme) controls.append(theme);
 
-  var intro = document.getElementById('portfolioIntroMount');
+  var intro = document.getElementById('intro');
   var backToTop = document.getElementById('backToTop');
   var lastY = window.pageYOffset || 0;
   var ticking = false;
@@ -52,89 +58,45 @@
   }, { passive: true });
 })();
 
-/* ── Active Nav Links & Progress Rail Tracker ──────── */
+/* Keep the rail and header in sync when the intro or a lazy section resizes. */
 (function () {
-  var sections = document.querySelectorAll('section[id], header[id]');
-  var navLinks = document.querySelectorAll('.glass-dock__item');
   var rail = document.getElementById('rail');
-  var railDots = rail ? rail.querySelectorAll('.rail__dot') : [];
-
-  if (!sections.length) return;
-
-  var sectionBounds = [];
-  function measureSections() {
-    sectionBounds = Array.prototype.map.call(sections, function (sec) {
-      return {
-        id: sec.getAttribute('id'),
-        top: sec.offsetTop,
-        height: sec.offsetHeight
-      };
+  if (!rail) return;
+  var dots = Array.from(rail.querySelectorAll('.rail__dot'));
+  var sections = dots.map(function (dot) { return document.getElementById(dot.dataset.target); });
+  var queued = false;
+  function update() {
+    queued = false;
+    // A native marker can lag behind a section resized during the same frame.
+    // Read live bounds once per frame for both highlighted controls.
+    var marker = Math.min(window.innerHeight * 0.35, 240);
+    var current = dots[0];
+    sections.forEach(function (section, index) {
+      if (section && section.getBoundingClientRect().top <= marker) current = dots[index];
     });
-  }
-  measureSections();
-  window.addEventListener('resize', measureSections, { passive: true });
-  window.addEventListener('load', measureSections, { passive: true });
-
-  var scrollTicking = false;
-  function onScroll() {
-    if (scrollTicking) return;
-    scrollTicking = true;
-    requestAnimationFrame(function () {
-      scrollTicking = false;
-      var scrollPos = window.pageYOffset + 180;
-      var currentId = '';
-
-      for (var i = 0; i < sectionBounds.length; i++) {
-        var s = sectionBounds[i];
-        if (scrollPos >= s.top && scrollPos < s.top + s.height) {
-          currentId = s.id;
-          break;
-        }
-      }
-
-      if (!currentId && window.pageYOffset < 300) {
-        currentId = 'hero';
-      }
-
-      if (currentId) {
-        navLinks.forEach(function (link) {
-          var href = link.getAttribute('href');
-          var isActive = href === '#' + currentId;
-          link.classList.toggle('glass-dock__item--active', isActive);
-        });
-
-        if (railDots.length) {
-          railDots.forEach(function (dot) {
-            dot.classList.toggle('on', dot.getAttribute('data-target') === currentId);
-          });
-        }
-      }
+    if (!current || rail.dataset.section === current.dataset.target) return;
+    rail.dataset.section = current.dataset.target;
+    dots.forEach(function (dot) {
+      dot.classList.toggle('on', dot === current);
+      if (dot === current) dot.setAttribute('aria-current', 'location');
+      else dot.removeAttribute('aria-current');
     });
+    rail.dispatchEvent(new Event('sectionchange'));
   }
-
-  window.addEventListener('scroll', onScroll, { passive: true });
-  var railMainEl = document.getElementById('mainContent');
-  if (railMainEl && window.ResizeObserver) {
-    new ResizeObserver(function () {
-      measureSections();
-      onScroll();
-    }).observe(railMainEl);
+  function schedule() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(update);
   }
-  onScroll();
-
-  /* Rail dots smooth scroll click */
-  if (railDots.length) {
-    railDots.forEach(function (dot) {
-      dot.addEventListener('click', function (e) {
-        e.preventDefault();
-        var targetId = dot.getAttribute('data-target');
-        var targetEl = document.getElementById(targetId);
-        if (targetEl) {
-          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      });
-    });
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  document.addEventListener('scrollend', schedule);
+  if (window.ResizeObserver) {
+    var observer = new ResizeObserver(schedule);
+    sections.forEach(function (section) { if (section) observer.observe(section); });
+    observer.observe(document.getElementById('intro'));
   }
+  schedule();
 })();
 
 /* ── Scroll Reveal & Masked Line Typography ────────── */
@@ -514,31 +476,10 @@
   if (!root || !dialog) return;
 
   var currentQrSvg = '';
-  var returnFocusEl = null;
-  var bodyScrollLocks = 0;
-  var previousBodyOverflow = '';
-
-  function lockScroll() {
-    if (bodyScrollLocks === 0) {
-      previousBodyOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
-    }
-    bodyScrollLocks++;
-  }
-
-  function unlockScroll() {
-    bodyScrollLocks = Math.max(0, bodyScrollLocks - 1);
-    if (bodyScrollLocks === 0) {
-      document.body.style.overflow = previousBodyOverflow;
-    }
-  }
-
   function getShareUrl() {
-    var u = window.location.href;
-    if (!u || u.startsWith('file:') || u.includes('localhost') || u.includes('127.0.0.1')) {
-      return 'https://hitenborkar1406-ops.github.io/Portfolio/';
-    }
-    return u;
+    // All channels, including QR, should share the public portfolio without
+    // preview URLs, tracking parameters or a temporary section selection.
+    return document.querySelector('link[rel="canonical"]').href;
   }
 
   function getShareTitle() {
@@ -574,6 +515,13 @@
       subtitleEl.textContent = 'Scan the QR code to open the link';
       generateQr();
     }
+
+    if (root.open) {
+      var next = viewName === 'copied' ? doneBtn : viewName === 'share'
+        ? viewShare.querySelector('[data-channel="more"]') : backBtn;
+      next.focus();
+      dialog.scrollTop = 0;
+    }
   }
 
   function showFeedback(msg) {
@@ -582,68 +530,29 @@
     feedbackEl.style.display = 'block';
   }
 
-  function openSheet(triggerEl) {
-    returnFocusEl = triggerEl || document.activeElement;
-    lockScroll();
+  function openSheet() {
+    if (root.open) return;
     setView('share');
-    root.style.display = 'flex';
-    void root.offsetHeight;
+    root.showModal();
     root.classList.add('is-open');
-
-    var focusable = dialog.querySelector('button:not(:disabled)');
-    if (focusable) focusable.focus();
+    closeBtn.focus();
   }
 
   function closeSheet() {
     root.classList.remove('is-open');
-    unlockScroll();
-    setTimeout(function () {
-      root.style.display = 'none';
-      if (returnFocusEl && typeof returnFocusEl.focus === 'function') {
-        returnFocusEl.focus();
-      }
-    }, 250);
+    root.close();
   }
 
   triggers.forEach(function (btn) {
-    btn.addEventListener('click', function (e) {
-      e.preventDefault();
-      openSheet(btn);
-    });
+    btn.addEventListener('click', openSheet);
   });
-
-  if (closeBtn) closeBtn.addEventListener('click', closeSheet);
-  if (doneBtn) doneBtn.addEventListener('click', closeSheet);
-  if (backdrop) backdrop.addEventListener('click', closeSheet);
-  if (backBtn) backBtn.addEventListener('click', function () { setView('share'); });
-
-  /* Escape key and tab trapping */
-  document.addEventListener('keydown', function (e) {
-    if (!root.classList.contains('is-open')) return;
-
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      closeSheet();
-      return;
-    }
-
-    if (e.key === 'Tab') {
-      var nodes = Array.from(dialog.querySelectorAll('button:not(:disabled), a[href]')).filter(function (el) {
-        return el.offsetParent !== null;
-      });
-      if (!nodes.length) return;
-      var first = nodes[0];
-      var last = nodes[nodes.length - 1];
-
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    }
+  root.addEventListener('close', function () {
+    if (!root.open) root.classList.remove('is-open');
   });
+  closeBtn.addEventListener('click', closeSheet);
+  doneBtn.addEventListener('click', closeSheet);
+  backdrop.addEventListener('click', closeSheet);
+  backBtn.addEventListener('click', function () { setView('share'); });
 
   /* Copy Link Function */
   function copyLink() {
@@ -664,19 +573,19 @@
     ta.value = text;
     ta.style.position = 'fixed';
     ta.style.opacity = '0';
-    document.body.appendChild(ta);
+    dialog.appendChild(ta);
     ta.select();
     try {
       var ok = document.execCommand('copy');
       if (ok) {
         setView('copied');
       } else {
-        showFeedback('Could not copy link automatically.');
+        showFeedback('Copy this link manually — ' + text);
       }
     } catch (err) {
-      showFeedback('Could not copy link automatically.');
+      showFeedback('Copy this link manually — ' + text);
     } finally {
-      document.body.removeChild(ta);
+      ta.remove();
     }
   }
 
@@ -703,7 +612,6 @@
           navigator.share({ title: title, url: url }).catch(function () {});
         } else {
           copyLink();
-          showFeedback('Link copied! Paste it in Instagram.');
         }
       } else if (channel === 'more') {
         setView('more');
@@ -734,9 +642,11 @@
   /* Generate SVG QR Code using qrcode-generator */
   function generateQr() {
     if (!qrContainer) return;
+    currentQrSvg = "";
+    downloadQrBtn.disabled = true;
     try {
       if (typeof window.qrcode !== 'function') {
-        qrContainer.innerHTML = '<p style="padding:12px;font-size:12px;color:#DDE3E8;">QR generator loading...</p>';
+        qrContainer.innerHTML = '<p style="padding:12px;font-size:12px;color:#DDE3E8;">QR unavailable. Use Copy Link instead.</p>';
         return;
       }
       var url = getShareUrl();
@@ -754,8 +664,9 @@
           }
         }
       }
-      currentQrSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + (n * 10) + '" height="' + (n * 10) + '" viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h' + n + 'v' + n + 'H0z"/><g fill="#090A0F">' + rects + '</g></svg>';
+      currentQrSvg = '<svg role="img" aria-label="QR code for Hiten Borkar’s portfolio" xmlns="http://www.w3.org/2000/svg" width="' + (n * 10) + '" height="' + (n * 10) + '" viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h' + n + 'v' + n + 'H0z"/><g fill="#090A0F">' + rects + '</g></svg>';
       qrContainer.innerHTML = currentQrSvg;
+      downloadQrBtn.disabled = false;
     } catch (e) {
       qrContainer.innerHTML = '<p style="padding:12px;font-size:12px;color:#F8FAFC;">Could not generate QR code.</p>';
     }
@@ -780,32 +691,19 @@
   }
 })();
 
-/* ── Offline Connection Detector ─────────────────── */
+/* Network changes must not cover work that is already on the page. */
 (function () {
-  var overlay = document.getElementById('offlineOverlay');
-  var statusText = document.getElementById('offlineStatusText');
-  if (!overlay) return;
-
-  function setOffline() {
-    overlay.classList.add('offline-overlay--active');
-    overlay.setAttribute('aria-hidden', 'false');
-    if (statusText) statusText.textContent = 'Attempting to reconnect...';
+  var notice = document.getElementById('connectionStatus');
+  if (!notice) return;
+  var timer;
+  function update() {
+    clearTimeout(timer);
+    notice.textContent = navigator.onLine ? 'Back online' : 'Offline · You can still browse loaded content';
+    timer = setTimeout(function () { notice.textContent = ''; }, navigator.onLine ? 2500 : 5500);
   }
-
-  function setOnline() {
-    if (statusText) statusText.textContent = 'Connection restored!';
-    setTimeout(function () {
-      overlay.classList.remove('offline-overlay--active');
-      overlay.setAttribute('aria-hidden', 'true');
-    }, 700);
-  }
-
-  window.addEventListener('offline', setOffline);
-  window.addEventListener('online', setOnline);
-
-  if (typeof navigator.onLine === 'boolean' && !navigator.onLine) {
-    setOffline();
-  }
+  window.addEventListener('offline', update);
+  window.addEventListener('online', update);
+  if (navigator.onLine === false) update();
 })();
 
 /* ── Ambient Spotlight Cursor Follower (Modern Web Guidance) ──────── */
@@ -837,6 +735,8 @@
   var grid = document.getElementById("activityMatrixGrid");
   var caption = document.getElementById("activityMatrixCaption");
   var tooltip = document.getElementById("activityTooltip");
+  var dayOutput = document.getElementById("calendarDay");
+  var selectedDay = null;
   var tabGh = document.getElementById("tabGithub");
   var tabLc = document.getElementById("tabLeetcode");
   var metricTotal = document.getElementById("metricTotal");
@@ -910,7 +810,7 @@
     container.dataset.source = tab.dataset.tab;
     renderWeek(isLc ? leetcode.counts : github.counts, isLc ? "submission" : "contribution");
 
-    if (tooltip) tooltip.classList.remove("is-visible");
+    clearDay();
     var dates = isLc ? leetcode : activity;
     var start = Date.parse(dates.start);
     var range = dateFormat.format(start) + " – " + dateFormat.format(Date.parse(dates.end));
@@ -947,15 +847,29 @@
   });
   setView(tabGh);
 
-  // Tooltip interaction
-  if (tooltip) {
-    grid.addEventListener("pointerover", function (e) {
-      var cell = e.target.closest(".activity-matrix-cell");
-      if (!cell || !container) return;
+  // One tab stop for the calendar, regardless of how many days are shown.
+  function clearDay() {
+    selectedDay?.classList.remove('is-selected');
+    selectedDay = null;
+    if (dayOutput) dayOutput.textContent = '';
+    tooltip?.classList.remove('is-visible');
+  }
+
+  if (tooltip && container) {
+    var calendar = grid.parentElement;
+    function showDay(cell, keyboard) {
+      if (!cell) return;
+      selectedDay?.classList.remove('is-selected');
+      selectedDay = cell;
+      if (keyboard) {
+        cell.classList.add('is-selected');
+        cell.scrollIntoView({ behavior: 'instant', block: 'nearest', inline: 'nearest' });
+      }
       var count = parseInt(cell.dataset.count, 10);
       var date = cell.dataset.date;
       var label = (count || "No") + " " + cell.dataset.type + (count === 1 ? "" : "s") + " on " + date;
 
+      if (keyboard && dayOutput) dayOutput.textContent = label;
       tooltip.textContent = label;
       tooltip.classList.add("is-visible");
 
@@ -968,10 +882,37 @@
 
       tooltip.style.left = left + "px";
       tooltip.style.top = top + "px";
-    });
+    }
 
-    grid.addEventListener("pointerleave", function () {
-      tooltip.classList.remove("is-visible");
+    grid.addEventListener('pointerover', function (event) {
+      if (event.pointerType !== 'touch') showDay(event.target.closest('.activity-matrix-cell'), false);
+    });
+    grid.addEventListener('click', function (event) {
+      showDay(event.target.closest('.activity-matrix-cell'), false);
+    });
+    grid.addEventListener('pointerleave', function (event) {
+      if (event.pointerType !== 'touch' && !selectedDay?.classList.contains('is-selected')) clearDay();
+    });
+    document.addEventListener('pointerdown', function (event) {
+      if (selectedDay && !grid.contains(event.target)) clearDay();
+    }, { passive: true });
+    calendar.addEventListener('blur', clearDay);
+    calendar.addEventListener('focus', function () {
+      if (calendar.matches(':focus-visible')) showDay(grid.lastElementChild, true);
+    });
+    calendar.addEventListener('keydown', function (event) {
+      if (event.altKey || event.metaKey || event.ctrlKey) return;
+      if (event.key === 'Escape') return clearDay();
+      var last = grid.childElementCount - 1;
+      var index = selectedDay ? Array.prototype.indexOf.call(grid.children, selectedDay) : last;
+      var destinations = {
+        ArrowUp: index - 1, ArrowDown: index + 1,
+        ArrowLeft: index - 7, ArrowRight: index + 7,
+        Home: 0, End: last
+      };
+      if (!Object.hasOwn(destinations, event.key)) return;
+      event.preventDefault();
+      showDay(grid.children[Math.max(0, Math.min(last, destinations[event.key]))], true);
     });
   }
 })();

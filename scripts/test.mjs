@@ -200,6 +200,7 @@ function runStaticChecks() {
   for (const dot of railDots) {
     const target = dot.getAttribute("data-target");
     assert.ok(target, "Rail dot missing data-target");
+    assert.equal(dot.getAttribute("href"), "#" + target);
     assert.ok(
       indexDom.window.document.getElementById(target),
       `Rail dot data-target="${target}" does not match any ID in index.html`
@@ -244,6 +245,17 @@ async function runMainAndVendorDomChecks() {
 
   const matrixContainer = document.getElementById("activityMatrixSection");
   const matrixTooltip = document.getElementById("activityTooltip");
+  const calendar = document.querySelector(".activity-matrix-scroll");
+  const explore = key => calendar.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key }));
+  explore("End");
+  assert.match(document.getElementById("calendarDay").textContent, /contribution/);
+  assert.ok(matrixTooltip.textContent.endsWith(lastDate));
+  explore("ArrowLeft");
+  assert.ok(matrixTooltip.textContent.endsWith(cells[days - 8].dataset.date));
+  explore("Home");
+  assert.ok(matrixTooltip.textContent.endsWith(cells[0].dataset.date));
+  explore("Escape");
+  assert.equal(document.getElementById("calendarDay").textContent, "");
   matrixContainer.getBoundingClientRect = () => ({ left: 0, top: 0, width: 400, height: 220, right: 400, bottom: 220 });
   const firstCell = cells[0];
   firstCell.getBoundingClientRect = () => ({ left: 2, top: 20, width: 10, height: 10, right: 12, bottom: 30 });
@@ -280,7 +292,19 @@ async function runMainAndVendorDomChecks() {
   const shareClose = document.getElementById("shareSheetClose");
   shareTrigger.click();
   assert.equal(shareSheet.classList.contains("is-open"), true, "Share sheet should open on click");
+  assert.ok(shareSheet.open);
+  assert.equal(document.activeElement, shareClose);
+  shareSheet.querySelector('[data-channel="more"]').click();
+  shareSheet.querySelector('[data-action="qr"]').click();
+  assert.ok(shareSheet.querySelector("#shareSheetQrContainer svg"));
+  assert.equal(document.activeElement.id, "shareSheetBack");
+  document.getElementById("shareSheetBack").click();
+  shareSheet.querySelector('[data-channel="link"]').click();
+  await flushMicrotasks();
+  assert.equal(await dom.window.navigator.clipboard.readText(), "https://hitenborkar1406-ops.github.io/Portfolio/");
+  assert.equal(document.activeElement.id, "shareSheetDone");
   shareClose.click();
+  assert.equal(shareSheet.open, false);
   assert.equal(shareSheet.classList.contains("is-open"), false, "Share sheet should close on close button");
 
   assert.deepEqual(errors, [], `Unexpected errors in main.js DOM check: ${errors.join("; ")}`);
@@ -335,6 +359,41 @@ function runIntroChecks() {
     assert.ok(document.querySelector('.intro-preview:not([hidden])[href="#mainContent"]'));
     dom.window.close();
   }
+}
+
+async function runRecoveryChecks() {
+  const html = readText("index.html");
+  const dom = createDomWithPolyfills(html, "https://example.org/Portfolio/#projects");
+  const { window } = dom;
+  const { document } = window;
+  const basicLinks = document.querySelectorAll("#projects a");
+  assert.equal(basicLinks.length, 4, "Demos and source code must be linked before JavaScript runs");
+  assert.equal(document.querySelectorAll('#achievements a[href$=".pdf"]').length, 2);
+  assert.ok(document.querySelector('#contactFormMount a[href^="mailto:"]'));
+  assert.ok(document.querySelector('.basic-name').textContent.includes("Borkar"));
+  const urls = [];
+  Object.defineProperty(document, "currentScript", { value: document.querySelector('script[src^="scripts/features.js"]') });
+  const loader = readText("scripts/features.js").replace("import(", "window.loadBundle(");
+  window.loadBundle = async url => {
+    urls.push(url);
+    if (urls.length < 3) throw new Error("Simulated interruption");
+    document.getElementById("projectsBookshelfMount").textContent = "Loaded";
+  };
+  vm.runInContext(loader, dom.getInternalVMContext());
+  await flushMicrotasks();
+  const retry = document.querySelector("#projects .basic-content button");
+  assert.ok(retry, "A failed section should offer a retry");
+  assert.equal(document.querySelectorAll("#projects a").length, 4);
+  retry.click();
+  await flushMicrotasks();
+  assert.equal(retry.disabled, false);
+  window.dispatchEvent(new window.Event("online"));
+  await flushMicrotasks();
+  assert.equal(new Set(urls).size, 3, "Retries must not reuse a failed module URL");
+  assert.equal(document.getElementById("projectsBookshelfMount").textContent, "Loaded");
+  window.dispatchEvent(new window.Event("online"));
+  assert.equal(urls.length, 3, "A recovered feature must not remount on reconnect");
+  dom.window.close();
 }
 
 function runBackgroundChecks() {
@@ -470,6 +529,9 @@ async function runReactComponentChecks() {
   form.dispatchEvent(new dom.window.Event("submit", { bubbles: true, cancelable: true }));
   await flushMicrotasks(20);
   assert.ok(document.querySelector(".contact-form-error"), "Submitting empty contact form should show validation error");
+  assert.equal(document.activeElement, form.elements.namedItem("name"));
+  assert.equal(document.activeElement.getAttribute("aria-describedby"), "contact-error");
+  assert.equal(document.activeElement.getAttribute("aria-invalid"), "true");
 
   const copyBtn = document.querySelector(".contact-form-copy");
   assert.ok(copyBtn, "Copy Draft button should exist");
@@ -613,9 +675,25 @@ async function runReactComponentChecks() {
   assert.ok(document.querySelector('.activity-tap-reveal[data-state="revealed"] #activityMatrixSection'));
 
   // 6. The glass key and Ctrl+K operate the same command palette.
+  for (const selector of [".hero-auth-tab", ".projects-bookshelf-tab"]) {
+    const [first, second] = document.querySelectorAll(selector);
+    first.dispatchEvent(new dom.window.KeyboardEvent("keydown", { bubbles: true, key: "ArrowRight" }));
+    await flushMicrotasks();
+    assert.equal(document.activeElement, second);
+    assert.equal(second.tabIndex, 0);
+    const controlled = document.getElementById(second.getAttribute("aria-controls"));
+    assert.equal(controlled.getAttribute("aria-labelledby"), second.id);
+  }
   document.querySelector(".tubelight-nav__cmd").click();
   await flushMicrotasks(30);
   assert.match(document.querySelector(".cmd-card").textContent, /6G Network Security/);
+  assert.ok(document.querySelector("dialog.cmd-backdrop[open]"));
+  const search = document.querySelector(".cmd-input");
+  assert.equal(document.activeElement, search);
+  search.dispatchEvent(new dom.window.KeyboardEvent("keydown", { bubbles: true, key: "ArrowDown" }));
+  await flushMicrotasks();
+  assert.equal(search.getAttribute("aria-activedescendant"), "command-intro");
+  assert.equal(document.querySelector(".cmd-item.is-selected").id, "command-intro");
   dom.window.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "k", ctrlKey: true }));
   await flushMicrotasks(30);
   assert.equal(document.querySelector(".cmd-card"), null);
@@ -646,6 +724,7 @@ async function main() {
     ["Static HTML & asset integrity", runStaticChecks],
     ["Core scripts & DOM behaviors (index.html)", runMainAndVendorDomChecks],
     ["Intro startup, direct links, replay and fallback", runIntroChecks],
+    ["Static content, failed downloads, retry and reconnect", runRecoveryChecks],
     ["Live background visibility, reduced motion and playback", runBackgroundChecks],
     ["Interactive React components (JSDOM)", runReactComponentChecks],
     ["404 page links & script safety", runNotFoundCheck],

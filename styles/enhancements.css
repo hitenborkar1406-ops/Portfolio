@@ -311,3 +311,35 @@ dialog.ach-lightbox {
   #profilesStaggeredMount:empty { min-height: 560px; }
   #replayIntro { padding-inline: 10px; }
 }
+
+/* Readable HTML remains when a feature cannot mount. */
+html:not(.interactive) :is([data-rv], .reveal) { opacity: 1; transform: none; }
+html:not(.interactive) :is(#shareSheetTrigger, #activityMatrixSection) { display: none; }
+.basic-name {
+  font: 700 clamp(min(14vw, 3.6rem), 6.8vw, 5.8rem)/1.09 var(--font-display);
+  text-transform: uppercase;
+  color: var(--hero-first);
+}
+.basic-name span { color: var(--hero-gold); }
+.basic-portrait { width: 100%; height: auto; border-radius: 18px; }
+.basic-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  padding-block: 1rem;
+}
+.basic-content article { flex: 1 1 18rem; }
+.basic-content a { display: inline-block; color: var(--section-accent); text-decoration: underline; text-underline-offset: 4px; }
+.basic-content article a { margin: .5rem 1em 0 0; }
+.basic-content button {
+  font: inherit;
+  padding: .4em .9em;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
