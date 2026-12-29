@@ -42,7 +42,16 @@ npm run dev      # Watch mode rebuilds
 npm test         # Run asset, DOM & React interactive checks
 ```
 
-Serve the repository root with `python3 -m http.server 8173 --bind 127.0.0.1` and open [localhost](http://127.0.0.1:8173/). Dynamic imports require an HTTP server. GitHub Pages serves the root of `main`, so commit the generated bundles with their sources. When updating bundles, change the version on the script tags in `index.html`. The lazy loader uses its own query string for all section imports.
+Serve the repository root with `python3 -m http.server 8173 --bind 127.0.0.1` and open [localhost](http://127.0.0.1:8173/). Dynamic imports require an HTTP server. GitHub Pages serves the root of `main`, so commit the generated bundles with their sources. When updating bundles, change the version on the script tags in `index.html`. The section imports use the query string from `scripts/features.js`. For the car scene, update `data-module` on `#portfolioIntroMount` so its preload and import use exactly the same URL.
+
+The small project previews and the car loading screen use local WebP files. Keep the original PNG screenshots in the case study dialogs. After replacing any originals, regenerate the previews with ImageMagick from the repository root.
+
+```bash
+magick assets/images/traffic-demo.png -thumbnail '400x>' -strip -quality 84 assets/images/traffic-thumb.webp
+magick assets/images/iv-demo.png -thumbnail '400x>' -strip -quality 84 assets/images/iv-thumb.webp
+magick assets/images/intro-wide.jpg -strip -quality 77 assets/images/intro-wide.webp
+magick assets/images/intro-portrait.jpg -strip -quality 77 assets/images/intro-portrait.webp
+```
 
 ## Refreshing profile activity
 

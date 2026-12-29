@@ -2,27 +2,29 @@
 (() => {
   const scriptUrl = new URL(document.currentScript.src);
   const version = scriptUrl.search;
+  const intro = document.getElementById('portfolioIntroMount');
+  const previewLink = document.querySelector('#intro .intro-preview');
   const load = (name, attempt = 0) => {
-    const url = new URL('../assets/bundles/' + name + '.bundle.js' + version, scriptUrl);
+    const url = name === 'portfolio-intro'
+      ? new URL(intro.dataset.module, document.baseURI)
+      : new URL('../assets/bundles/' + name + '.bundle.js' + version, scriptUrl);
     // A failed import is cached for its URL for the lifetime of this document.
     if (attempt) url.searchParams.set('retry', attempt);
     return import(url.href);
   };
-  const intro = document.getElementById('portfolioIntroMount');
   const replay = document.getElementById('replayIntro');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
   function showPreview() {
     intro.classList.remove('loading');
-    document.querySelector('#intro .intro-preview').hidden = false;
+    previewLink.hidden = false;
     replay.textContent = 'View intro';
   }
 
   let introAttempt = 0;
   function startIntro() {
-    if (intro.dataset.mounted || intro.classList.contains('loading')) return;
+    if (intro.dataset.mounted || (introAttempt && intro.classList.contains('loading'))) return;
     intro.classList.add('loading');
-    document.querySelector('#intro .intro-preview').hidden = true;
+    previewLink.hidden = false;
     replay.textContent = '↺ Replay intro';
     load('portfolio-intro', introAttempt++).catch(showPreview);
   }
@@ -40,9 +42,8 @@
     if (location.hash === '#intro') replayIntro();
   });
 
-  // Only explicit section links and visitor preferences bypass the home intro.
-  // A previous skip or completion should never disable it for future visits.
-  if (location.hash === '#intro' || (!location.hash && !navigator.connection?.saveData && !reduced.matches)) {
+  // The early preview and the live scene share one startup decision.
+  if (intro.classList.contains('loading') || location.hash === '#intro') {
     startIntro();
     if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
       // Edge can restore the old scroll offset after deferred scripts have run.
@@ -82,14 +83,19 @@
     const views = fallbacks.get(name) || [];
     const retry = views[0]?.node.querySelector('button');
     if (retry) retry.disabled = true;
+    // Don't leave an empty section while a slow request is still in flight.
+    const reveal = () => {
+      for (const { host, node } of views) {
+        if (!host.dataset.mounted && !node.isConnected) host.replaceChildren(node);
+      }
+    };
+    const pending = views.length && !attempt ? setTimeout(reveal, 500) : null;
     try {
       await load(name, attempt);
       fallbacks.delete(name);
     } catch {
       failed.add(name);
-      for (const { host, node } of views) {
-        if (!host.dataset.mounted) host.replaceChildren(node);
-      }
+      reveal();
       if (retry) retry.disabled = false;
       else if (views.length) {
         const button = document.createElement('button');
@@ -98,6 +104,8 @@
         button.addEventListener('click', () => loadFeature(name));
         views[0].node.append(button);
       }
+    } finally {
+      clearTimeout(pending);
     }
   }
   window.addEventListener('online', () => Array.from(failed).forEach(loadFeature));

@@ -1,8 +1,19 @@
-# Portfolio review · 27 December 2026
+# Portfolio review
+
+## Loading and reliability · 29 December 2026
+
+- **First visit** — A slow theme effect used to delay the header and car scene. The theme switch now works independently. A still of the car provides an immediate link to the portfolio while the scene loads. Direct section links, reduced motion and data saving bypass both intro downloads.
+- **Stable layout** — Before the interactive card appears, the HTML already includes the role, profile caption and achievement links. The name, action buttons and portrait kept their positions at 320, 390 and 1280 pixels in local Edge with the shared runtime delayed.
+- **Slow connections** — A section taking more than half a second to download shows its basic content while it waits. The QR encoder loads when a visitor requests a code. If the first request fails, visitors can go back to copy the address or retry.
+- **Images** — The two project thumbnails total 33,410 bytes, down from 796,899 bytes for the two full screenshots. The full PNGs load inside the case studies. The car preview uses the existing scene in a WebP file selected for the viewport.
+
+On a local Edge visit at 1280 × 800 with reduced motion, the recorded resource bodies fell from 1,997 KiB to 927 KiB. These figures sum same-origin resource entries 1.5 seconds after load, excluding the HTML document. They describe this test only. The animated WebGL scene and internet connection time are outside this comparison.
+
+## Navigation and accessibility · 27 December 2026
 
 The priority was to keep the portfolio usable when a connection drops, a section loads late, or a visitor uses a keyboard. The car scene, animated background, stack spiral, section order and visual theme are unchanged.
 
-## Findings and fixes
+### Findings and fixes
 
 | What went wrong | What changed | How to check |
 | --- | --- | --- |

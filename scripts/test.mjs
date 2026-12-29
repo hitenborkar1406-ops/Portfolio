@@ -219,11 +219,20 @@ async function runMainAndVendorDomChecks() {
   const errors = [];
   dom.window.addEventListener("error", (ev) => errors.push(ev.message));
 
-  runScript(dom, "assets/vendor/ink-theme.js", errors);
-  runScript(dom, "assets/vendor/qrcode.min.js", errors);
   runScript(dom, "scripts/main.js", errors);
 
   const { document } = dom.window;
+  const theme = document.getElementById("theme-toggle");
+  theme.click();
+  assert.equal(document.documentElement.dataset.theme, "light", "Theme should work before the ink script loads");
+  assert.equal(dom.window.localStorage.getItem("portfolio-theme"), "light");
+  const ink = document.querySelector('script[src*="ink-theme.js"]');
+  assert.ok(ink?.async);
+  runScript(dom, "assets/vendor/ink-theme.js", errors);
+  ink.dispatchEvent(new dom.window.Event("load"));
+  await flushMicrotasks();
+  theme.click();
+  assert.equal(document.documentElement.dataset.theme, "dark", "The enhanced theme control must toggle only once");
   assert.ok(document.querySelector(".nav__display-controls #theme-toggle"),
     "The ink theme script must leave the working theme control in the navigation");
 
@@ -294,9 +303,25 @@ async function runMainAndVendorDomChecks() {
   assert.equal(shareSheet.classList.contains("is-open"), true, "Share sheet should open on click");
   assert.ok(shareSheet.open);
   assert.equal(document.activeElement, shareClose);
+  assert.equal(document.querySelector('script[src*="qrcode.min.js"]'), null);
   shareSheet.querySelector('[data-channel="more"]').click();
   shareSheet.querySelector('[data-action="qr"]').click();
+  const firstQr = document.querySelector('script[src*="qrcode.min.js"]');
+  assert.ok(firstQr?.async);
+  firstQr.dispatchEvent(new dom.window.Event("error"));
+  await flushMicrotasks();
+  assert.match(document.getElementById("shareSheetQrContainer").textContent, /unavailable/);
+  assert.ok(document.getElementById("shareSheetDownloadQr").disabled);
+  document.getElementById("shareSheetBack").click();
+  shareSheet.querySelector('[data-channel="more"]').click();
+  shareSheet.querySelector('[data-action="qr"]').click();
+  const secondQr = Array.from(document.querySelectorAll('script[src*="qrcode.min.js"]')).at(-1);
+  assert.notEqual(firstQr, secondQr);
+  runScript(dom, "assets/vendor/qrcode.min.js", errors);
+  secondQr.dispatchEvent(new dom.window.Event("load"));
+  await flushMicrotasks();
   assert.ok(shareSheet.querySelector("#shareSheetQrContainer svg"));
+  assert.equal(document.getElementById("shareSheetDownloadQr").disabled, false);
   assert.equal(document.activeElement.id, "shareSheetBack");
   document.getElementById("shareSheetBack").click();
   shareSheet.querySelector('[data-channel="link"]').click();
@@ -315,8 +340,9 @@ function runIntroChecks() {
   const html = readText('index.html');
   // Observe the lazy imports without starting a WebGL renderer in JSDOM.
   const loader = readText('scripts/features.js').replace('import(', 'window.loadBundle(');
-  for (const { hash = '', reduced = false, saveData = false, starts, reload = false } of [
+  for (const { hash = '', reduced = false, saveData = false, starts, reload = false, portrait = false } of [
     { starts: true },
+    { starts: true, portrait: true },
     { starts: true, reload: true },
     { hash: '#achievements', starts: false },
     { reduced: true, starts: false },
@@ -332,16 +358,29 @@ function runIntroChecks() {
     Object.defineProperty(document, 'currentScript', { value: document.querySelector('script[src^="scripts/features.js"]') });
     Object.defineProperty(window.navigator, 'connection', { value: { saveData } });
     Object.defineProperty(window.navigator, 'hardwareConcurrency', { value: 4 });
-    window.matchMedia = () => ({ matches: reduced });
+    window.matchMedia = query => ({ matches: query.includes('reduced-motion') ? reduced : portrait });
     window.performance.getEntriesByType = () => [{ type: reload ? 'reload' : 'navigate' }];
     window.localStorage.setItem('hb.introSeen', '1');
     window.loadBundle = async path => imports.push(path);
     window.scrollTo = ({ top }) => { window.scrollY = top; };
     window.requestAnimationFrame = fn => fn();
+    vm.runInContext(document.getElementById("introStartup").textContent, dom.getInternalVMContext());
+    const preload = document.querySelector('link[rel="modulepreload"]');
+    const still = document.querySelector('link[rel="preload"][as="image"]');
+    assert.equal(!!preload, starts, "Only auto-starting visits should fetch the scene");
+    assert.equal(!!still, starts, "Bypassing the intro must skip its preview download too");
+    if (starts) {
+      for (const link of [preload, still]) {
+        assert.ok(fs.existsSync(path.join(ROOT, stripQueryHash(link.getAttribute("href")))));
+      }
+      assert.ok(still.href.endsWith(portrait ? 'intro-portrait.webp' : 'intro-wide.webp'));
+    }
+    assert.equal(document.querySelector(".intro-preview").hidden, !starts);
     vm.runInContext(loader, dom.getInternalVMContext());
 
     const count = () => imports.filter(path => path.includes('/portfolio-intro.bundle.js')).length;
     assert.equal(count(), Number(starts), 'Unexpected startup at ' + window.location.href);
+    if (starts) assert.equal(imports[0], preload.href, "The live scene should reuse the preloaded URL");
     assert.equal(replay.hidden, false);
     if (reload) {
       window.scrollY = 1400;
@@ -374,12 +413,19 @@ async function runRecoveryChecks() {
   const urls = [];
   Object.defineProperty(document, "currentScript", { value: document.querySelector('script[src^="scripts/features.js"]') });
   const loader = readText("scripts/features.js").replace("import(", "window.loadBundle(");
+  let release;
+  const delayedDownload = new Promise(resolve => { release = resolve; });
   window.loadBundle = async url => {
     urls.push(url);
+    if (urls.length === 1) await delayedDownload;
     if (urls.length < 3) throw new Error("Simulated interruption");
     document.getElementById("projectsBookshelfMount").textContent = "Loaded";
   };
   vm.runInContext(loader, dom.getInternalVMContext());
+  await flushMicrotasks(550);
+  assert.equal(document.querySelectorAll("#projects a").length, 4, "Keep project links usable during a slow download");
+  assert.equal(document.querySelector("#projects .basic-content button"), null);
+  release();
   await flushMicrotasks();
   const retry = document.querySelector("#projects .basic-content button");
   assert.ok(retry, "A failed section should offer a retry");
@@ -567,10 +613,13 @@ async function runReactComponentChecks() {
   const studies = document.querySelectorAll(".study-links button");
   assert.equal(studies.length, 2);
   for (const button of studies) {
+    const thumbnail = button.querySelector("img").getAttribute("src");
+    assert.ok(fs.statSync(path.join(ROOT, thumbnail)).size < 40 * 1024, "Keep the case study preview small");
     button.click();
     await flushMicrotasks();
     const study = document.querySelector(".study[open]");
     assert.ok(study);
+    assert.notEqual(study.querySelector("figure img").getAttribute("src"), thumbnail);
     assert.ok(fs.existsSync(path.join(ROOT, study.querySelector("figure img").getAttribute("src"))));
     assert.ok(study.querySelector('a[href^="https://github.com/hitenborkar1406-ops/"]'));
     const steps = study.querySelectorAll(".flow-steps button");

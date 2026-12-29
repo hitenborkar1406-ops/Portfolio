@@ -55,18 +55,15 @@
   <link rel="shortcut icon" href="favicon.ico?v=20261114">
   <link rel="apple-touch-icon" href="favicon.png?v=20261114">
 
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <meta http-equiv="Pragma" content="no-cache">
-  <meta http-equiv="Expires" content="0">
-
-  <!-- Editorial Serif and Sans Fonts -->
-  <link rel="preload" href="assets/fonts.css" as="style">
+  <!-- The Latin display and body faces are shared by the intro and hero. -->
+  <link rel="preload" href="assets/fonts/48d1e9cdfb.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/a68a20012d.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/fonts.css">
 
   <link rel="stylesheet" href="styles/tokens.css?v=3914b5f-type1">
   <link rel="stylesheet" href="styles/base.css?v=2.3.4">
   <link rel="stylesheet" href="styles/style.css?v=20261227-1">
-  <link rel="stylesheet" href="styles/enhancements.css?v=20261227-1">
+  <link rel="stylesheet" href="styles/enhancements.css?v=20261229-1">
   <link rel="stylesheet" href="assets/bundles/portfolio-intro.bundle.css?v=20261226-3">
 </head>
 <body>
@@ -83,10 +80,32 @@
 
   <!-- A permanent target keeps #intro reachable even after a section link. -->
   <div id="intro">
-    <div id="portfolioIntroMount" tabindex="-1"></div>
+    <div id="portfolioIntroMount" data-module="assets/bundles/portfolio-intro.bundle.js?v=20261227-1" tabindex="-1"></div>
     <a class="intro-preview" href="#mainContent" hidden>
+      <strong>Hiten Borkar <small>Loading intro…</small></strong>
       <span>Explore portfolio ↓</span>
     </a>
+    <script id="introStartup">
+      // Reserve the scroll track before the first paint. Direct section links and
+      // motion/data preferences start at the portfolio without fetching the scene.
+      if (location.hash === '#intro' || (!location.hash && !navigator.connection?.saveData &&
+          !matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        const mount = document.getElementById('portfolioIntroMount');
+        mount.classList.add('loading');
+        document.querySelector('#intro .intro-preview').hidden = false;
+        const still = document.createElement('link');
+        still.rel = 'preload';
+        still.setAttribute('as', 'image');
+        still.fetchPriority = 'high';
+        still.href = matchMedia('(max-aspect-ratio: 9/10)').matches
+          ? 'assets/images/intro-portrait.webp' : 'assets/images/intro-wide.webp';
+        document.head.append(still);
+        const preload = document.createElement('link');
+        preload.rel = 'modulepreload';
+        preload.href = mount.dataset.module;
+        document.head.append(preload);
+      }
+    </script>
   </div>
 
   <!-- Full-bleed Architectural Column Lines -->
@@ -133,7 +152,13 @@
       </div>
 
       <!-- Tubelight Navbar + Command Menu + Floating Dock -->
-      <div id="tubelightNavMount" class="tubelight-nav-mount"></div>
+      <div id="tubelightNavMount" class="tubelight-nav-mount">
+        <div class="basic-nav">
+          <a href="#projects">Projects</a>
+          <a href="#profiles">Profiles</a>
+          <a href="#contact">Contact</a>
+        </div>
+      </div>
     </div>
   </nav>
 
@@ -151,7 +176,10 @@
           <div class="hero__name-container">
             <h1 class="sr-only">Hiten Borkar</h1>
             <div id="heroSmokyNameMount" class="hero-smoky-name-mount" aria-hidden="true">
-              <div class="basic-name">Hiten<br><span>Borkar</span></div>
+              <div class="hero-smoky-name">
+                <div class="basic-name">Hiten<br><span>Borkar</span></div>
+                <div class="hero-scramble-roles"><span class="basic-roles">Backend &nbsp;/&nbsp; IoT &nbsp;/&nbsp; 6G research</span></div>
+              </div>
             </div>
           </div>
 
@@ -159,7 +187,13 @@
             <p class="hero__personality-lead">
               I study computer science at Ramdeobaba University. My projects range from traffic routing in Nagpur to a connected IV monitor.
             </p>
-            <div id="heroProofStripMount" class="hero-proof-strip-mount"></div>
+            <div id="heroProofStripMount" class="hero-proof-strip-mount">
+              <div class="hero-proof-strip basic-proof">
+                <a href="#achievements">2nd at Hacksagon</a>
+                <a href="#research">6G research</a>
+                <a href="https://leetcode.com/u/Hiten-1406/">LeetCode profile</a>
+              </div>
+            </div>
           </div>
           <div class="hero__actions">
             <a href="#contact" class="creepy-btn" id="heroCreepyBtn" aria-label="Get in Touch">
@@ -205,7 +239,16 @@
         </div>
         <div class="hero__visual hero__visual--portrait" id="heroPortraitVisual" aria-label="Hiten Borkar Builder Profile">
           <div id="heroRightCardMount" class="hero-right-card-mount">
-            <img class="basic-portrait" src="assets/avatar.jpg?v=20261203b" alt="Hiten Borkar" decoding="async">
+            <div class="hero-auth-card">
+              <div class="hero-auth-card__bar">
+                <span class="basic-profile-label">Profile</span>
+                <span class="hero-auth-status">Nagpur, IN</span>
+              </div>
+              <img class="basic-portrait" src="assets/avatar.jpg?v=20261203b" alt="Hiten Borkar" width="720" height="750" decoding="async" fetchpriority="high">
+              <div class="hero-auth-caption">
+                <div><strong>Hiten Borkar</strong><span>B.Tech CSE · Class of 2028</span></div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -709,7 +752,7 @@
       <!-- View 4: QR Code -->
       <div class="kss-view" id="kssViewQr" style="display: none;">
         <div class="kss-qr-wrap">
-          <div id="shareSheetQrContainer"></div>
+          <div id="shareSheetQrContainer" aria-live="polite"></div>
           <button type="button" class="kss-download" id="shareSheetDownloadQr">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/></svg>
             <span>Download QR</span>
@@ -730,8 +773,6 @@
     </svg>
   </a>
 
-  <script src="assets/vendor/ink-theme.js?v=6" defer></script>
-  <script src="assets/vendor/qrcode.min.js" defer></script>
   <dialog id="resumePreview" class="portfolio-dialog" aria-labelledby="resumeTitle" closedby="any">
     <header class="dialog-bar">
       <h2 id="resumeTitle">Hiten Borkar · Resume</h2>
@@ -745,13 +786,13 @@
     <iframe title="Hiten Borkar’s resume"></iframe>
   </dialog>
 
-  <script src="scripts/main.js?v=20261227-1" defer></script>
+  <script src="scripts/main.js?v=20261229-1" defer fetchpriority="high"></script>
   <script src="scripts/background.js?v=20261226-1" defer></script>
-  <script src="assets/bundles/runtime.bundle.js?v=20261226-2" defer></script>
+  <script src="assets/bundles/runtime.bundle.js?v=20261226-2" defer fetchpriority="high"></script>
+  <script src="scripts/features.js?v=20261229-1" defer></script>
   <script src="assets/bundles/hero-showcase.bundle.js?v=20261227-1" defer></script>
   <script src="assets/bundles/navigation-ui.bundle.js?v=20261227-1" defer></script>
-  <script src="scripts/features.js?v=20261227-1" defer></script>
-  <script src="assets/vendor/ribbon-cursor.js?v=2.1.0" defer></script>
+  <script src="assets/vendor/ribbon-cursor.js?v=2.1.0" async fetchpriority="low"></script>
   <script>
     (function () {
       var bar = document.getElementById('scrollProgressBeam');

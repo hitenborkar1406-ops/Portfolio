@@ -20,15 +20,54 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   }
 })();
 
+/* The optional ink effect and QR encoder should never hold up navigation. */
+function loadPortfolioVendor(file) {
+  return new Promise(function (resolve, reject) {
+    var script = document.createElement('script');
+    script.src = 'assets/vendor/' + file;
+    script.async = true;
+    script.fetchPriority = 'low';
+    script.onload = resolve;
+    script.onerror = reject;
+    document.head.append(script);
+  });
+}
+
+(function () {
+  var controls = document.querySelector('.nav__display-controls');
+  var theme = document.getElementById('theme-toggle');
+  if (!controls || !theme) return;
+  var root = document.documentElement;
+  var motion = matchMedia('(prefers-reduced-motion: reduce)');
+  function sync() {
+    theme.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+  }
+  function toggle() {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('portfolio-theme', root.dataset.theme); } catch {}
+    sync();
+  }
+  function attachInk() {
+    // The effect moves its live button to body when it initializes.
+    if (theme.parentElement !== controls) controls.append(theme);
+    if (root.dataset.ink) theme.removeEventListener('click', toggle);
+  }
+  function enhance() {
+    if (motion.matches || navigator.connection?.saveData) return;
+    motion.removeEventListener('change', enhance);
+    loadPortfolioVendor('ink-theme.js?v=6').then(attachInk, attachInk);
+  }
+  if (root.dataset.ink) return attachInk();
+  sync();
+  theme.addEventListener('click', toggle);
+  motion.addEventListener('change', enhance);
+  enhance();
+})();
+
 /* ── Smart Auto-Hiding Navigation ──────────────────── */
 (function () {
   var nav = document.querySelector('.nav');
   if (!nav) return;
-
-  // The ink transition mounts its live button on body during startup.
-  var controls = nav.querySelector('.nav__display-controls');
-  var theme = document.getElementById('theme-toggle');
-  if (controls && theme) controls.append(theme);
 
   var intro = document.getElementById('intro');
   var backToTop = document.getElementById('backToTop');
@@ -640,14 +679,16 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   });
 
   /* Generate SVG QR Code using qrcode-generator */
-  function generateQr() {
+  var qrReady;
+  async function generateQr() {
     if (!qrContainer) return;
     currentQrSvg = "";
     downloadQrBtn.disabled = true;
     try {
       if (typeof window.qrcode !== 'function') {
-        qrContainer.innerHTML = '<p style="padding:12px;font-size:12px;color:#DDE3E8;">QR unavailable. Use Copy Link instead.</p>';
-        return;
+        qrContainer.textContent = 'Preparing QR code…';
+        qrReady ??= loadPortfolioVendor('qrcode.min.js');
+        await qrReady;
       }
       var url = getShareUrl();
       var qr = window.qrcode(0, 'M');
@@ -668,7 +709,8 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       qrContainer.innerHTML = currentQrSvg;
       downloadQrBtn.disabled = false;
     } catch (e) {
-      qrContainer.innerHTML = '<p style="padding:12px;font-size:12px;color:#F8FAFC;">Could not generate QR code.</p>';
+      qrReady = null;
+      qrContainer.textContent = 'QR unavailable. Go back to retry or copy the link.';
     }
   }
 

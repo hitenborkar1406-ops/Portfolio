@@ -7,6 +7,8 @@ const studies = [
     problem: 'A short route across Nagpur can be slow by the time a driver reaches a busy junction. I wanted to compare routes using expected traffic along the way.',
     work: 'I built the React map and FastAPI service, trained an XGBoost classifier on synthetic traffic data, and integrated OSRM for route alternatives.',
     image: 'assets/images/traffic-demo.png',
+    thumbnail: 'assets/images/traffic-thumb.webp',
+    width: 1360, height: 810,
     alt: 'Nagpur map comparing suggested routes and a 15-minute traffic forecast',
     caption: <>The demo estimates 18 minutes for a 9 km trip from Ajni Square to Sitabuldi. Predictions are illustrative. Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</>,
     steps: [
@@ -19,6 +21,8 @@ const studies = [
     problem: 'Nurses checking IV bags by hand can miss a low fluid level or backflow between rounds. Our team explored how to flag those events at the nursing station.',
     work: 'I designed modules for fluid-level sensing, backflow detection, valve control and vital-sign monitoring. We presented the prototype at Hacksagon and Ideathon in April 2026.',
     image: 'assets/images/iv-demo.png',
+    thumbnail: 'assets/images/iv-thumb.webp',
+    width: 1135, height: 671,
     alt: 'Smart IV dashboard with simulated fluid levels, vital signs and a chart of recent readings',
     caption: 'The dashboard plots the last 30 readings using simulated patient data. This is a hackathon prototype for demonstration only.',
     steps: [
@@ -42,7 +46,7 @@ export function CaseStudies({ projects }) {
             select(i);
             dialog.current.showModal();
           }}>
-            <img src={studies[i].image} loading="lazy" alt="" />
+            <img src={studies[i].thumbnail} loading="lazy" alt="" />
             <span><small>Case study 0{i + 1}</small>{item.title}</span>
             <span aria-hidden="true">↗</span>
           </button>
@@ -64,7 +68,7 @@ export function CaseStudies({ projects }) {
           <h3>How it works</h3>
           <ProcessFlow steps={study.steps} label="System architecture" />
           <figure>
-            <img loading="lazy" src={study.image} alt={study.alt}/>
+            <img loading="lazy" src={study.image} width={study.width} height={study.height} alt={study.alt}/>
             <figcaption>{study.caption}</figcaption>
           </figure>
         </div>}
