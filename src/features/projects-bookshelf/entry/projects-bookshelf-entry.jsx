@@ -9,6 +9,7 @@ import { CaseStudies, RepositoryExplorer } from '../components/ProjectDetails';
 
 const PROJECTS = [
   {
+    slug: 'smart-traffic',
     index: '01 / 02',
     badge: 'GIS platform',
     title: 'Smart City Traffic Management',
@@ -30,6 +31,7 @@ const PROJECTS = [
     githubUrl: 'https://github.com/hitenborkar1406-ops/SMART_TRAFFIC_MANAGEMENT_SYSTEM',
   },
   {
+    slug: 'iv-monitor',
     index: '02 / 02',
     badge: 'Award-winning IoT project',
     title: 'Smart IV Drip Monitoring',
@@ -99,7 +101,11 @@ function ProjectSpreadContent({ project }) {
 }
 
 function ProjectsBookshelfSection() {
-  const [activeIdx, setActiveIdx] = useState(0);
+  const [initialStudy] = useState(() => {
+    const slug = new URLSearchParams(location.search).get('study');
+    return location.hash === '#projects' ? PROJECTS.findIndex(item => item.slug === slug) : -1;
+  });
+  const [activeIdx, setActiveIdx] = useState(Math.max(0, initialStudy));
   const activeProject = PROJECTS[activeIdx] || PROJECTS[0];
 
   return (
@@ -158,7 +164,7 @@ function ProjectsBookshelfSection() {
           </div>
         </div>
       </div>
-      <CaseStudies projects={PROJECTS} />
+      <CaseStudies projects={PROJECTS} initialStudy={initialStudy} />
       <RepositoryExplorer />
     </div>
   );

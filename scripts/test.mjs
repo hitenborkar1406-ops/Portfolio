@@ -501,6 +501,39 @@ function runBackgroundChecks() {
   dom.window.close();
 }
 
+async function runStudyLinks() {
+  for (const slug of ["smart-traffic", "iv-monitor", "unknown"]) {
+    const dom = createDomWithPolyfills(readText("index.html"),
+      `https://example.org/Portfolio/?ref=cv&study=${slug}#projects`);
+    const { document, location, navigator } = dom.window;
+    const errors = [];
+    runScript(dom, "assets/bundles/runtime.bundle.js", errors);
+    runScript(dom, "assets/bundles/projects-bookshelf.bundle.js", errors);
+    const deadline = Date.now() + 3000;
+    while (!document.querySelector(".study") && Date.now() < deadline) await flushMicrotasks(20);
+    assert.deepEqual(errors, []);
+    const dialog = document.querySelector(".study");
+    assert.equal(dialog.open, slug !== "unknown");
+    if (dialog.open) {
+      const active = document.querySelector('.projects-bookshelf-tab[aria-selected="true"]');
+      assert.equal(active.id, slug === "smart-traffic" ? "project-tab-0" : "project-tab-1");
+      assert.ok(active.textContent.includes(dialog.querySelector("h2").textContent));
+      const copy = dialog.querySelector(".dialog-actions button");
+      const expected = `https://hitenborkar1406-ops.github.io/Portfolio/?study=${slug}#projects`;
+      copy.click();
+      await flushMicrotasks();
+      assert.equal(await navigator.clipboard.readText(), expected);
+      navigator.clipboard.writeText = async () => { throw new Error("Clipboard denied"); };
+      copy.click();
+      await flushMicrotasks();
+      assert.equal(dialog.querySelector("input").value, expected);
+      dialog.close();
+      assert.equal(location.href, "https://example.org/Portfolio/?ref=cv#projects");
+    }
+    dom.window.close();
+  }
+}
+
 async function runReactComponentChecks() {
   const html = readText("index.html");
   const dom = createDomWithPolyfills(html, "http://localhost/index.html");
@@ -776,6 +809,7 @@ async function main() {
     ["Static content, failed downloads, retry and reconnect", runRecoveryChecks],
     ["Live background visibility, reduced motion and playback", runBackgroundChecks],
     ["Interactive React components (JSDOM)", runReactComponentChecks],
+    ["Case study links, clipboard fallback and close behavior", runStudyLinks],
     ["404 page links & script safety", runNotFoundCheck],
   ];
 

@@ -35,8 +35,10 @@ Developer portfolio featuring distributed systems, GIS routing, 6G network secur
 
 See the [portfolio review](PORTFOLIO-AUDIT.md) for recent fixes, browser checks and remaining verification limits.
 
+Use the latest Node.js 24 release (24.15.0 or newer in that series). When switching between Linux and Windows, run `npm ci` in the project directory to replace copied `node_modules` with native dependencies for the new platform. On Windows PowerShell, use `npm.cmd` if script execution is disabled.
+
 ```bash
-npm install      # Install dependencies
+npm ci           # Install locked dependencies for the current operating system
 npm run build    # Build the shared runtime and feature bundles in assets/bundles/
 npm run dev      # Watch mode rebuilds
 npm test         # Run asset, DOM & React interactive checks

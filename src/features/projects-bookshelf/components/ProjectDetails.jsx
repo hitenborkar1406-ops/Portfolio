@@ -1,4 +1,5 @@
-import React, { useRef, useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import { copyToClipboard } from '../../../shared/clipboard';
 import { repositories } from '../../../shared/activity';
 import ProcessFlow from '../../../shared/ProcessFlow';
 
@@ -33,19 +34,48 @@ const studies = [
   }
 ];
 
-export function CaseStudies({ projects }) {
+function StudyLink({ slug }) {
+  const [status, setStatus] = useState('idle');
+  const url = new URL(document.querySelector('link[rel="canonical"]').href);
+  url.searchParams.set('study', slug);
+  url.hash = 'projects';
+  return (
+    <>
+      <button type="button" aria-live="polite" onClick={async () => {
+        setStatus(await copyToClipboard(url.href) ? 'copied' : 'manual');
+      }}>{status === 'copied' ? 'Link copied' : 'Copy study link'}</button>
+      {status === 'manual' && <input readOnly aria-label="Case study link" value={url.href}
+        ref={field => field?.select()} onFocus={event => event.target.select()} />}
+    </>
+  );
+}
+
+export function CaseStudies({ projects, initialStudy }) {
   const dialog = useRef(null);
-  const [selected, select] = useState(null);
+  const [selected, select] = useState(initialStudy);
+  useLayoutEffect(() => {
+    if (selected >= 0) {
+      dialog.current.showModal();
+      dialog.current.scrollTop = 0;
+    }
+  }, [selected]);
+
+  function closeStudy() {
+    select(-1);
+    const url = new URL(location.href);
+    if (url.searchParams.get('study') === projects[selected]?.slug) {
+      url.searchParams.delete('study');
+      history.replaceState(history.state, '', url);
+      document.getElementById('projects').focus({ preventScroll: true });
+    }
+  }
   const study = studies[selected];
   const project = projects[selected];
   return (
     <>
       <div className="study-links">
         {projects.map((item, i) => (
-          <button type="button" key={item.title} aria-haspopup="dialog" onClick={() => {
-            select(i);
-            dialog.current.showModal();
-          }}>
+          <button type="button" key={item.title} aria-haspopup="dialog" onClick={() => select(i)}>
             <img src={studies[i].thumbnail} loading="lazy" alt="" />
             <span><small>Case study 0{i + 1}</small>{item.title}</span>
             <span aria-hidden="true">↗</span>
@@ -53,7 +83,7 @@ export function CaseStudies({ projects }) {
         ))}
       </div>
       <dialog ref={dialog} className="portfolio-dialog study" aria-labelledby="caseTitle"
-        closedby="any" onClose={() => select(null)}>
+        closedby="any" onClose={closeStudy}>
         <header className="dialog-bar">
           <h2 id="caseTitle">{project?.title}</h2>
           <form method="dialog"><button aria-label="Close case study">✕</button></form>
@@ -62,6 +92,7 @@ export function CaseStudies({ projects }) {
           <div className="dialog-actions">
             <a target="_blank" rel="noopener" href={project.liveUrl}>Live demo ↗</a>
             <a target="_blank" rel="noopener" href={project.githubUrl}>GitHub source ↗</a>
+            <StudyLink slug={project.slug} />
           </div>
           <h3>The problem</h3><p>{study.problem}</p>
           <h3>My contribution</h3><p>{study.work}</p>
