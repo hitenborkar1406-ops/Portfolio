@@ -2,6 +2,8 @@
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
+import { setTimeout as pause } from "node:timers/promises";
+import { refreshCalendar } from "./leetcode-calendar.mjs";
 
 const githubUser = "hitenborkar1406-ops";
 const leetcodeUser = "Hiten-1406";
@@ -68,7 +70,7 @@ async function leetQuery(fields) {
   });
   const result = await response.json();
   const user = result.data?.matchedUser;
-  if (!user) throw new Error(result.errors?.[0]?.message || "LeetCode profile unavailable");
+  if (!user || result.errors?.length) throw new Error(result.errors?.[0]?.message || "LeetCode profile unavailable");
   assert.equal(user.username, leetcodeUser);
   return user;
 }
@@ -87,21 +89,9 @@ async function totals() {
   return { solved, easy, medium, hard, acceptance: rate.toFixed(1), totalsDate: today };
 }
 
-async function calendar() {
+async function fetchCalendar() {
   const { userCalendar } = await leetQuery("userCalendar { streak totalActiveDays submissionCalendar }");
-  const { streak, totalActiveDays: active } = userCalendar;
-  const data = JSON.parse(userCalendar.submissionCalendar);
-  const startDate = new Date(today);
-  startDate.setUTCFullYear(startDate.getUTCFullYear() - 1);
-  startDate.setUTCDate(startDate.getUTCDate() - startDate.getUTCDay());
-  const counts = [];
-  for (let day = startDate.getTime(); day <= Date.parse(today); day += dayMs) {
-    counts.push(data[day / 1000] ?? 0);
-  }
-  assert.ok(counts.every(n => Number.isInteger(n) && n >= 0));
-  assert.equal(counts.filter(Boolean).length, active);
-  assert.ok(Number.isInteger(streak));
-  return { start: startDate.toISOString().slice(0,10), end: today, counts, active, streak };
+  return userCalendar;
 }
 
 async function repositories() {
@@ -118,9 +108,12 @@ async function repositories() {
 const snapshot = { ...previous, leetcode: {
   start: previous.start, end: previous.end, totalsDate: previous.end, ...previous.leetcode
 }};
-const results = await Promise.allSettled([githubActivity(), totals(), calendar(), repositories()]);
+const results = await Promise.allSettled([githubActivity(), totals(), refreshCalendar(fetchCalendar, today, pause), repositories()]);
 for (const [i, result] of results.entries()) {
   if (result.status === "rejected") {
+    if (i === 2 && process.env.GITHUB_ACTIONS) {
+      console.warn(`::warning title=LeetCode calendar unavailable::Keeping submissions through ${snapshot.leetcode.end}. Check calendar visibility if this persists.`);
+    }
     console.warn(["GitHub", "LeetCode totals", "LeetCode calendar", "Repositories"][i],
       "retaining previous data:", result.reason.message);
   } else if (i === 0) Object.assign(snapshot, result.value);

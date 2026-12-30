@@ -4,6 +4,7 @@ import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
+import { refreshCalendar } from "./leetcode-calendar.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -809,9 +810,36 @@ async function runNotFoundCheck() {
   dom.window.close();
 }
 
+async function testCalendarRefresh() {
+  const today = "2027-01-01";
+  const day = Date.parse(today) / 1000;
+  const payload = {
+    streak: 2, totalActiveDays: 2,
+    submissionCalendar: JSON.stringify({ [day - 86400]: 5, [day]: 2 })
+  };
+  const delays = [];
+  let calls = 0;
+  const updated = await refreshCalendar(async () => {
+    if (++calls === 1) throw new Error("Temporary network error");
+    if (calls === 2) return { ...payload, submissionCalendar: "{}" };
+    return payload;
+  }, today, ms => delays.push(ms));
+  assert.deepEqual(delays, [3000, 10000]);
+  assert.deepEqual(updated.counts.slice(-3), [0, 5, 2]);
+  assert.equal(updated.end, today);
+  assert.equal(new Date(updated.start).getUTCDay(), 0);
+  await assert.rejects(refreshCalendar(async () => {
+    throw new Error("no permission to check the calendar");
+  }, today, () => assert.fail("Do not retry permission errors")), /permission/);
+  await assert.rejects(refreshCalendar(async () => ({
+    totalActiveDays: 0, streak: 0, submissionCalendar: "{}"
+  }), today, () => {}), /Empty LeetCode calendar/);
+}
+
 async function main() {
   const tests = [
     ["Static HTML & asset integrity", runStaticChecks],
+    ["LeetCode refresh, year boundary, retries and unavailable data", testCalendarRefresh],
     ["Core scripts & DOM behaviors (index.html)", runMainAndVendorDomChecks],
     ["Intro startup, direct links, replay and fallback", runIntroChecks],
     ["Static content, failed downloads, retry and reconnect", runRecoveryChecks],

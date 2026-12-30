@@ -57,7 +57,9 @@ magick assets/images/intro-portrait.jpg -strip -quality 77 assets/images/intro-p
 
 ## Refreshing profile activity
 
-The [refresh workflow](.github/workflows/refresh-activity.yml) targets 17:47 UTC daily (23:17 IST) and supports manual runs on `main`. It tests changes before committing the snapshot in `index.html` and requests a Pages build after a bot push. No account credentials are needed for the profile data.
+The [refresh workflow](.github/workflows/refresh-activity.yml) targets 05:47 and 17:47 UTC daily (11:17 and 23:17 IST) and supports manual runs on `main`. GitHub can delay scheduled runs. It tests changes before committing the snapshot in `index.html` and requests a Pages build after a bot push. No account credentials are needed for the profile data.
+
+Keep the LeetCode activity calendar public. Each run rereads the full year so late submissions and missed days are backfilled. Temporary calendar errors get two retries. If the calendar stays unavailable, GitHub Actions displays a warning and the site keeps the last verified calendar. After restoring visibility, run **Actions → Refresh portfolio activity → Run workflow** or wait for the next scheduled check.
 
 To refresh manually, run `npm run refresh:activity` with internet access and then `npm test`. The normal build works offline. The script checks GitHub contributions, selected public repositories, LeetCode solved totals and the LeetCode calendar separately. When a source is unavailable, it logs a warning and retains that source’s last verified data. Check the calendar’s end date separately from the solved count. If the account restricts LeetCode calendar access, the calendar will remain on its last verified date.
 
