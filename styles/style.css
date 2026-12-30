@@ -1802,6 +1802,12 @@ html.theme-fade *::after {
 /* ── Activity Matrix (GitHub & LeetCode Heatmap) ── */
 
 .activity-matrix-container {
+  /* The panel stays dark in both site themes. */
+  --signal: #56d364;
+  --heat-low: #0e5a32;
+  --heat-medium: #167c40;
+  --heat-high: #26a641;
+  --heat-peak: #56d364;
   margin-top: var(--space-2xl);
   background: #090B10;
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -1930,31 +1936,23 @@ html.theme-fade *::after {
   transform: scale(1.4);
   z-index: 10;
   filter: brightness(1.3);
-  box-shadow: 0 0 10px rgba(255, 133, 27, 0.6);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--signal) 50%, transparent);
 }
 
-/* 5 Heatmap Color Levels matching Amber Ember Screenshot */
-.lvl-0 {
-  background: #151722;
+.activity-matrix-container[data-source="leetcode"] {
+  --signal: #ffb84d;
+  --heat-low: #784008;
+  --heat-medium: #ad5b06;
+  --heat-high: #e5860b;
+  --heat-peak: #ffc052;
 }
 
-.lvl-1 {
-  background: #5C2700;
-}
-
-.lvl-2 {
-  background: #9E4400;
-}
-
-.lvl-3 {
-  background: #D96500;
-  box-shadow: 0 0 4px rgba(217, 101, 0, 0.3);
-}
-
-.lvl-4 {
-  background: #FF851B;
-  box-shadow: 0 0 8px rgba(255, 133, 27, 0.55);
-}
+/* The legend and the calendar use the same scale. */
+.lvl-0 { background: #1c222b; }
+.lvl-1 { background: var(--heat-low); }
+.lvl-2 { background: var(--heat-medium); }
+.lvl-3 { background: var(--heat-high); }
+.lvl-4 { background: var(--heat-peak); }
 
 /* Tallyfold instrument panels, adapted from Illos (THIRD_PARTY/Tallyfold.md). */
 .tap-reveal.activity-tap-reveal, .matrix-metric {
@@ -1979,12 +1977,6 @@ html.theme-fade *::after {
     linear-gradient(var(--t), var(--t)) right bottom / 10px 1px no-repeat,
     linear-gradient(var(--t), var(--t)) right bottom / 1px 10px no-repeat;
 }
-.activity-matrix-container { --signal: #ffba64; }
-.activity-matrix-container[data-source="leetcode"] { --signal: #51e1c2; }
-[data-source="leetcode"] .lvl-1 { background: #123f44; }
-[data-source="leetcode"] .lvl-2 { background: #126e6a; }
-[data-source="leetcode"] .lvl-3 { background: #12ac95; box-shadow: 0 0 4px #12ac9566; }
-[data-source="leetcode"] .lvl-4 { background: #51e1c2; box-shadow: 0 0 6px #51e1c24a; }
 .is-active .activity-matrix-badge { color: var(--signal); }
 .activity-summary {
   border-top: 1px solid #ffffff18;

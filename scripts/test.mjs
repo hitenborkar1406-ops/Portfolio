@@ -253,6 +253,8 @@ async function runMainAndVendorDomChecks() {
   assert.ok(document.getElementById("activityMatrixCaption").textContent.includes(lastDate));
 
   const matrixContainer = document.getElementById("activityMatrixSection");
+  assert.equal(matrixContainer.dataset.source, "github");
+  cells.forEach((cell, i) => assert.ok(cell.classList.contains("lvl-" + github.levels[i])));
   const matrixTooltip = document.getElementById("activityTooltip");
   const calendar = document.querySelector(".activity-matrix-scroll");
   const explore = key => calendar.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key }));
@@ -283,6 +285,12 @@ async function runMainAndVendorDomChecks() {
   assert.equal(document.getElementById("activityPanel").getAttribute("aria-labelledby"), "tabLeetcode");
   assert.ok(document.getElementById("activityWeekTotal").textContent.startsWith(weekly(leetcode.counts) + " "));
   const submissions = document.querySelectorAll("#activityMatrixGrid .activity-matrix-cell");
+  assert.equal(matrixContainer.dataset.source, "leetcode");
+  submissions.forEach((cell, i) => {
+    const count = leetcode.counts[i];
+    const level = [1, 2, 4, 8].filter(min => count >= min).length;
+    assert.ok(cell.classList.contains("lvl-" + level));
+  });
   assert.equal(submissions.length, (Date.parse(leetcode.end) - Date.parse(leetcode.start)) / 86400000 + 1);
   assert.deepEqual(Array.from(submissions, cell => Number(cell.dataset.count)), leetcode.counts);
   assert.equal(document.getElementById("metricTotal").textContent, String(leetcode.solved));
