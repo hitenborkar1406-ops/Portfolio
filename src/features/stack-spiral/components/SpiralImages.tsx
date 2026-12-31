@@ -35,10 +35,9 @@ function arcToPosition(distance: number) {
 interface SpiralProps {
     images: { src: string; name: string; usage: string }[]
     label: string
-    paused: boolean
 }
 
-export default function SpiralImages({ images, label, paused }: SpiralProps) {
+export default function SpiralImages({ images, label }: SpiralProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null)
     const progress = useRef(0)
     const [selected, setSelected] = useState(-1)
@@ -63,6 +62,7 @@ export default function SpiralImages({ images, label, paused }: SpiralProps) {
         if (!canvas || !ctx) return
 
         const items = cards.current
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
         let visible = false
         let frame = 0
         let last = 0
@@ -77,8 +77,8 @@ export default function SpiralImages({ images, label, paused }: SpiralProps) {
             if (!visible) return
             const delta = last ? Math.min((now - last) / 1000, 0.1) : 0
             last = now
-            if (!paused && !holding && selected < 0) {
-                progress.current = (progress.current + delta * speed) % 1
+            if (!holding) {
+                progress.current = (progress.current + delta * speed * (reduced.matches ? .2 : 1)) % 1
                 requestDraw()
             }
 
@@ -138,7 +138,7 @@ export default function SpiralImages({ images, label, paused }: SpiralProps) {
             resize.disconnect()
             for (const image of items) image.removeEventListener("load", requestDraw)
         }
-    }, [images, paused, holding, selected])
+    }, [images, holding, selected])
 
     function pick(event: React.PointerEvent<HTMLCanvasElement>) {
         const canvas = event.currentTarget
@@ -195,7 +195,6 @@ export default function SpiralImages({ images, label, paused }: SpiralProps) {
                     setSelected(-1)
                     redraw.current()
                 } else if (e.pointerType === "mouse") {
-                    setHolding(true)
                     setSelected(pick(e))
                 }
             }}
@@ -204,7 +203,7 @@ export default function SpiralImages({ images, label, paused }: SpiralProps) {
                 const index = drag.current.moved ? -1 : pick(e)
                 setSelected(e.pointerType === "touch" && index === selected ? -1 : index)
                 drag.current = null
-                setHolding(e.pointerType === "mouse")
+                setHolding(false)
             }}
             onPointerCancel={reset}
             onPointerLeave={e => { if (e.pointerType === "mouse" && !drag.current) reset() }}

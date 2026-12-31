@@ -86,6 +86,8 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
     if (!trackRef.current) return;
     const rect = trackRef.current.getBoundingClientRect();
     const targetY = window.pageYOffset + rect.bottom;
+    document.getElementById('mainContent')?.focus({ preventScroll: true });
+    if (location.hash === '#intro') history.replaceState(history.state, '', '#mainContent');
     window.scrollTo({ top: targetY, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }, []);
 
@@ -128,8 +130,8 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
 
   const percentage = Math.min(100, Math.round(scrollProgress * 100));
 
-  /* Scene starts at golden hour (modeProgress ≈ 0.25) and sweeps through sunset → dusk → starry night */
-  const sceneProgress = 0.25 + scrollProgress * 0.75;
+  // Start at the golden-hour lighting preset and finish at night.
+  const sceneProgress = (1 + scrollProgress * 2) / 3;
 
   return (
     <div className="portfolio-intro__track-wrapper" ref={trackRef}>
@@ -141,17 +143,18 @@ export const PortfolioIntro: React.FC<PortfolioIntroProps> = ({
           onClick={handleSkip}
           aria-label="Skip to portfolio content"
         >
-          Skip to Content ↓
+          Skip intro ↓
         </button>
 
         <div className="portfolio-intro__canvas-wrap">
           <MeadowSundown
             season="summer"
+            background="transparent"
             onUnavailable={onUnavailable}
             advanced={lightweight ? { detail: 55, pixelRatio: 0.9 } : undefined}
             meadow={{ birds: 18, swallows: true, wildflowers: 135, dandelions: 120, motes: true, squirrel: true }}
             grass={{ height: 86, density: 108 }}
-            sky={{ sunGlow: 140, rays: 145, haze: 70, stars: 135, nightSky: 120, moonSize: 115, meteors: 130 }}
+            sky={{ sunGlow: 105, rays: 74, haze: 55, stars: 135, nightSky: 120, moonSize: 115, meteors: 130 }}
             tree={{ sway: 7 }}
             wind={{ strength: 6 }}
             vehicle={{

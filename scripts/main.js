@@ -752,14 +752,13 @@ function loadPortfolioVendor(file) {
 (function initAmbientSpotlight() {
   var motion = window.matchMedia('(prefers-reduced-motion: reduce), (hover: none)');
   var spotlight = document.getElementById('ambientSpotlight');
-  var toggle = document.getElementById('ambientToggle');
   if (!spotlight) return;
   var ticking = false;
   var lastX = window.innerWidth / 2;
   var lastY = window.innerHeight * 0.3;
 
   window.addEventListener('pointermove', function(e) {
-    if (motion.matches || toggle?.dataset.paused === 'true') return;
+    if (motion.matches) return;
     lastX = e.clientX;
     lastY = e.clientY;
     if (!ticking) {

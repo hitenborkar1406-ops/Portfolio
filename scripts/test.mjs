@@ -456,16 +456,14 @@ function runBackgroundChecks() {
   const { window } = dom;
   const { document } = window;
   const canvas = document.getElementById("ambientCurrent");
-  const toggle = document.getElementById("ambientToggle");
+  assert.equal(document.getElementById("ambientToggle"), null);
   const errors = [];
   assert.ok(document.querySelector('script[src^="scripts/background.js"]'));
   assert.ok(canvas.closest('[aria-hidden="true"]'));
-  assert.ok(!toggle.closest('[aria-hidden="true"]'));
 
   const getContext = canvas.getContext;
   canvas.getContext = () => null;
   runScript(dom, "scripts/background.js", errors);
-  assert.ok(toggle.hidden, "No playback control when canvas is unavailable");
   assert.ok(!document.documentElement.classList.contains("has-current"));
   canvas.getContext = getContext;
 
@@ -491,20 +489,14 @@ function runBackgroundChecks() {
   mainVisible([{ isIntersecting: true }]);
   heroVisible([{ intersectionRatio: 0.8 }]);
   assert.ok(canvas.classList.contains("is-hero"));
-  assert.equal(toggle.hidden, false);
-  assert.equal(toggle.getAttribute("aria-label"), "Play background animation");
   nextFrame(100);
   assert.equal(canvas.width, 390);
-  assert.equal(nextFrame, null, "Reduced motion should render one still frame");
-  toggle.click();
-  assert.equal(toggle.getAttribute("aria-label"), "Pause background animation");
+  assert.ok(nextFrame, "Keep drawing at reduced speed when reduced motion is requested");
   nextFrame(150);
-  assert.ok(nextFrame, "Playing should keep drawing");
-  toggle.click();
-  assert.equal(nextFrame, null);
-  toggle.click();
   heroVisible([{ intersectionRatio: 0 }]);
   assert.ok(!canvas.classList.contains("is-hero"));
+  nextFrame(220);
+  assert.ok(nextFrame, "Keep drawing below the hero");
   mainVisible([{ isIntersecting: false }]);
   assert.equal(nextFrame, null);
   dom.window.close();
@@ -587,18 +579,11 @@ async function runReactComponentChecks() {
   assert.ok(profiles.includes(`${github.total} Contribs`));
   assert.ok(profiles.includes(`${leetcode.solved} Solved`));
 
-  // 1. My Stack contains only the animated cards and their playback control.
+  // 1. My Stack contains only the animated cards.
   const stack = document.querySelector('#stackSpiralMount');
   assert.ok(stack.querySelector('.stack-spiral-stage canvas'));
   assert.equal(stack.textContent.trim(), "");
-  const toggle = stack.querySelector('button[aria-label="Pause stack animation"]');
-  toggle.click();
-  await flushMicrotasks();
-  assert.equal(toggle.getAttribute("aria-label"), "Play stack animation");
-  toggle.click();
-  await flushMicrotasks();
-  assert.equal(toggle.getAttribute("aria-label"), "Pause stack animation");
-
+  assert.equal(stack.querySelector("button"), null);
   const spiral = stack.querySelector("canvas");
   const press = key => spiral.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key, bubbles: true }));
   press("Home");
@@ -750,12 +735,7 @@ async function runReactComponentChecks() {
 
   // 5. The network remains interactive and the hero stays free of terrain.
   assert.ok(document.querySelector("#research #plexusMount canvas"));
-  const network = document.querySelector("#research [data-motion-toggle]");
-  assert.equal(network.dataset.paused, "false");
-  network.click();
-  assert.equal(network.dataset.paused, "true");
-  network.click();
-  assert.equal(network.dataset.paused, "false");
+  assert.equal(document.querySelector('[data-motion-toggle], .scene-toggle, button[aria-label^="Pause"]'), null);
   assert.equal(document.querySelector("#hero #wireTerrainMount, #hero [data-motion-toggle]"), null);
   assert.equal(document.querySelector('script[src*="traffic-wave.bundle"]'), null);
   assert.equal(document.querySelector("#contact .tm-word:first-child")?.textContent, "Let's Talk");
@@ -843,7 +823,7 @@ async function main() {
     ["Core scripts & DOM behaviors (index.html)", runMainAndVendorDomChecks],
     ["Intro startup, direct links, replay and fallback", runIntroChecks],
     ["Static content, failed downloads, retry and reconnect", runRecoveryChecks],
-    ["Live background visibility, reduced motion and playback", runBackgroundChecks],
+    ["Continuous background motion in visible sections", runBackgroundChecks],
     ["Interactive React components (JSDOM)", runReactComponentChecks],
     ["Case study links, clipboard fallback and close behavior", runStudyLinks],
     ["404 page links & script safety", runNotFoundCheck],

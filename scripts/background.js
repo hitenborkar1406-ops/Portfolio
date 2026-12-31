@@ -1,17 +1,15 @@
 // Fine strands of light carry the dusk colours from the intro into the page.
 (function initCurrent() {
   const canvas = document.getElementById('ambientCurrent');
-  const toggle = document.getElementById('ambientToggle');
   const main = document.getElementById('mainContent');
   const hero = document.getElementById('hero');
   const ctx = canvas?.getContext('2d');
-  if (!ctx || !toggle || !main || !hero || !window.IntersectionObserver || !window.ResizeObserver) return;
+  if (!ctx || !main || !hero || !window.IntersectionObserver || !window.ResizeObserver) return;
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const forced = matchMedia('(forced-colors: active), print');
   let width, height, narrow, gold, blue, highlight;
   let visible = false, featured = false, dirty = true;
-  let paused = reduced.matches;
   let elapsed = 0, last = 0, request = 0;
 
   // Keep fine strokes sharp without allocating a full 3x/4x display buffer.
@@ -130,10 +128,10 @@
 
   function frame(now) {
     request = 0;
-    const interval = featured ? (narrow ? 40 : 33) : 80;
+    const interval = featured ? (narrow ? 40 : 33) : 50;
     if (dirty || now - last >= interval - 1) {
       if (dirty) resize();
-      if (last && !paused) elapsed += Math.min(now - last, 100) / 1000;
+      if (last) elapsed += Math.min(now - last, 100) / 1000 * (reduced.matches ? .18 : 1);
       last = now;
       draw();
       dirty = false;
@@ -142,7 +140,7 @@
   }
 
   function schedule() {
-    if (!visible || forced.matches || document.hidden || (paused && !dirty)) {
+    if (!visible || forced.matches || document.hidden) {
       cancelAnimationFrame(request);
       request = last = 0;
     } else if (!request) {
@@ -150,22 +148,12 @@
     }
   }
 
-  function sync() {
-    toggle.hidden = !visible || forced.matches;
-    toggle.dataset.paused = String(paused);
-    toggle.title = (paused ? 'Play' : 'Pause') + ' background animation';
-    toggle.setAttribute('aria-label', toggle.title);
-    schedule();
-  }
-
   function refresh() {
     dirty = true;
     schedule();
   }
 
-  toggle.addEventListener('click', () => { paused = !paused; sync(); });
-  reduced.addEventListener('change', () => { paused = reduced.matches; sync(); });
-  forced.addEventListener('change', sync);
+  forced.addEventListener('change', refresh);
   document.addEventListener('visibilitychange', schedule);
   new ResizeObserver(refresh).observe(canvas);
   new MutationObserver(refresh).observe(document.documentElement, {
@@ -174,7 +162,7 @@
   // Begin just before the navigation scrolls into view as the intro fades.
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    sync();
+    schedule();
   }, { rootMargin: '0px 0px 160px 0px' }).observe(main);
   const heroThreshold = .35;
   new IntersectionObserver(([entry]) => {
@@ -182,5 +170,5 @@
     canvas.classList.toggle('is-hero', featured);
   }, { threshold: heroThreshold }).observe(hero);
   document.documentElement.classList.add('has-current');
-  sync();
+  schedule();
 })();

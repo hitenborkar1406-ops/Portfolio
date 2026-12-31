@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { createRoot } from 'react-dom/client';
 import SpiralImages from '../components/SpiralImages';
 
@@ -161,25 +161,9 @@ const spiralImages = REAL_STACK.map(item => ({
 const stackLabel = REAL_STACK.map(item => item.name).join(', ');
 
 function StackSpiralSection() {
-  const [paused, setPaused] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-
-  useEffect(() => {
-    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const handleChange = () => setPaused(preference.matches);
-    preference.addEventListener('change', handleChange);
-    return () => preference.removeEventListener('change', handleChange);
-  }, []);
-
-  const action = paused ? 'Play stack animation' : 'Pause stack animation';
   return (
     <div className="stack-spiral-stage">
-      <SpiralImages images={spiralImages} label={stackLabel} paused={paused} />
-      <button className="stack-spiral-toggle" type="button" aria-label={action} title={action}
-        onClick={() => setPaused(value => !value)}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d={paused ? 'M6 3v18l15-9z' : 'M5 4h5v16H5zM14 4h5v16h-5z'} />
-        </svg>
-      </button>
+      <SpiralImages images={spiralImages} label={stackLabel} />
     </div>
   );
 }

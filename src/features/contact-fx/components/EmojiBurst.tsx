@@ -218,7 +218,7 @@ export default function EmojiBurst(props: EmojiBurstProps) {
                 aria-hidden="true"
                 style={{
                     position: "absolute",
-                    inset: "-140px -80px",
+                    inset: 0,
                     zIndex: 20,
                     pointerEvents: "none",
                 }}

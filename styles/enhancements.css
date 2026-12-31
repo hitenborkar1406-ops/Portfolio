@@ -1,5 +1,14 @@
 /* Reserve the main scenes while their code loads. */
-#intro:has(#portfolioIntroMount.loading:empty) { height: 280vh; }
+#intro {
+  --intro-track: 260svh;
+  --intro-image: url("../assets/images/intro-wide.webp");
+  --intro-position: 35% 62%;
+}
+#intro:has(#portfolioIntroMount.loading:empty) { height: var(--intro-track); }
+/* Resolve both poster URLs from this stylesheet, including during WebGL startup. */
+#intro .portfolio-intro__pinned-stage {
+  background: #0b0d10 var(--intro-image) var(--intro-position) / cover no-repeat;
+}
 #portfolioIntroMount:focus { outline: 0; }
 #portfolioIntroMount:empty + .intro-preview:not([hidden]) {
   position: sticky;
@@ -7,10 +16,10 @@
   display: grid;
   grid-template-rows: 1fr auto;
   justify-items: center;
-  height: 100svh;
-  padding: 6svh 5vw;
+  height: 100dvh;
+  padding: max(5svh, env(safe-area-inset-top)) 5vw max(5svh, env(safe-area-inset-bottom));
   text-decoration: none;
-  background: linear-gradient(#090b108c, transparent 38%), #090b10 url("../assets/images/intro-wide.webp") 35% 62% / cover no-repeat;
+  background: linear-gradient(#090b108c, transparent 38%), #090b10 var(--intro-image) var(--intro-position) / cover no-repeat;
 }
 .intro-preview { display: none; }
 .intro-preview strong {
@@ -42,11 +51,23 @@
   font: 600 .85rem var(--font-outlier);
 }
 @media (max-aspect-ratio: 9/10) {
-  #portfolioIntroMount:empty + .intro-preview:not([hidden]) {
-    background-image: linear-gradient(#090b108c, transparent 38%), url("../assets/images/intro-portrait.webp");
-    background-position: center 64%;
+  #intro {
+    --intro-image: url("../assets/images/intro-portrait.webp");
+    --intro-position: center 64%;
   }
 }
+.loading + .intro-preview small::before {
+  content: "";
+  display: inline-block;
+  width: .58em;
+  height: .58em;
+  margin-right: .75em;
+  background: currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 9px currentColor;
+  animation: intro-pulse 1.3s ease-in-out infinite alternate;
+}
+@keyframes intro-pulse { from { opacity: .4; } to { opacity: 1; } }
 #projectsBookshelfMount:empty { min-height: 1150px; }
 #stackSpiralMount:empty::before {
   content: "";
@@ -62,6 +83,15 @@
 #contactFormMount:empty { min-height: 460px; }
 
 .hero__status-badge { flex-wrap: wrap; }
+@media (max-width: 480px) {
+  .hero__status-badge {
+    gap: 7px;
+    font-size: clamp(.6rem, 2.6vw, .72rem);
+    letter-spacing: .045em;
+    margin-bottom: 20px;
+  }
+  .hero__status-badge #replayIntro { padding: 8px; font-size: .69rem; }
+}
 #replayIntro[hidden] { display: inline-block; visibility: hidden; }
 #replayIntro {
   color: inherit;
@@ -318,7 +348,7 @@ dialog.ach-lightbox {
   #achievementsShowcaseMount:empty { min-height: 920px; }
 }
 @media (max-width: 768px) {
-  #intro:has(#portfolioIntroMount.loading:empty) { height: 220vh; }
+  #intro { --intro-track: 215svh; }
   .term-command input { font-size: 1rem; }
   .dialog-bar { padding: 12px; gap: 8px; }
   #resumePreview .dialog-bar h2 { flex-basis: 100%; }

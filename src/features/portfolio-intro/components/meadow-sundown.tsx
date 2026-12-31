@@ -1461,7 +1461,7 @@ gl_FragColor = vec4(min(acc/48.0, vec3(6.0))*uSun.z, 1.0);
 }`
 const COMPOSITE_FRAG = `
 uniform sampler2D uScene; uniform sampler2D uBloom; uniform sampler2D uRays; uniform float uRayAmt; uniform float uBloomAmt; uniform float uExposure;
-uniform float uSat; uniform float uWarm; uniform float uContrast; uniform float uVig; uniform float uTime; uniform vec2 uRes; uniform vec3 uLift; uniform float uFade;
+uniform float uSat; uniform float uWarm; uniform float uContrast; uniform float uVig; uniform float uTime; uniform vec2 uRes; uniform vec3 uLift;
 varying vec2 vUv;
 vec3 RRTAndODTFit(vec3 v){ vec3 a = v*(v + 0.0245786) - 0.000090537; vec3 b = v*(0.983729*v + 0.4329510) + 0.238081; return a/b; }
 vec3 aces(vec3 c){
@@ -1489,7 +1489,6 @@ c *= mix(1.0, RS(1.15, 0.25, length(q)), uVig);
 c = max(c, 0.0);
 c = mix(12.92*c, 1.055*pow(c, vec3(1.0/2.4)) - 0.055, step(0.0031308, c));
 c += (hash(vUv*uRes + fract(uTime)*91.0) - 0.5)*(1.6/255.0);
-c *= 1.0 - uFade;
 gl_FragColor = vec4(c, 1.0);
 }`
 
@@ -3354,7 +3353,6 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 				uTime: q.uTime,
 				uRes: { value: new THREE.Vector2() },
 				uLift: { value: V3() },
-				uFade: { value: 0 },
 			},
 			vertexShader: FULL_VERT,
 			fragmentShader: "#define RS(a,b,x) (1.0-smoothstep(b,a,x))\n" + COMPOSITE_FRAG,
@@ -4100,7 +4098,9 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 			}
 		}
 		ki.uniforms.uScene.value = ws.texture; ki.uniforms.uBloom.value = En[0].texture
-		ki.uniforms.uFade.value = 1 - sstep(0, 0.35, k.intro); hi(ki, null)
+		// Keep the poster visible through shader compilation and the first render.
+		hi(ki, null)
+		if (!vn.hasAttribute("data-ready")) vn.setAttribute("data-ready", "")
 	}
 
 	// First paint: everything resolved, every program compiled, then run.
